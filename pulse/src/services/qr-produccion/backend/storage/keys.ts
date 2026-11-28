@@ -5,7 +5,7 @@
  *   [prefijo/]qr/v1/{sha256}.svg        QR generado
  *   [prefijo/]qr/ext/v1/{sha256}.json   instantánea de un QR externo
  */
-import type { StorageErrorCode } from "@/types";
+import type { StorageErrorCode } from "@/types/index.ts";
 
 export const KEY_PATTERN = /^(?:[a-z0-9][a-z0-9-]*\/)?qr\/(?:v\d+\/[0-9a-f]{64}\.svg|ext\/v\d+\/[0-9a-f]{64}\.json)$/;
 

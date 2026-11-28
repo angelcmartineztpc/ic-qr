@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { addressesFromDoh, makeResolver } from "./dns";
-import { makeFetchTransport } from "./fetch-transport";
-import { SafeFetchError, safeFetch } from "./safe-fetch";
+import { addressesFromDoh, makeResolver } from "./dns.ts";
+import { makeFetchTransport } from "./fetch-transport.ts";
+import { SafeFetchError, safeFetch } from "./safe-fetch.ts";
 
 const request = (maxBytes = 100) => ({ url: new URL("https://qr.cliente.com/a.svg"), address: { address: "93.184.216.34", family: 4 as const }, signal: new AbortController().signal, maxBytes });
 const streamOf = (...parts: string[]) =>

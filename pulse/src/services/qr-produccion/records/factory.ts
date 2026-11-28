@@ -2,11 +2,11 @@
  * Creación y mutación de registros. Toda mutación pasa por aquí para que el
  * estado del QR, los errores de validación y updatedAt se recalculen siempre.
  */
-import { newRecordId } from "@/services/qr-produccion/ids";
-import { validateRecord } from "@/services/qr-produccion/validation/validate";
-import type { QrAck, QRRecord, QrResolution, RecordDraft, RecordMetadata } from "@/types";
+import { newRecordId } from "@/services/qr-produccion/ids.ts";
+import { validateRecord } from "@/services/qr-produccion/validation/validate.ts";
+import type { QrAck, QRRecord, QrResolution, RecordDraft, RecordMetadata } from "@/types/index.ts";
 
-import { ackValid, deriveQrStatus, makeAck } from "./qr-state";
+import { ackValid, deriveQrStatus, makeAck } from "./qr-state.ts";
 
 const UNCHECKED_EXISTING: QRRecord["qr"] = { source: "existing", assetKind: "unknown", verification: "unchecked" };
 

@@ -1,4 +1,4 @@
-import type { ResolvedAddress, SafeFetchDeps } from "./safe-fetch";
+import type { ResolvedAddress, SafeFetchDeps } from "./safe-fetch.ts";
 
 /** Respuesta JSON de DNS-over-HTTPS (formato de Google/Cloudflare: `application/dns-json`). */
 export interface DohResponse {

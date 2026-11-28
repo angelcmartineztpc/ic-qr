@@ -21,9 +21,9 @@ interface ControlProps {
   sx?: Sx;
   style?: React.CSSProperties;
 }
-export interface SwitchProps extends ControlProps {}
+export type SwitchProps = ControlProps;
 export interface CheckboxProps extends ControlProps { indeterminate?: boolean }
-export interface RadioProps extends ControlProps {}
+export type RadioProps = ControlProps;
 
 function Box({ kind, kindClass, mark, input, className, style, sx, disabled, size = "medium", color = "primary" }: {
   kind: "checkbox" | "radio" | "switch"; kindClass: string; mark: ReactNode; input: ReactElement; className?: string; style?: React.CSSProperties; sx?: Sx; disabled?: boolean; size?: string; color?: string;

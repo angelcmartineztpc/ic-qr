@@ -1,8 +1,8 @@
 
 import { Inflate, zipSync, type Zippable } from "fflate";
 
-import { fileIssue } from "@/services/qr-produccion/excel/file-issues";
-import type { ImportIssue, ImportIssueCode } from "@/types";
+import { fileIssue } from "@/services/qr-produccion/excel/file-issues.ts";
+import type { ImportIssue, ImportIssueCode } from "@/types/index.ts";
 
 /**
  * Guard del contenedor .xlsx (docs/ARCHITECTURE.md §S1.2). Se ejecuta ANTES de

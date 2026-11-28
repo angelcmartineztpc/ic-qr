@@ -1,5 +1,5 @@
 
-import { isIpLiteral, isPublicAddress } from "./is-public-address";
+import { isIpLiteral, isPublicAddress } from "./is-public-address.ts";
 
 export type SafeFetchErrorCode = "unsafe-url" | "host-not-allowed" | "timeout" | "unreachable" | "too-large";
 
@@ -73,7 +73,7 @@ export function assertAllowedUrl(url: URL, policy: HostPolicy): void {
   }
 }
 
-async function resolvePublic(url: URL, deps: SafeFetchDeps): Promise<ResolvedAddress> {
+export async function resolvePublic(url: URL, deps: Pick<SafeFetchDeps, "resolve">): Promise<ResolvedAddress> {
   const hostname = url.hostname.replace(/^\[|\]$/g, "");
   let addresses: ResolvedAddress[];
   if (isIpLiteral(hostname)) {

@@ -3,9 +3,9 @@
  * verdad (invariante 7: es una permutación de los ids). Todas devuelven un
  * array nuevo: cada reordenación es una sola mutación y una entrada de deshacer.
  */
-import type { QRRecord, RecordId } from "@/types";
+import type { QRRecord, RecordId } from "@/types/index.ts";
 
-import { compareNatural } from "./natural-sort";
+import { compareNatural } from "./natural-sort.ts";
 
 export function moveTo(order: readonly RecordId[], id: RecordId, targetIndex: number): RecordId[] {
   const from = order.indexOf(id);

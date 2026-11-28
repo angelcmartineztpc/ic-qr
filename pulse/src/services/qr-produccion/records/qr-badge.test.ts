@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { acknowledgeQr } from "./factory";
-import { qrBadge } from "./qr-badge";
-import { existingRecord, existingSource, generatedRecord, LATER, pendingRecord } from "@/services/qr-produccion/test-helpers/records";
+import { acknowledgeQr } from "./factory.ts";
+import { qrBadge } from "./qr-badge.ts";
+import { existingRecord, existingSource, generatedRecord, LATER, pendingRecord } from "@/services/qr-produccion/test-helpers/records.ts";
 
 describe("qrBadge — tabla de estados visibles (spec §30, §37)", () => {
   it("sin QR: «QR pendiente» y la acción de generar", () => {

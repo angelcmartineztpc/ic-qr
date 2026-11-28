@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { TextElementSchema } from "@/services/qr-produccion/schemas/template";
-import { PT_TO_MM } from "@/services/qr-produccion/units";
-import type { TextElement } from "@/types";
+import { TextElementSchema } from "@/services/qr-produccion/schemas/template.ts";
+import { PT_TO_MM } from "@/services/qr-produccion/units/index.ts";
+import type { TextElement } from "@/types/index.ts";
 
-import { FakeFont } from "@/services/qr-produccion/test-helpers/fake-font";
-import { findUnsupportedChars, isSupportedChar } from "../charset";
-import { applyTransform, fitText, measureLine, missingGlyphs, resolveText } from "./engine";
+import { FakeFont } from "@/services/qr-produccion/test-helpers/fake-font.ts";
+import { findUnsupportedChars, isSupportedChar } from "../charset.ts";
+import { applyTransform, fitText, measureLine, missingGlyphs, resolveText } from "./engine.ts";
 
 const font = new FakeFont(); // 0.6 em por carácter
 const element = (overrides: Record<string, unknown> = {}): TextElement =>

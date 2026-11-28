@@ -2,10 +2,10 @@
  * Detección de cabeceras (docs/ARCHITECTURE.md §S1.4). Código puro: recibe
  * texto y devuelve a qué campo corresponde cada columna y con qué certeza.
  */
-import { FIELD_KEYS } from "@/services/qr-produccion/schemas/record";
-import type { ColumnMapping, FieldKey } from "@/types";
+import { FIELD_KEYS } from "@/services/qr-produccion/schemas/record.ts";
+import type { ColumnMapping, FieldKey } from "@/types/index.ts";
 
-import { columnLetter, type RawCell, type RawSheet } from "./types";
+import { columnLetter, type RawCell, type RawSheet } from "./types.ts";
 
 /** `Link del menú (URL)` → `linkdelmenu`: NFD, sin diacríticos, sin paréntesis, minúsculas, solo [a-z0-9]. */
 export function normalizeHeader(value: string): string {

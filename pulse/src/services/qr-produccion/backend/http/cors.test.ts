@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { bearerToken, clientIp } from "./auth";
-import { corsHeaders, hasContentType, parseOrigins } from "./cors";
-import { HttpError, jsonError } from "./errors";
-import { readBodyCapped, readJsonCapped } from "./read-body";
+import { bearerToken, clientIp } from "./auth.ts";
+import { corsHeaders, hasContentType, parseOrigins } from "./cors.ts";
+import { HttpError, jsonError } from "./errors.ts";
+import { readBodyCapped, readJsonCapped } from "./read-body.ts";
 
 describe("CORS", () => {
   it("sin lista (o con *) abre a cualquier origen; con lista solo devuelve el origen permitido", () => {

@@ -4,16 +4,16 @@ import { MemoryRouter } from "react-router-dom";
 import { Toaster } from "sonner";
 import { afterEach } from "vitest";
 
-import { ConfirmProvider } from "@/components/qr-produccion/layout/ConfirmDialog";
-import { NotificationsProvider } from "@/components/qr-produccion/layout/NotificationsProvider";
-import type { ResolveFetcher } from "@/services/qr-produccion/app/api-client";
-import type { ShortenFetcher } from "@/services/qr-produccion/links/shorten-many";
-import type { KeyValueStore } from "@/services/qr-produccion/state/persistence";
-import { StoreProvider, type StoreProviderProps } from "@/services/qr-produccion/state/StoreProvider";
-import type { LockManagerLike } from "@/services/qr-produccion/state/tab-lock";
-import type { QrResolution } from "@/types";
+import { ConfirmProvider } from "@/components/qr-produccion/layout/ConfirmDialog.tsx";
+import { NotificationsProvider } from "@/components/qr-produccion/layout/NotificationsProvider.tsx";
+import type { ResolveFetcher } from "@/services/qr-produccion/app/api-client.ts";
+import type { ShortenFetcher } from "@/services/qr-produccion/links/shorten-many.ts";
+import type { KeyValueStore } from "@/services/qr-produccion/state/persistence.ts";
+import { StoreProvider, type StoreProviderProps } from "@/services/qr-produccion/state/StoreProvider.tsx";
+import type { LockManagerLike } from "@/services/qr-produccion/state/tab-lock.ts";
+import type { QrResolution } from "@/types/index.ts";
 
-import { existingSource, generatedSource } from "./records";
+import { existingSource, generatedSource } from "./records.ts";
 
 // jsdom no trae ResizeObserver (el visor del PDF y el virtualizador lo usan).
 if (typeof window !== "undefined" && !("ResizeObserver" in window)) {

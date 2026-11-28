@@ -1,8 +1,8 @@
-import { encodeFrame } from "@/services/qr-produccion/export/frames";
-import { ExportRequestSchema, type ExportRequest } from "@/services/qr-produccion/schemas/export";
+import { encodeFrame } from "@/services/qr-produccion/export/frames.ts";
+import { ExportRequestSchema, type ExportRequest } from "@/services/qr-produccion/schemas/export.ts";
 
-import { HttpError } from "../http/errors";
-import { ExportError, prepareExport, runExport, type ExportDeps, type PreparedExport } from "./run-export";
+import { HttpError } from "../http/errors.ts";
+import { ExportError, prepareExport, runExport, type ExportDeps, type PreparedExport } from "./run-export.ts";
 
 const STATUS_CODE = { 400: "VALIDATION_FAILED", 408: "EXPORT_TIMEOUT", 499: "EXPORT_CANCELLED", 503: "FONTS_MISSING" } as const;
 

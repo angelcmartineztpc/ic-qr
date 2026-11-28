@@ -415,6 +415,15 @@ describe("proyecto: guardar, abrir, nuevo (spec §38)", () => {
     expect(orderedRecords(t.state())).toHaveLength(1);
   });
 
+  it("con la confirmación ya dada por la pantalla no vuelve a preguntar aunque haya cambios", async () => {
+    const t = setup({ confirm: () => ({ confirmed: false, checked: false }) });
+    await t.actions.add(draft());
+    const asked = t.confirms.length;
+    expect(await t.actions.newProject({ confirmed: true })).toBe(true);
+    expect(t.confirms.length).toBe(asked);
+    expect(orderedRecords(t.state())).toHaveLength(0);
+  });
+
   it("sin cambios pendientes no molesta; confirmado, empieza un proyecto vacío", async () => {
     const t = setup();
     await t.actions.add(draft());

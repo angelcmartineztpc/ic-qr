@@ -1,5 +1,5 @@
-import { HttpError } from "../http/errors";
-import { sanitizeLogo } from "./logo";
+import { HttpError } from "../http/errors.ts";
+import { sanitizeLogo } from "./logo.ts";
 
 /**
  * POST qr-logo — cuerpo = el SVG del logo. Responde la geometría saneada (paths y rectángulos con relleno)

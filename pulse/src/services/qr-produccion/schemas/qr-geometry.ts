@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { ColorSchema } from "./geometry";
+import { ColorSchema } from "./geometry.ts";
 
 /**
  * Geometría saneada de un QR externo (instantánea). Se valida SIEMPRE al leerla

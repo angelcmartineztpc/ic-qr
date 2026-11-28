@@ -2,8 +2,8 @@
  * Geometría pura del editor, en mm (§S4). Sin DOM: la UI convierte el puntero
  * a mm y llama a estas funciones; así todo se prueba sin navegador.
  */
-import { round } from "@/services/qr-produccion/units";
-import type { Box, TileSpec } from "@/types";
+import { round } from "@/services/qr-produccion/units/index.ts";
+import type { Box, TileSpec } from "@/types/index.ts";
 
 export const MIN_BOX_MM = 5;
 

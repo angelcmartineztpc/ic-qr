@@ -1,6 +1,6 @@
-import { isExportable, qrBlocker } from "@/services/qr-produccion/records/qr-state";
-import { hasBlockingErrors } from "@/services/qr-produccion/validation/validate";
-import type { QRRecord, RecordId } from "@/types";
+import { isExportable, qrBlocker } from "@/services/qr-produccion/records/qr-state.ts";
+import { hasBlockingErrors } from "@/services/qr-produccion/validation/validate.ts";
+import type { QRRecord, RecordId } from "@/types/index.ts";
 
 /** Contadores siempre visibles (spec §37): cuántas piezas hay, cuáles tienen QR, cuáles lo necesitan. */
 export interface RecordCounts {

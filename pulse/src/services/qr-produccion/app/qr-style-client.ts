@@ -1,6 +1,6 @@
-import type { QrLogoGeometry } from "@/services/qr-produccion/schemas/qr-style";
+import type { QrLogoGeometry } from "@/services/qr-produccion/schemas/qr-style.ts";
 
-import { ApiError, authedFetch, describeHttpFailure, functionUrl } from "./api-client";
+import { ApiError, authedFetch, describeHttpFailure, functionUrl } from "./api-client.ts";
 
 export const MAX_LOGO_BYTES = 512 * 1024;
 

@@ -1,6 +1,6 @@
-import type { TemplateInput } from "@/types";
+import type { TemplateInput } from "@/types/index.ts";
 
-import { PIECE_FONT_DIR, PIECE_FONT_FILES, PIECE_INK, pieceFont } from "../address-sans";
+import { PIECE_FONT_DIR, PIECE_FONT_FILES, PIECE_INK, pieceFont } from "../address-sans.ts";
 
 /**
  * TropicalTable: la pieza de la referencia QR_Tropical_1M_Alimentos.pdf (70 × 70 mm).

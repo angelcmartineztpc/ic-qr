@@ -1,0 +1,29 @@
+.wrap { position: relative; overflow-x: auto; border-radius: 24px; background: var(--subtle); }
+.table { width: 100%; min-width: 44rem; border-collapse: collapse; font-size: 1rem; }
+.caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.table thead th { padding: var(--space-3) var(--space-4); border-bottom: 1px solid var(--border-subtle); text-align: left; font-size: 0.8125rem; font-weight: 600; color: var(--text-secondary); white-space: nowrap; }
+.table thead th.end, .end { text-align: right; }
+.actionsHead { width: 3.5rem; }
+.checkHead { width: 3.5rem; }
+.table thead th.checkHead, .row td.checkCell { width: 3.5rem; padding: 0 0 0 var(--space-2); }
+.sortButton { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 40px; padding: 0 var(--space-2); margin: 0 calc(var(--space-2) * -1); border: 0; border-radius: var(--radius-full); background: none; font: inherit; font-weight: inherit; color: inherit; cursor: pointer; }
+.sortButton:hover { background: var(--subtle-hover); }
+.sortButton:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+.sortActive { color: var(--primary); }
+.group { padding: var(--space-6) var(--space-4) var(--space-2); text-align: left; font-size: 0.9375rem; font-weight: 600; color: var(--text-secondary); }
+.row { cursor: pointer; transition: background-color 0.15s linear; }
+.row:hover { background: var(--subtle-hover); }
+.row:focus-visible { outline: 2px solid var(--border-focus); outline-offset: -2px; }
+.row:has(.open:focus-visible) { outline: 2px solid var(--border-focus); outline-offset: -2px; }
+.current, .current:hover { background: color-mix(in srgb, var(--primary) 10%, var(--bg-card)); }
+.selected, .selected:hover { background: color-mix(in srgb, var(--primary) 16%, var(--bg-card)); }
+.row td { padding: var(--space-3) var(--space-4); border-top: 1px solid var(--border-subtle); vertical-align: middle; }
+.nameCell { display: flex; align-items: center; gap: var(--space-3); min-width: 0; }
+.open { display: flex; min-width: 0; align-items: center; gap: var(--space-3); padding: 0; margin: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; text-decoration: none; cursor: pointer; }
+.open:focus-visible { outline: none; }
+.open:disabled { cursor: default; }
+.name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 24rem; font-weight: 600; }
+.muted { color: var(--text-secondary); white-space: nowrap; }
+.num { font-variant-numeric: tabular-nums; }
+.row td.actionsCell { width: 3.5rem; padding-right: var(--space-2); text-align: right; }
+@media (prefers-reduced-motion: reduce) { .row { transition: none; } }

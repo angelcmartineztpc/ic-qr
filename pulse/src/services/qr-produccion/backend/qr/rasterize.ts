@@ -5,7 +5,7 @@
  * necesita (blanco y negro nítidos), no un renderer SVG completo: sin antialiasing,
  * sin uniones ni remates de trazo (cada segmento es un rectángulo), sin degradados.
  */
-import type { ExternalGeometry } from "@/services/qr-produccion/schemas/qr-geometry";
+import type { ExternalGeometry } from "@/services/qr-produccion/schemas/qr-geometry.ts";
 
 type Pt = [number, number];
 type Matrix = readonly [number, number, number, number, number, number];

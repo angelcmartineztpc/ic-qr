@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isLocalShortLink, MenuUrlSchema } from "./url";
+import { isLocalShortLink, MenuUrlSchema } from "./url.ts";
 
 describe("Link del menú con link corto propio en desarrollo", () => {
   it("acepta el link corto de localhost y 127.0.0.1 (sin dominio, en una máquina de desarrollo)", () => {

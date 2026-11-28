@@ -6,10 +6,10 @@
  *   importa como capas.
  * Estándar SVG 1.1, compatible con Illustrator, Figma e Inkscape.
  */
-import { mmToSvg, round, SVG_UNITS_PER_MM } from "@/services/qr-produccion/units";
-import type { Matrix2D, Paint, SceneLayer, SceneNode, TileScene } from "@/types";
+import { mmToSvg, round, SVG_UNITS_PER_MM } from "@/services/qr-produccion/units/index.ts";
+import type { Matrix2D, Paint, SceneLayer, SceneNode, TileScene } from "@/types/index.ts";
 
-import { xmlText } from "./escape";
+import { xmlText } from "./escape.ts";
 
 export interface RenderSvgOptions {
   /** 'low': miniaturas (rectángulos en lugar de módulos y glifos). */

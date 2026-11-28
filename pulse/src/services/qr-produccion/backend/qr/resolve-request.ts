@@ -1,11 +1,11 @@
-import { QrResolveRequestSchema } from "@/services/qr-produccion/schemas/api";
-import type { QrResolution } from "@/types";
+import { QrResolveRequestSchema } from "@/services/qr-produccion/schemas/api.ts";
+import type { QrResolution } from "@/types/index.ts";
 
-import { HttpError } from "../http/errors";
-import { parseBody } from "../http/validate";
-import { mapWithConcurrency } from "../util/limiter";
-import { resolveGenerate, type ResolveDeps } from "./resolve";
-import { verifyExistingQr, type VerifyDeps } from "./verify-existing";
+import { HttpError } from "../http/errors.ts";
+import { parseBody } from "../http/validate.ts";
+import { mapWithConcurrency } from "../util/limiter.ts";
+import { resolveGenerate, type ResolveDeps } from "./resolve.ts";
+import { verifyExistingQr, type VerifyDeps } from "./verify-existing.ts";
 
 export interface QrResolveServices {
   resolve: ResolveDeps;

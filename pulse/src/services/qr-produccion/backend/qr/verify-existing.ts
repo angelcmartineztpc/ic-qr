@@ -1,12 +1,12 @@
 
-import { externalSnapshotKey } from "@/services/qr-produccion/qr/hash-input";
-import type { ExternalSnapshot } from "@/services/qr-produccion/schemas/qr-geometry";
-import type { ExistingQrSource, QrErrorCode, StorageProvider } from "@/types";
+import { externalSnapshotKey } from "@/services/qr-produccion/qr/hash-input.ts";
+import type { ExternalSnapshot } from "@/services/qr-produccion/schemas/qr-geometry.ts";
+import type { ExistingQrSource, QrErrorCode, StorageProvider } from "@/types/index.ts";
 
-import { SafeFetchError, type SafeFetchResult } from "../net/safe-fetch";
-import { decodeExternalGeometry } from "./decode-geometry";
-import { sha256Hex } from "./hash";
-import { sanitizeExternalSvg, SvgRejectedError } from "./sanitize-svg";
+import { SafeFetchError, type SafeFetchResult } from "../net/safe-fetch.ts";
+import { decodeExternalGeometry } from "./decode-geometry.ts";
+import { sha256Hex } from "./hash.ts";
+import { sanitizeExternalSvg, SvgRejectedError } from "./sanitize-svg.ts";
 
 export interface VerifyDeps {
   storage: StorageProvider;
@@ -35,7 +35,7 @@ export function classifyAsset(bytes: Uint8Array): AssetKind {
   if (startsWith(bytes, 0x52, 0x49, 0x46, 0x46) && bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50) return "raster"; // WebP
   if (startsWith(bytes, 0x42, 0x4d)) return "raster"; // BMP
   if (startsWith(bytes, 0x25, 0x50, 0x44, 0x46)) return "pdf";
-  const head = new TextDecoder("utf-8").decode(bytes.subarray(0, 2048)).replace(/^﻿/, "").trimStart().toLowerCase();
+  const head = new TextDecoder("utf-8").decode(bytes.subarray(0, 2048)).replace(/^\uFEFF/, "").trimStart().toLowerCase();
   if (head.startsWith("<svg") || (head.startsWith("<?xml") && head.includes("<svg"))) return "svg";
   if (head.startsWith("<!doctype html") || head.startsWith("<html")) return "html";
   return "unknown";

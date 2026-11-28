@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { derivedUrls, parseQrEnv } from "./env-schema";
+import { derivedUrls, parseQrEnv } from "./env-schema.ts";
 
 const BASE = { SUPABASE_URL: "https://abc.supabase.co", SUPABASE_ANON_KEY: "anon", SUPABASE_SERVICE_ROLE_KEY: "service" };
 

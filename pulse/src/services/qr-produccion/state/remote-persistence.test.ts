@@ -1,10 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { draft, NOW } from "@/services/qr-produccion/test-helpers/records";
-import type { ProjectState } from "@/types";
+import { draft, NOW } from "@/services/qr-produccion/test-helpers/records.ts";
+import type { ProjectState } from "@/types/index.ts";
 
-import { addRecord, createEmptyProject } from "./project";
-import { RemoteProjectPersistence, supabaseProjectTable, type ProjectPatch, type ProjectRow, type ProjectTable, type RemoteStatus } from "./remote-persistence";
+import { addRecord, createEmptyProject } from "./project.ts";
+import { RemoteProjectPersistence, supabaseProjectTable, type ProjectPatch, type ProjectRow, type ProjectTable, type RemoteStatus } from "./remote-persistence.ts";
 
 /** `qr_proyectos` en memoria con la misma semántica del SQL: el trigger sube la revisión y el UPDATE exige la esperada. */
 class MemoryTable implements ProjectTable {
@@ -13,6 +13,16 @@ class MemoryTable implements ProjectTable {
   failNext: Error | null = null;
   /** Mientras no se abra, el INSERT/UPDATE queda en vuelo (para provocar cambios durante un guardado). */
   gate: Promise<void> = Promise.resolve();
+
+  async list() {
+    return [];
+  }
+  async rename() {
+    return false;
+  }
+  async remove(id: string) {
+    return this.rows.delete(id);
+  }
 
   private maybeFail() {
     if (this.failNext) {

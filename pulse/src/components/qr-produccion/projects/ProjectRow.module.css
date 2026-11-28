@@ -1,0 +1,23 @@
+/* Lista segmentada: 64 px, esquinas 4 entre vecinos y 24 en los extremos; se redondean a 16 al interactuar. */
+.row { position: relative; display: flex; align-items: center; gap: var(--space-3); min-height: 72px; padding: var(--space-2) var(--space-3); border-radius: 4px; background: var(--subtle); transition: border-radius 0.3s cubic-bezier(0.2, 0, 0, 1), transform 0.3s cubic-bezier(0.2, 0, 0, 1), background-color 0.15s linear; }
+.row:first-child { border-radius: 24px 24px 4px 4px; }
+.row:last-child { border-radius: 4px 4px 24px 24px; }
+.row:first-child:last-child { border-radius: 24px; }
+.row:hover, .row:has(.open:focus-visible), .row.selected { border-radius: 16px; }
+.row:hover { background: var(--subtle-hover); }
+.row:has(.open:focus-visible) { outline: 2px solid var(--border-focus); outline-offset: -2px; }
+.current { background: color-mix(in srgb, var(--primary) 10%, var(--bg-card)); }
+.current:hover { background: color-mix(in srgb, var(--primary) 15%, var(--bg-card)); }
+.selected, .selected:hover { background: color-mix(in srgb, var(--primary) 16%, var(--bg-card)); }
+.open { display: flex; flex: 1; min-width: 0; align-items: center; gap: var(--space-3); padding: 0; margin: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; text-decoration: none; cursor: pointer; border-radius: inherit; -webkit-tap-highlight-color: transparent; }
+.open::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
+.open:focus-visible { outline: none; }
+.open:disabled { cursor: default; }
+.main { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
+.name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.0625rem; font-weight: 600; }
+.meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.875rem; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+/* La casilla (slot fijo de 40 px, siempre visible), insignias y menú van por encima del área que abre el proyecto. */
+.row > :not(.open) { position: relative; z-index: 1; flex: none; }
+
+@media (prefers-reduced-motion: no-preference) { .row:active { transform: scale(0.98); } }
+@media (prefers-reduced-motion: reduce) { .row { transition: none; } }

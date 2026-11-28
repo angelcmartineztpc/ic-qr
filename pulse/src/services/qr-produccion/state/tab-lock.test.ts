@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { createWriterLock, type LockManagerLike, type WriterRole } from "./tab-lock";
+import { createWriterLock, type LockManagerLike, type WriterRole } from "./tab-lock.ts";
 
 /** Web Locks mínimo: exclusivo, ifAvailable y steal (lo que usa la app). */
 function fakeLocks(): LockManagerLike {

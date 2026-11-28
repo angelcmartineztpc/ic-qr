@@ -1,9 +1,9 @@
-import { shortCodeOf } from "@/services/qr-produccion/links/own-links";
-import type { RecordsExcelRequest } from "@/services/qr-produccion/schemas/links";
-import { FIELD_LABELS } from "@/services/qr-produccion/validation/messages.es";
+import { shortCodeOf } from "@/services/qr-produccion/links/own-links.ts";
+import type { RecordsExcelRequest } from "@/services/qr-produccion/schemas/links.ts";
+import { FIELD_LABELS } from "@/services/qr-produccion/validation/messages.es.ts";
 
-import type { LinkDeps } from "./service";
-import { ownBasePath } from "@/services/qr-produccion/links/own-links";
+import type { LinkDeps } from "./service.ts";
+import { ownBasePath } from "@/services/qr-produccion/links/own-links.ts";
 
 export const ORIGINAL_LINK_HEADER = "Link original (referencia)";
 export const EXCEL_SHEET_NAME = "Piezas";

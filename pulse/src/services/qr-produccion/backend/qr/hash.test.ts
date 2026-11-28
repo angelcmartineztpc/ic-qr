@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { hashInput, qrStorageKey } from "@/services/qr-produccion/qr/hash-input";
-import { QR_RENDERER_VERSION } from "@/services/qr-produccion/qr/version";
+import { hashInput, qrStorageKey } from "@/services/qr-produccion/qr/hash-input.ts";
+import { QR_RENDERER_VERSION } from "@/services/qr-produccion/qr/version.ts";
 
-import { contentHashOf } from "./hash";
+import { contentHashOf } from "./hash.ts";
 
 const URL_SHORT = "https://menu.example.com/tropical";
 

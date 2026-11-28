@@ -1,4 +1,4 @@
-import { FileUp } from "lucide-react";
+import { FileDown, FileUp } from "lucide-react";
 import { useId, useRef, useState, type DragEvent } from "react";
 
 import { Button } from "@/components/qr-produccion/ui";
@@ -8,10 +8,12 @@ import styles from "./ExcelUploader.module.css";
 export interface ExcelUploaderProps {
   disabled?: boolean;
   onFile(file: File): void;
+  /** «Descargar plantilla»: un Excel con las columnas que hacen falta y ejemplos. */
+  onDownloadTemplate?: () => void;
 }
 
 /** Arrastrar y soltar o elegir un .xlsx (en móvil abre el selector de archivos). */
-export function ExcelUploader({ disabled, onFile }: ExcelUploaderProps) {
+export function ExcelUploader({ disabled, onFile, onDownloadTemplate }: ExcelUploaderProps) {
   const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
   const hintId = useId();
@@ -37,7 +39,7 @@ export function ExcelUploader({ disabled, onFile }: ExcelUploaderProps) {
       <FileUp size={48} className={styles.icon} aria-hidden />
       <p className={styles.title}>Arrastra aquí tu archivo .xlsx o .csv</p>
       <div id={hintId} className={styles.hint}>
-        <p className={styles.line}>o elígelo desde tu equipo.</p>
+        <p className={styles.line}>o elígelo desde tu equipo. ¿No sabes cómo armarlo? Descarga la plantilla: trae las columnas, ejemplos e instrucciones.</p>
         <ul className={styles.rules}>
           <li>
             <strong className={styles.strong}>Columnas obligatorias:</strong> Área, Mesa y Link del menú.
@@ -50,9 +52,16 @@ export function ExcelUploader({ disabled, onFile }: ExcelUploaderProps) {
           </li>
         </ul>
       </div>
-      <Button variant="contained" onClick={() => input.current?.click()} disabled={disabled} aria-describedby={hintId}>
-        Seleccionar archivo
-      </Button>
+      <div className={styles.buttons}>
+        <Button variant="contained" onClick={() => input.current?.click()} disabled={disabled} aria-describedby={hintId}>
+          Seleccionar archivo
+        </Button>
+        {onDownloadTemplate ? (
+          <Button variant="outlined" startIcon={<FileDown size={18} aria-hidden />} onClick={onDownloadTemplate}>
+            Descargar plantilla
+          </Button>
+        ) : null}
+      </div>
       <input
         ref={input}
         type="file"

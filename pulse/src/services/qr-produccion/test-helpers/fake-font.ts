@@ -1,4 +1,4 @@
-import type { FontResolver, LoadedFont, PathCommand } from "@/services/qr-produccion/document/fonts";
+import type { FontResolver, LoadedFont, PathCommand } from "@/services/qr-produccion/document/fonts.ts";
 
 /** Fuente falsa y exacta para probar el motor sin Gotham: cada carácter avanza 600/1000 em y es un cuadrado. */
 export class FakeFont implements LoadedFont {

@@ -12,7 +12,7 @@ import PDFDocument from "pdfkit";
 import { packGrid } from "@/services/qr-produccion/document/sheet.ts";
 import type { PdfSheet, PdfSheetOptions } from "@/services/qr-produccion/backend/export/pdf-port.ts";
 import { MM_TO_PT, PT_TO_MM, pageSizePt } from "@/services/qr-produccion/units/index.ts";
-import type { Paint, SceneNode, SheetLayout, TileScene } from "@/types";
+import type { Paint, SceneNode, SheetLayout, TileScene } from "@/types/index.ts";
 
 type Cmyk = [number, number, number, number];
 

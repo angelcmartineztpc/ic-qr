@@ -1,6 +1,6 @@
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { useEffect } from "react";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { NotificationsProvider, useNotify, type NotifyOptions } from "./NotificationsProvider";
 
@@ -27,6 +27,8 @@ function setup() {
   );
   return (options: NotifyOptions) => act(() => holder.notify?.(options));
 }
+
+afterEach(() => vi.useRealTimers());
 
 describe("NotificationsProvider", () => {
   it("muestra la notificación con su severidad", async () => {
@@ -71,5 +73,36 @@ describe("NotificationsProvider", () => {
     send({ message: "Otro aviso", severity: "success", group: "records" });
     expect(screen.queryByText("Otro aviso")).toBeNull();
     expect(screen.getByText("Revisa el QR")).toBeTruthy();
+  });
+  it("un aviso con durationMs permanece visible ese tiempo y no solo los 4 s del éxito", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const send = setup();
+    send({ message: "Proyecto eliminado", severity: "success", durationMs: 8000 });
+    await screen.findByText("Proyecto eliminado");
+    await act(async () => void vi.advanceTimersByTime(5000));
+    expect(screen.getByText("Proyecto eliminado")).toBeTruthy();
+    await act(async () => void vi.advanceTimersByTime(4000));
+    await waitFor(() => expect(screen.queryByText("Proyecto eliminado")).toBeNull());
+  });
+
+  it("un aviso con acción no se cede a uno pasajero: el botón sigue disponible", async () => {
+    const send = setup();
+    send({ message: "Proyecto eliminado", severity: "success", action: { label: "Deshacer", onClick: () => undefined } });
+    await screen.findByText("Proyecto eliminado");
+    send({ message: "Otra cosa", severity: "info" });
+    expect(screen.getByRole("button", { name: "Deshacer" })).toBeTruthy();
+    expect(screen.queryByText("Otra cosa")).toBeNull();
+  });
+
+  it("si la acción lanza otro aviso, ese aviso se muestra (no se cierra con el anterior)", async () => {
+    let notify: Notify | undefined;
+    render(
+      <NotificationsProvider>
+        <Capture onReady={(n) => (notify = n)} />
+      </NotificationsProvider>,
+    );
+    act(() => notify?.({ message: "Proyecto eliminado", severity: "success", action: { label: "Deshacer", onClick: () => notify?.({ message: "Proyecto restaurado", severity: "info" }) } }));
+    fireEvent.click(await screen.findByRole("button", { name: "Deshacer" }));
+    expect(await screen.findByText("Proyecto restaurado")).toBeTruthy();
   });
 });

@@ -7,15 +7,15 @@
  */
 import { unzipSync, zipSync, type Zippable } from "fflate";
 
-import { packGrid } from "@/services/qr-produccion/document/sheet";
-import type { ExportRequestInput } from "@/services/qr-produccion/schemas/export";
-import { getTemplate } from "@/services/qr-produccion/templates";
-import type { PDFOptions } from "@/types";
+import { packGrid } from "@/services/qr-produccion/document/sheet.ts";
+import type { ExportRequestInput } from "@/services/qr-produccion/schemas/export.ts";
+import { getTemplate } from "@/services/qr-produccion/templates/index.ts";
+import type { PDFOptions } from "@/types/index.ts";
 
-import type { ExportCallbacks, ExportFile, ExportResult } from "./client";
-import { ExportCancelledError } from "./client";
-import type { DonePayload, WarningPayload } from "./frames";
-import { mergePdfs } from "./merge-pdf";
+import type { ExportCallbacks, ExportFile, ExportResult } from "./client.ts";
+import { ExportCancelledError } from "./client.ts";
+import type { DonePayload, WarningPayload } from "./frames.ts";
+import { mergePdfs } from "./merge-pdf.ts";
 
 /** Piezas por llamada. Debe ser ≤ `EXPORT_MAX_RECORDS` del servidor (200 por defecto; 100 deja margen de CPU). */
 export const EXPORT_BATCH_RECORDS = 100;

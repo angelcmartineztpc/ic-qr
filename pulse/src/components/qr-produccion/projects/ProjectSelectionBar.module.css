@@ -1,0 +1,2 @@
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1); min-height: 48px; padding: var(--space-1) var(--space-2) var(--space-1) var(--space-1); border-radius: var(--radius-full); background: color-mix(in srgb, var(--primary) 16%, transparent); }
+.count { margin-right: auto; padding: 0 var(--space-1); font-size: 0.875rem; font-weight: 600; font-variant-numeric: tabular-nums; }

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { ApiError, authedFetch, describeHttpFailure, errorFromResponse, functionsBase, postJson } from "./api-client";
+import { ApiError, authedFetch, describeHttpFailure, errorFromResponse, functionsBase, postJson } from "./api-client.ts";
 
 const session = { access_token: "aaa.bbb.ccc" };
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: { getSession: async () => ({ data: { session } }) } } }));
@@ -40,6 +40,9 @@ describe("errores HTTP en español", () => {
 
   it("los de la plataforma (sin referencia) se explican: límite de recursos, tiempo agotado o función sin desplegar", () => {
     expect(describeHttpFailure(546, { code: "WORKER_LIMIT", message: "Function failed due to not having enough compute resources" })).toMatch(/más recursos.*menos piezas/);
+    // 401 del gateway (verify_jwt = true): sin requestId y en inglés; el 401 propio (con referencia) se muestra tal cual.
+    expect(describeHttpFailure(401, { message: "Invalid JWT" })).toBe("Tu sesión expiró o no es válida. Vuelve a iniciar sesión.");
+    expect(describeHttpFailure(401, { code: "UNAUTHENTICATED", message: "Inicia sesión", requestId: "r-2" })).toBe("Inicia sesión");
     expect(describeHttpFailure(504, {})).toMatch(/tardó demasiado/);
     expect(describeHttpFailure(404, { code: "NOT_FOUND", message: "Requested function was not found" })).toMatch(/desplegada/);
     expect(describeHttpFailure(418, {})).toBe("El servidor respondió 418");

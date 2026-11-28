@@ -1,16 +1,16 @@
 
-import { encodeMatrix, MAX_PAYLOAD_LENGTH } from "@/services/qr-produccion/qr/encode";
-import { qrStorageKey } from "@/services/qr-produccion/qr/hash-input";
-import { renderQrSvg } from "@/services/qr-produccion/qr/render-svg";
-import { QR_RENDERER_VERSION } from "@/services/qr-produccion/qr/version";
-import { QrResolveItemSchema } from "@/services/qr-produccion/schemas/api";
-import { MenuUrlSchema } from "@/services/qr-produccion/schemas/url";
-import type { GeneratedQrSource, QrErrorCode, QrResolution, StorageProvider } from "@/types";
+import { encodeMatrix, MAX_PAYLOAD_LENGTH } from "@/services/qr-produccion/qr/encode.ts";
+import { qrStorageKey } from "@/services/qr-produccion/qr/hash-input.ts";
+import { renderQrSvg } from "@/services/qr-produccion/qr/render-svg.ts";
+import { QR_RENDERER_VERSION } from "@/services/qr-produccion/qr/version.ts";
+import { QrResolveItemSchema } from "@/services/qr-produccion/schemas/api.ts";
+import { MenuUrlSchema } from "@/services/qr-produccion/schemas/url.ts";
+import type { GeneratedQrSource, QrErrorCode, QrResolution, StorageProvider } from "@/types/index.ts";
 
-import { StorageError } from "../storage/keys";
-import { mapWithConcurrency } from "../util/limiter";
-import { contentHashOf, sha256Hex } from "./hash";
-import type { HourlyQuota } from "./quota";
+import { StorageError } from "../storage/keys.ts";
+import { mapWithConcurrency } from "../util/limiter.ts";
+import { contentHashOf, sha256Hex } from "./hash.ts";
+import type { HourlyQuota } from "./quota.ts";
 
 export interface ResolveDeps {
   storage: StorageProvider;

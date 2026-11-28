@@ -1,7 +1,7 @@
-import { qrErrorMessage } from "@/services/qr-produccion/errors/messages.es";
-import type { QRRecord } from "@/types";
+import { qrErrorMessage } from "@/services/qr-produccion/errors/messages.es.ts";
+import type { QRRecord } from "@/types/index.ts";
 
-import { qrBlocker } from "./qr-state";
+import { qrBlocker } from "./qr-state.ts";
 
 export type BadgeTone = "default" | "info" | "success" | "warning" | "error";
 export type BadgeIcon = "pending" | "generating" | "ok" | "sync" | "warning" | "info" | "error";

@@ -4,18 +4,19 @@
  * Regla: ninguna fila desaparece; toda fila no vacía está en `successful`,
  * `rejected` o `duplicateRows`.
  */
-import { duplicateKey, findFileDuplicates } from "@/services/qr-produccion/records/duplicates";
-import { normalizeText } from "@/services/qr-produccion/text/normalize";
-import { importIssueFromCheck, duplicateInFileIssue } from "@/services/qr-produccion/validation/import-issues";
-import { FIELD_LABELS } from "@/services/qr-produccion/validation/messages.es";
-import { validateDraft } from "@/services/qr-produccion/validation/validate";
-import { DEFAULT_DUPLICATE_KEY } from "@/services/qr-produccion/schemas/import";
-import { FIELD_KEYS, REQUIRED_FIELDS } from "@/services/qr-produccion/schemas/record";
-import type { ColumnMapping, DuplicateKeyConfig, FieldKey, ImportedRow, ImportIssue, ImportIssueCode, ImportResult, RecordDraft, RejectedRow } from "@/types";
+import { duplicateKey, findFileDuplicates } from "@/services/qr-produccion/records/duplicates.ts";
+import { normalizeText } from "@/services/qr-produccion/text/normalize.ts";
+import { importIssueFromCheck, duplicateInFileIssue } from "@/services/qr-produccion/validation/import-issues.ts";
+import { FIELD_LABELS } from "@/services/qr-produccion/validation/messages.es.ts";
+import { validateDraft } from "@/services/qr-produccion/validation/validate.ts";
+import { DEFAULT_DUPLICATE_KEY } from "@/services/qr-produccion/schemas/import.ts";
+import { FIELD_KEYS, REQUIRED_FIELDS } from "@/services/qr-produccion/schemas/record.ts";
+import type { ColumnMapping, DuplicateKeyConfig, FieldKey, ImportedRow, ImportIssue, ImportIssueCode, ImportResult, RecordDraft, RejectedRow } from "@/types/index.ts";
 
-import { fileIssue } from "./file-issues";
-import { coerceCell, type CellNote } from "./coerce";
-import { columnLetter, type RawCell, type RawSheet } from "./types";
+import { EXAMPLE_ROW_LABEL, EXAMPLE_ROW_MESSAGE, exampleRowReason } from "./example-rows.ts";
+import { fileIssue } from "./file-issues.ts";
+import { coerceCell, type CellNote } from "./coerce.ts";
+import { columnLetter, type RawCell, type RawSheet } from "./types.ts";
 
 export const MAX_COLUMNS = 50;
 export const MAX_EXTRA_LENGTH = 2048;
@@ -163,6 +164,12 @@ export function buildImportResult(input: PipelineInput): PipelineOutput {
     if (input.defaultMenuUrl && normalizeText(raw.menuUrl ?? "") === "") {
       raw.menuUrl = input.defaultMenuUrl;
       usedDefaultMenu++;
+    }
+    // Las filas de ejemplo de la plantilla no se importan como piezas reales: quedan como error de la fila.
+    const exampleReason = exampleRowReason(raw);
+    if (exampleReason) {
+      const column = byField.get(exampleReason);
+      rowIssues.push({ row, ...(column ? { column } : {}), field: exampleReason, value: truncate200(raw[exampleReason] ?? ""), label: EXAMPLE_ROW_LABEL, message: EXAMPLE_ROW_MESSAGE, severity: "error", code: "EXAMPLE_ROW" });
     }
     const extra: Record<string, string> = {};
     for (const m of extraColumns) {

@@ -1,18 +1,18 @@
 import { describe, expect, expectTypeOf, it } from "vitest";
 import type { z } from "zod";
 
-import { generatedRecord, existingRecord } from "@/services/qr-produccion/test-helpers/records";
-import { listTemplates, getTemplate, DEFAULT_TEMPLATE_ID } from "@/services/qr-produccion/templates";
-import { resolveTemplate, switchTemplate } from "@/services/qr-produccion/template/resolve";
-import type { HexColor, QRRecord, Template } from "@/types";
+import { generatedRecord, existingRecord } from "@/services/qr-produccion/test-helpers/records.ts";
+import { listTemplates, getTemplate, DEFAULT_TEMPLATE_ID } from "@/services/qr-produccion/templates/index.ts";
+import { resolveTemplate, switchTemplate } from "@/services/qr-produccion/template/resolve.ts";
+import type { HexColor, QRRecord, Template } from "@/types/index.ts";
 
-import { ColumnMappingHeaderSchema, encodeColumnMappingHeader, QrResolveRequestSchema } from "./api";
-import { ExportOptionsSchema, ExportRequestSchema } from "./export";
-import { type ColorSchema, LayoutSchema } from "./geometry";
-import { PDF_DEFAULTS, PDFOptionsSchema } from "./pdf";
-import { PersistedProjectSchema, ProjectFileSchema } from "./project";
-import { ExportRecordSchema, type StoredRecordSchema } from "./record";
-import { TemplateOverridesSchema, TemplateSchema } from "./template";
+import { ColumnMappingHeaderSchema, encodeColumnMappingHeader, QrResolveRequestSchema } from "./api.ts";
+import { ExportOptionsSchema, ExportRequestSchema } from "./export.ts";
+import { type ColorSchema, LayoutSchema } from "./geometry.ts";
+import { PDF_DEFAULTS, PDFOptionsSchema } from "./pdf.ts";
+import { PersistedProjectSchema, ProjectFileSchema } from "./project.ts";
+import { ExportRecordSchema, type StoredRecordSchema } from "./record.ts";
+import { TemplateOverridesSchema, TemplateSchema } from "./template.ts";
 
 const tropical = (): Template => {
   const template = getTemplate("tropical-table");

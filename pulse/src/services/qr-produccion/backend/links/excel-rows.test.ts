@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { detectHeaderRow } from "@/services/qr-produccion/excel/headers";
-import type { RawCell } from "@/services/qr-produccion/excel/types";
+import { detectHeaderRow } from "@/services/qr-produccion/excel/headers.ts";
+import type { RawCell } from "@/services/qr-produccion/excel/types.ts";
 
-import { MemoryLinksTable } from "../test-helpers/memory-links";
-import { DbShortLinkRepository } from "./db-repository";
-import { buildUpdatedRows, ORIGINAL_LINK_HEADER } from "./excel-rows";
-import { shortenUrls } from "./service";
+import { MemoryLinksTable } from "../test-helpers/memory-links.ts";
+import { DbShortLinkRepository } from "./db-repository.ts";
+import { buildUpdatedRows, ORIGINAL_LINK_HEADER } from "./excel-rows.ts";
+import { shortenUrls } from "./service.ts";
 
 const BASE = "https://qr.example.com";
 const LONG = `https://menu.palaceresorts.com/carta?id=${"x".repeat(150)}`;

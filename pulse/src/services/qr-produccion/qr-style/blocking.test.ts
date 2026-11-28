@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { DEFAULT_QR_STYLE, type QrStyle } from "@/services/qr-produccion/schemas/qr-style";
-import type { HexColor } from "@/types";
+import { DEFAULT_QR_STYLE, type QrStyle } from "@/services/qr-produccion/schemas/qr-style.ts";
+import type { HexColor } from "@/types/index.ts";
 
-import { blockingQrStyleWarnings } from "./warnings";
+import { blockingQrStyleWarnings } from "./warnings.ts";
 
 const QR = { invert: false, foreground: "#000000" as HexColor, background: "#FFFFFF" as HexColor };
 const style = (patch: Partial<QrStyle>): QrStyle => ({ ...structuredClone(DEFAULT_QR_STYLE), ...patch });

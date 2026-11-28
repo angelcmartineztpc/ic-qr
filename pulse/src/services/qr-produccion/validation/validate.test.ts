@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import type { QRRecord } from "@/types";
+import type { QRRecord } from "@/types/index.ts";
 
-import { duplicateInFileIssue, importIssueFromCheck } from "./import-issues";
-import { formatIssueLine } from "./messages.es";
-import { urlDedupKey, usesPlainHttp } from "./url";
-import { checkField, validateDraft, validateRecord } from "./validate";
+import { duplicateInFileIssue, importIssueFromCheck } from "./import-issues.ts";
+import { formatIssueLine } from "./messages.es.ts";
+import { urlDedupKey, usesPlainHttp } from "./url.ts";
+import { checkField, validateDraft, validateRecord } from "./validate.ts";
 
 const VALID = {
   area: "Tropical",

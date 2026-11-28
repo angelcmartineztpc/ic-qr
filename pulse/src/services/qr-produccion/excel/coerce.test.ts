@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { coerceCell, formatNumber } from "./coerce";
+import { coerceCell, formatNumber } from "./coerce.ts";
 
 describe("formatNumber", () => {
   it("enteros sin decimales y decimales a 15 dígitos", () => {

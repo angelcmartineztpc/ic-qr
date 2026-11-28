@@ -2,7 +2,7 @@ import { ImportScreen } from "@/components/qr-produccion/import/ImportScreen";
 import { AppShell, NavButton } from "@/components/qr-produccion/layout/AppShell";
 import { StepHeader } from "@/components/qr-produccion/layout/StepHeader";
 
-export default function Importar() {
+export function Importar() {
   return (
     <AppShell step={0}>
       <StepHeader

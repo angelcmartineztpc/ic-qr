@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { ownQrSvg, bytes } from "../test-helpers/qr-svg";
-import { MemoryStorage } from "../test-helpers/memory-storage";
-import { hostPolicyFrom, qrHostMatcher } from "./host-policy";
-import { HourlyQuota } from "./quota";
-import { runQrResolve, type QrResolveServices } from "./resolve-request";
+import { ownQrSvg, bytes } from "../test-helpers/qr-svg.ts";
+import { MemoryStorage } from "../test-helpers/memory-storage.ts";
+import { hostPolicyFrom, qrHostMatcher } from "./host-policy.ts";
+import { HourlyQuota } from "./quota.ts";
+import { runQrResolve, type QrResolveServices } from "./resolve-request.ts";
 
 const MENU = "https://menu.example.com/tropical";
 

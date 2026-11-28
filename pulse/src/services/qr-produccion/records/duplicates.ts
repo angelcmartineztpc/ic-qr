@@ -3,8 +3,8 @@
  * La clave es configurable; nunca se elimina nada en silencio: las
  * estrategias devuelven siempre qué se crea y qué se descarta.
  */
-import { comparableText, normalizeText } from "@/services/qr-produccion/text/normalize";
-import { urlDedupKey } from "@/services/qr-produccion/validation/url";
+import { comparableText, normalizeText } from "@/services/qr-produccion/text/normalize.ts";
+import { urlDedupKey } from "@/services/qr-produccion/validation/url.ts";
 import type {
   BindableField,
   DuplicateDecision,
@@ -16,7 +16,7 @@ import type {
   ImportResult,
   QRRecord,
   RecordDraft,
-} from "@/types";
+} from "@/types/index.ts";
 
 type KeySource = Pick<RecordDraft, BindableField>;
 

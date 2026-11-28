@@ -6,12 +6,12 @@
  *   2. Autenticación (401/403)         5. Content-Length > límite (413) y cuerpo leído solo bajo demanda
  * Sin Deno ni Supabase: la autenticación entra por `config.authenticate`, para probarlo con `Request` y `Response`.
  */
-import { clientIp } from "./auth";
-import { corsHeaders, hasContentType } from "./cors";
-import { HttpError, jsonError, type ApiErrorCode } from "./errors";
-import type { RateLimiter } from "./rate-limit";
-import { readBodyCapped, readJsonCapped } from "./read-body";
-import type { Semaphore } from "./semaphore";
+import { clientIp } from "./auth.ts";
+import { corsHeaders, hasContentType } from "./cors.ts";
+import { HttpError, jsonError, type ApiErrorCode } from "./errors.ts";
+import type { RateLimiter } from "./rate-limit.ts";
+import { readBodyCapped, readJsonCapped } from "./read-body.ts";
+import type { Semaphore } from "./semaphore.ts";
 
 export interface GuardConfig<Principal> {
   /** Verifica el JWT y el rol. Lanza HttpError 401/403. */

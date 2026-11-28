@@ -1,8 +1,8 @@
 import { deflateSync } from "fflate";
 import { describe, expect, it } from "vitest";
 
-import { buildXlsx, buildZip, CONTENT_TYPES_OK, HEADER, menuRow, minimalWorkbookEntries, SHEET_XML } from "../test-helpers/xlsx-fixtures";
-import { DEFAULT_GUARD_LIMITS, guardXlsx, ImportRejection } from "./upload-guard";
+import { buildXlsx, buildZip, CONTENT_TYPES_OK, HEADER, menuRow, minimalWorkbookEntries, SHEET_XML } from "../test-helpers/xlsx-fixtures.ts";
+import { DEFAULT_GUARD_LIMITS, guardXlsx, ImportRejection } from "./upload-guard.ts";
 
 const code = (fn: () => unknown): string | null => {
   try {

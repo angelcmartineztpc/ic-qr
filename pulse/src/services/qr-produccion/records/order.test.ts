@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import type { QRRecord } from "@/types";
+import type { QRRecord } from "@/types/index.ts";
 
-import { pendingRecord } from "@/services/qr-produccion/test-helpers/records";
-import { compareNatural } from "./natural-sort";
-import { insertAfter, isPermutation, materializeOrder, moveTo, moveToEnd, moveToStart, removeIds, repairOrder, sortOrder } from "./order";
+import { pendingRecord } from "@/services/qr-produccion/test-helpers/records.ts";
+import { compareNatural } from "./natural-sort.ts";
+import { insertAfter, isPermutation, materializeOrder, moveTo, moveToEnd, moveToStart, removeIds, repairOrder, sortOrder } from "./order.ts";
 
 const ids = ["a", "b", "c", "d"];
 

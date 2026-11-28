@@ -1,13 +1,13 @@
 // Tipos del módulo QR Producción (único archivo de tipos, según la guía de integración).
 import type { z } from "zod";
-import type { BoxSchema, ColorSchema, LayoutOverrideSchema, LayoutSchema, ProjectLayoutSchema } from "@/services/qr-produccion/schemas/geometry";
-import type { BindableFieldSchema, ExportRecordSchema, FieldKeySchema, QrAckSchema, QrErrorCodeSchema, QrSourceInfoSchema, QrStatusSchema, RecordDraftSchema, RecordMetadataSchema, SeveritySchema, StoredRecordSchema, ValidationIssueSchema } from "@/services/qr-produccion/schemas/record";
-import type { ColumnMappingSchema, DuplicateDecisionSchema, DuplicateGroupSchema, DuplicateKeyConfigSchema, DuplicateStrategySchema, ImportIssueCodeSchema, ImportIssueSchema, ImportResponseSchema, ImportResultSchema, ImportedRowSchema, RejectedRowSchema } from "@/services/qr-produccion/schemas/import";
-import type { ExportOptionsSchema, ExportRequestSchema } from "@/services/qr-produccion/schemas/export";
-import type { PDFOptionsSchema, PageSizeSchema } from "@/services/qr-produccion/schemas/pdf";
-import type { PersistedProjectSchema, ProjectFileSchema, QuarantineEntrySchema, StoredExportOptionsSchema } from "@/services/qr-produccion/schemas/project";
-import type { QrResolutionSchema, QrResolveItemSchema, QrVerifyItemSchema } from "@/services/qr-produccion/schemas/api";
-import type { FitSchema, FontFileSchema, FontRefSchema, PdfPaintSchema, ShapeElementSchema, TemplateOverridesSchema, TemplateSchema, TextElementSchema } from "@/services/qr-produccion/schemas/template";
+import type { BoxSchema, ColorSchema, LayoutOverrideSchema, LayoutSchema, ProjectLayoutSchema } from "@/services/qr-produccion/schemas/geometry.ts";
+import type { BindableFieldSchema, ExportRecordSchema, FieldKeySchema, QrAckSchema, QrErrorCodeSchema, QrSourceInfoSchema, QrStatusSchema, RecordDraftSchema, RecordMetadataSchema, SeveritySchema, StoredRecordSchema, ValidationIssueSchema } from "@/services/qr-produccion/schemas/record.ts";
+import type { ColumnMappingSchema, DuplicateDecisionSchema, DuplicateGroupSchema, DuplicateKeyConfigSchema, DuplicateStrategySchema, ImportIssueCodeSchema, ImportIssueSchema, ImportResponseSchema, ImportResultSchema, ImportedRowSchema, RejectedRowSchema } from "@/services/qr-produccion/schemas/import.ts";
+import type { ExportOptionsSchema, ExportRequestSchema } from "@/services/qr-produccion/schemas/export.ts";
+import type { PDFOptionsSchema, PageSizeSchema } from "@/services/qr-produccion/schemas/pdf.ts";
+import type { PersistedProjectSchema, ProjectFileSchema, QuarantineEntrySchema, StoredExportOptionsSchema } from "@/services/qr-produccion/schemas/project.ts";
+import type { QrResolutionSchema, QrResolveItemSchema, QrVerifyItemSchema } from "@/services/qr-produccion/schemas/api.ts";
+import type { FitSchema, FontFileSchema, FontRefSchema, PdfPaintSchema, ShapeElementSchema, TemplateOverridesSchema, TemplateSchema, TextElementSchema } from "@/services/qr-produccion/schemas/template.ts";
 
 // ---- common ----
 export type RecordId = string;

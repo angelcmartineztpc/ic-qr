@@ -1,6 +1,6 @@
-import { QR_ASSET_MARGIN_MODULES } from "./version";
-import { matrixToPath } from "./matrix-to-path";
-import type { QrMatrix } from "@/types";
+import { QR_ASSET_MARGIN_MODULES } from "./version.ts";
+import { matrixToPath } from "./matrix-to-path.ts";
+import type { QrMatrix } from "@/types/index.ts";
 
 /**
  * SVG canónico del QR (el asset que se sube al storage). Coordenadas ENTERAS

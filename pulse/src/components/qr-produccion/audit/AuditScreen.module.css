@@ -1,0 +1,45 @@
+.root { display: flex; flex-direction: column; gap: var(--space-4); }
+
+.dropzone { display: flex; flex-direction: column; align-items: center; gap: var(--space-4); border: 2px dashed var(--border-subtle); border-radius: var(--radius-lg); background: var(--bg-card); padding: var(--space-8) var(--space-6); text-align: center; transition: border-color 150ms, background-color 150ms; }
+.dropzone[data-over="true"] { border-color: var(--primary); background: var(--bg-hover); }
+.badge { display: flex; width: 56px; height: 56px; align-items: center; justify-content: center; border-radius: var(--radius-lg); background: var(--bg-hover); color: var(--primary); }
+.intro { display: flex; max-width: 32rem; flex-direction: column; gap: var(--space-1); }
+.heading { margin: 0; font-size: 1.25rem; font-weight: 600; color: var(--text-primary); }
+.hint { margin: 0; font-size: 0.875rem; line-height: 1.5; color: var(--text-secondary); }
+.error { max-width: 32rem; text-align: left; }
+
+/* Input real, fuera de la vista pero enfocable: el `label` hace de botón y muestra el foco. */
+.fileInput { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.pick { display: inline-flex; min-height: 44px; align-items: center; gap: var(--space-2); border-radius: var(--radius-full); background: var(--primary); color: var(--on-primary); padding: 0 var(--space-6); font-weight: 600; cursor: pointer; }
+.pick:hover { background: var(--primary-hover); }
+.dropzone:focus-within .pick { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+
+.progress { display: flex; flex-direction: column; gap: var(--space-1); }
+.progressText { margin: 0; font-size: 0.75rem; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); margin: 0; }
+.tile { display: flex; flex-direction: column-reverse; gap: var(--space-1); border-radius: var(--radius-md); background: var(--bg-hover); padding: var(--space-4); }
+.tile dt { font-size: 0.875rem; font-weight: 500; color: var(--text-secondary); }
+.tile dd { margin: 0; font-size: 1.75rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--text-primary); }
+.tile[data-tone="good"] dd { color: var(--status-success); }
+.tile[data-tone="bad"] dd { color: var(--status-error); }
+@media (min-width: 900px) { .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+.filters { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.empty { margin: 0; border-radius: var(--radius-md); background: var(--bg-hover); padding: var(--space-6) var(--space-4); text-align: center; font-size: 0.875rem; color: var(--text-secondary); }
+
+.tableWrap { overflow-x: auto; border: 1px solid var(--border-subtle); border-radius: var(--radius-md); }
+.table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+.table th { position: sticky; top: 0; background: var(--bg-elevated); color: var(--text-secondary); font-weight: 600; text-align: left; }
+.table th, .table td { border-bottom: 1px solid var(--border-subtle); padding: var(--space-2) var(--space-3); vertical-align: top; }
+.table tr:last-child td { border-bottom: 0; }
+.thumb { display: block; width: 64px; height: 64px; border-radius: var(--radius-sm); background: var(--bg-page); object-fit: contain; }
+.piece { max-width: 16rem; overflow-wrap: anywhere; font-weight: 600; color: var(--text-primary); }
+.status { display: inline-flex; align-items: center; gap: var(--space-1); font-weight: 600; white-space: nowrap; }
+.status[data-tone="good"] { color: var(--status-success); }
+.status[data-tone="bad"] { color: var(--status-error); }
+.advice { margin: var(--space-1) 0 0; max-width: 24rem; font-size: 0.75rem; line-height: 1.5; color: var(--text-secondary); }
+.destination { overflow-wrap: anywhere; color: var(--text-primary); }
+.link { color: var(--primary); font-weight: 600; white-space: nowrap; }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.more { align-self: center; }

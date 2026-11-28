@@ -1,13 +1,13 @@
 
-import { csvToSheet, CsvRejection } from "@/services/qr-produccion/excel/csv";
-import { chooseSheet } from "@/services/qr-produccion/excel/headers";
-import { buildImportResult } from "@/services/qr-produccion/excel/import-pipeline";
-import { fileIssue } from "@/services/qr-produccion/excel/file-issues";
-import type { RawSheet } from "@/services/qr-produccion/excel/types";
-import type { ColumnMapping, FieldKey, ImportResponse } from "@/types";
+import { csvToSheet, CsvRejection } from "@/services/qr-produccion/excel/csv.ts";
+import { chooseSheet } from "@/services/qr-produccion/excel/headers.ts";
+import { buildImportResult } from "@/services/qr-produccion/excel/import-pipeline.ts";
+import { fileIssue } from "@/services/qr-produccion/excel/file-issues.ts";
+import type { RawSheet } from "@/services/qr-produccion/excel/types.ts";
+import type { ColumnMapping, FieldKey, ImportResponse } from "@/types/index.ts";
 
-import { guardXlsx, ImportRejection, type GuardLimits } from "./upload-guard";
-import type { WorkbookOpener, WorkbookReader } from "./workbook-reader";
+import { guardXlsx, ImportRejection, type GuardLimits } from "./upload-guard.ts";
+import type { WorkbookOpener, WorkbookReader } from "./workbook-reader.ts";
 
 export interface ImportOptions {
   fileName: string;

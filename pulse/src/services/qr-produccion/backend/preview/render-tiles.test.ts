@@ -1,16 +1,16 @@
 import { DOMParser } from "@xmldom/xmldom";
 import { describe, expect, it } from "vitest";
 
-import { getTemplate } from "@/services/qr-produccion/templates";
-import type { PreviewRequest, PreviewTile } from "@/services/qr-produccion/schemas/preview";
-import { TemplateOverridesSchema } from "@/services/qr-produccion/schemas/template";
+import { getTemplate } from "@/services/qr-produccion/templates/index.ts";
+import type { PreviewRequest, PreviewTile } from "@/services/qr-produccion/schemas/preview.ts";
+import { TemplateOverridesSchema } from "@/services/qr-produccion/schemas/template.ts";
 
-import { fakeFonts } from "@/services/qr-produccion/test-helpers/fake-font";
-import { MemoryStorage } from "../test-helpers/memory-storage";
-import { bytes, ownQrSvg } from "../test-helpers/qr-svg";
-import { generatedSource, existingSource, MENU } from "@/services/qr-produccion/test-helpers/records";
-import { verifyExistingQr } from "../qr/verify-existing";
-import { PreviewError, previewQrGeometry, renderPreviewTiles } from "./render-tiles";
+import { fakeFonts } from "@/services/qr-produccion/test-helpers/fake-font.ts";
+import { MemoryStorage } from "../test-helpers/memory-storage.ts";
+import { bytes, ownQrSvg } from "../test-helpers/qr-svg.ts";
+import { generatedSource, existingSource, MENU } from "@/services/qr-produccion/test-helpers/records.ts";
+import { verifyExistingQr } from "../qr/verify-existing.ts";
+import { PreviewError, previewQrGeometry, renderPreviewTiles } from "./render-tiles.ts";
 
 const template = getTemplate("tropical-table");
 if (!template) throw new Error("falta tropical-table");

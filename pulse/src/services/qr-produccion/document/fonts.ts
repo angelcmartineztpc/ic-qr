@@ -1,4 +1,4 @@
-import type { FontRef, Template } from "@/types";
+import type { FontRef, Template } from "@/types/index.ts";
 
 /** Comando de path en unidades de fuente (y hacia arriba), solo absolutos. */
 export type PathCommand =

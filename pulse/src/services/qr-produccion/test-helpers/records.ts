@@ -1,5 +1,5 @@
-import { createRecord } from "@/services/qr-produccion/records/factory";
-import type { GeneratedQrSource, ExistingQrSource, QRRecord, RecordDraft } from "@/types";
+import { createRecord } from "@/services/qr-produccion/records/factory.ts";
+import type { GeneratedQrSource, ExistingQrSource, QRRecord, RecordDraft } from "@/types/index.ts";
 
 export const NOW = "2026-10-06T10:00:00.000Z";
 export const LATER = "2026-10-06T11:00:00.000Z";

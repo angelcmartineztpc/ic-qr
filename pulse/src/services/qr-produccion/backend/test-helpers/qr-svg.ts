@@ -1,6 +1,6 @@
-import { encodeMatrix } from "@/services/qr-produccion/qr/encode";
-import { renderQrSvg } from "@/services/qr-produccion/qr/render-svg";
-import type { QrMatrix } from "@/types";
+import { encodeMatrix } from "@/services/qr-produccion/qr/encode.ts";
+import { renderQrSvg } from "@/services/qr-produccion/qr/render-svg.ts";
+import type { QrMatrix } from "@/types/index.ts";
 
 const quiet = 4;
 

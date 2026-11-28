@@ -1,10 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { MemoryLinksTable } from "../test-helpers/memory-links";
-import { DbShortLinkRepository } from "./db-repository";
-import { RedirectCache } from "./redirect-cache";
-import { redirectResponse, resolveRedirect } from "./redirect";
-import { shortenUrls } from "./service";
+import { MemoryLinksTable } from "../test-helpers/memory-links.ts";
+import { DbShortLinkRepository } from "./db-repository.ts";
+import { RedirectCache } from "./redirect-cache.ts";
+import { redirectResponse, resolveRedirect } from "./redirect.ts";
+import { shortenUrls } from "./service.ts";
 
 const BASE = "https://qr.example.com";
 

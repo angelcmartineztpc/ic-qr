@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { EditorHistory } from "./history";
-import { addRecord, applyBaseToCustomized, createEmptyProject, customizedIds, editorSnapshot, resetPieceLayout, restoreEditorSnapshot, setExportFileName, setLayoutBox, setPdfOptions } from "./project";
+import { EditorHistory } from "./history.ts";
+import { addRecord, applyBaseToCustomized, createEmptyProject, customizedIds, editorSnapshot, resetPieceLayout, restoreEditorSnapshot, setExportFileName, setLayoutBox, setPdfOptions } from "./project.ts";
 
-import { draft, NOW } from "@/services/qr-produccion/test-helpers/records";
+import { draft, NOW } from "@/services/qr-produccion/test-helpers/records.ts";
 
 const box = (x: number) => ({ x, y: 10, width: 20, height: 20 });
 const base = () => addRecord(addRecord(createEmptyProject(NOW, { id: "p" }), draft({ mesa: "M1" }), NOW, { id: "a" }).state, draft({ mesa: "M2" }), NOW, { id: "b" }).state;

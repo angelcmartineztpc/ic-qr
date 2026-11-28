@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { addRecord, createEmptyProject, updateRecord, type ProjectState } from "@/services/qr-produccion/state/project";
-import type { QrResolution } from "@/types";
+import { addRecord, createEmptyProject, updateRecord, type ProjectState } from "@/services/qr-produccion/state/project.ts";
+import type { QrResolution } from "@/types/index.ts";
 
-import { draft, existingSource, generatedSource, LATER, MENU, NOW } from "@/services/qr-produccion/test-helpers/records";
-import { ApiError, type ResolveFetcher, type ResolveRequestBody, type ResolveResponse } from "./api-client";
-import { QrInflight } from "./qr-inflight";
-import { resolveQrs, type ResolveQrDeps } from "./resolve-qrs";
+import { draft, existingSource, generatedSource, LATER, MENU, NOW } from "@/services/qr-produccion/test-helpers/records.ts";
+import { ApiError, type ResolveFetcher, type ResolveRequestBody, type ResolveResponse } from "./api-client.ts";
+import { QrInflight } from "./qr-inflight.ts";
+import { resolveQrs, type ResolveQrDeps } from "./resolve-qrs.ts";
 
 /** Un «cliente» mínimo: un estado, un registro de trabajos y un servidor falso. */
 function harness(seed: (s: ProjectState) => ProjectState = (s) => s) {

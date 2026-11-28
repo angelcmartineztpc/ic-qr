@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { newRecordId, UUID_RE, uuidV4FromBytes } from "./ids";
+import { newRecordId, UUID_RE, uuidV4FromBytes } from "./ids.ts";
 
 describe("newRecordId", () => {
   afterEach(() => vi.restoreAllMocks());

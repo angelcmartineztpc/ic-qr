@@ -1,7 +1,7 @@
-import type { ShortenFetcher } from "@/services/qr-produccion/links/shorten-many";
-import { LinkInfoSchema, ShortenResponseSchema, type LinkInfo } from "@/services/qr-produccion/schemas/links";
+import type { ShortenFetcher } from "@/services/qr-produccion/links/shorten-many.ts";
+import { LinkInfoSchema, ShortenResponseSchema, type LinkInfo } from "@/services/qr-produccion/schemas/links.ts";
 
-import { ApiError, authedFetch, errorFromResponse, functionUrl, postJson } from "./api-client";
+import { ApiError, authedFetch, errorFromResponse, functionUrl, postJson } from "./api-client.ts";
 
 /** Acortado en el servidor (`POST qr-enlaces/shorten`). */
 export const shortenFetcher: ShortenFetcher = async (urls, signal) => {

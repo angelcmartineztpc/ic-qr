@@ -1,17 +1,17 @@
 
-import type { FontRegistry } from "@/services/qr-produccion/document/fonts";
-import { outlineScene } from "@/services/qr-produccion/document/outline";
-import { buildScene } from "@/services/qr-produccion/document/scene";
-import { encodeMatrix } from "@/services/qr-produccion/qr/encode";
-import { resolveLayout } from "@/services/qr-produccion/layout/resolve-layout";
-import { normalizeText } from "@/services/qr-produccion/text/normalize";
-import { renderSceneSvg } from "@/services/qr-produccion/svg/render-scene";
-import { resolveTemplate } from "@/services/qr-produccion/template/resolve";
-import { MenuUrlSchema } from "@/services/qr-produccion/schemas/url";
-import type { PreviewRequest, PreviewResponse, PreviewTile } from "@/services/qr-produccion/schemas/preview";
-import { ExternalSnapshotSchema } from "@/services/qr-produccion/schemas/qr-geometry";
-import { getTemplate } from "@/services/qr-produccion/templates";
-import type { QrGeometry, StorageProvider } from "@/types";
+import type { FontRegistry } from "@/services/qr-produccion/document/fonts.ts";
+import { outlineScene } from "@/services/qr-produccion/document/outline.ts";
+import { buildScene } from "@/services/qr-produccion/document/scene.ts";
+import { encodeMatrix } from "@/services/qr-produccion/qr/encode.ts";
+import { resolveLayout } from "@/services/qr-produccion/layout/resolve-layout.ts";
+import { normalizeText } from "@/services/qr-produccion/text/normalize.ts";
+import { renderSceneSvg } from "@/services/qr-produccion/svg/render-scene.ts";
+import { resolveTemplate } from "@/services/qr-produccion/template/resolve.ts";
+import { MenuUrlSchema } from "@/services/qr-produccion/schemas/url.ts";
+import type { PreviewRequest, PreviewResponse, PreviewTile } from "@/services/qr-produccion/schemas/preview.ts";
+import { ExternalSnapshotSchema } from "@/services/qr-produccion/schemas/qr-geometry.ts";
+import { getTemplate } from "@/services/qr-produccion/templates/index.ts";
+import type { QrGeometry, StorageProvider } from "@/types/index.ts";
 
 export class PreviewError extends Error {
   constructor(

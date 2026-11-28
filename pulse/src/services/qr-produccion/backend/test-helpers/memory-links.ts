@@ -1,4 +1,4 @@
-import type { LinkRow, LinksTable } from "../links/db-repository";
+import type { LinkRow, LinksTable } from "../links/db-repository.ts";
 
 /** Tabla `qr_enlaces` en memoria, con sus mismas restricciones (PK en `codigo`, UNIQUE en `url_original`). */
 export class MemoryLinksTable implements LinksTable {

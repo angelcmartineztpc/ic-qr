@@ -1,9 +1,9 @@
 import { z } from "zod";
 
-import { ImportResultSchema } from "@/services/qr-produccion/schemas/import";
-import type { ImportResult } from "@/types";
+import { ImportResultSchema } from "@/services/qr-produccion/schemas/import.ts";
+import type { ImportResult } from "@/types/index.ts";
 
-import type { KeyValueStore } from "./persistence";
+import type { KeyValueStore } from "./persistence.ts";
 
 /** Clave IndexedDB del último resultado de importación (§S1.9): sobrevive a cerrar el diálogo y a recargar. */
 export const LAST_IMPORT_KEY = "last-import";

@@ -4,12 +4,12 @@
  *   con Link del QR → verificar ESE recurso; jamás se genera
  * Los resultados se aplican solo si la pieza no cambió desde que se pidió.
  */
-import { resolveQrDecision } from "@/services/qr-produccion/records/qr-state";
-import type { ProjectState, QrResolution, RecordId } from "@/types";
+import { resolveQrDecision } from "@/services/qr-produccion/records/qr-state.ts";
+import type { ProjectState, QrResolution, RecordId } from "@/types/index.ts";
 
-import { ApiError, type ResolveFetcher, type ResolveRequestBody } from "./api-client";
-import type { QrInflight } from "./qr-inflight";
-import { applyResolutions, markQrFailure, type SentSnapshot } from "@/services/qr-produccion/state/project";
+import { ApiError, type ResolveFetcher, type ResolveRequestBody } from "./api-client.ts";
+import type { QrInflight } from "./qr-inflight.ts";
+import { applyResolutions, markQrFailure, type SentSnapshot } from "@/services/qr-produccion/state/project.ts";
 
 export interface ResolveQrDeps {
   fetchResolve: ResolveFetcher;

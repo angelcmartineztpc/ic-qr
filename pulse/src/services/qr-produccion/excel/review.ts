@@ -3,8 +3,8 @@
  * duplicados con la clave por defecto; aquí se recalculan con la clave del
  * proyecto (editable) y contra las piezas que ya existen, que solo el cliente conoce.
  */
-import { applyDuplicateStrategy, findFileDuplicates, findProjectDuplicates, type DuplicateLink, type StrategyOutcome } from "@/services/qr-produccion/records/duplicates";
-import type { DuplicateDecision, DuplicateGroup, DuplicateKeyConfig, DuplicateStrategy, ImportDisplayStats, ImportedRow, ImportResult, QRRecord, RejectedRow } from "@/types";
+import { applyDuplicateStrategy, findFileDuplicates, findProjectDuplicates, type DuplicateLink, type StrategyOutcome } from "@/services/qr-produccion/records/duplicates.ts";
+import type { DuplicateDecision, DuplicateGroup, DuplicateKeyConfig, DuplicateStrategy, ImportDisplayStats, ImportedRow, ImportResult, QRRecord, RejectedRow } from "@/types/index.ts";
 
 export interface ReviewModel {
   /** Todas las filas válidas (originales y duplicadas), por número de fila. */

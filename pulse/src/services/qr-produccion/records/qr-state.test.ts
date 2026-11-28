@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { QrResolution } from "@/types";
+import type { QrResolution } from "@/types/index.ts";
 
 import {
   existingRecord,
@@ -12,9 +12,9 @@ import {
   MENU,
   NOW,
   pendingRecord,
-} from "@/services/qr-produccion/test-helpers/records";
-import { acknowledgeQr, updateRecordData, draftOf } from "./factory";
-import { canApplyResolution, deriveQrStatus, isExportable, qrBlocker, resolveQrDecision } from "./qr-state";
+} from "@/services/qr-produccion/test-helpers/records.ts";
+import { acknowledgeQr, updateRecordData, draftOf } from "./factory.ts";
+import { canApplyResolution, deriveQrStatus, isExportable, qrBlocker, resolveQrDecision } from "./qr-state.ts";
 
 const OTHER_MENU = "https://menu.example.com/otro";
 

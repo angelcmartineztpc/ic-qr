@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { SHORT_CODE_PATTERN } from "@/services/qr-produccion/schemas/links";
+import { SHORT_CODE_PATTERN } from "@/services/qr-produccion/schemas/links.ts";
 
-import { MemoryLinksTable } from "../test-helpers/memory-links";
-import { shortCodeFor } from "./code";
-import { DbShortLinkRepository, rowToLink } from "./db-repository";
-import { RedirectCache } from "./redirect-cache";
-import { getLink, LinkError, MAX_ATTEMPTS, shortenUrls, updateDestination, type LinkDeps } from "./service";
+import { MemoryLinksTable } from "../test-helpers/memory-links.ts";
+import { shortCodeFor } from "./code.ts";
+import { DbShortLinkRepository, rowToLink } from "./db-repository.ts";
+import { RedirectCache } from "./redirect-cache.ts";
+import { getLink, LinkError, MAX_ATTEMPTS, shortenUrls, updateDestination, type LinkDeps } from "./service.ts";
 
 const BASE = "https://qr.example.com";
 const LONG = "https://menu.palaceresorts.com/restaurant/leblanc-los-cabos/carta?utm_source=qr&utm_medium=mesa&utm_campaign=2026&id=abcdefghijklmnopqrstuvwxyz0123456789";

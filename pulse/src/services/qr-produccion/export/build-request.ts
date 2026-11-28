@@ -3,11 +3,11 @@
  * incluida y la lista de las que bloquean la exportación, con su motivo
  * (docs/ARCHITECTURE.md §1.2-22). Código puro y sin red.
  */
-import { qrBlocker, type QrBlocker } from "@/services/qr-produccion/records/qr-state";
-import { hasBlockingErrors } from "@/services/qr-produccion/validation/validate";
-import { defaultFileName, sanitizeFileName } from "@/services/qr-produccion/export/file-name";
-import type { ExportRequestInput } from "@/services/qr-produccion/schemas/export";
-import type { ProjectState, QRRecord } from "@/types";
+import { qrBlocker, type QrBlocker } from "@/services/qr-produccion/records/qr-state.ts";
+import { hasBlockingErrors } from "@/services/qr-produccion/validation/validate.ts";
+import { defaultFileName, sanitizeFileName } from "@/services/qr-produccion/export/file-name.ts";
+import type { ExportRequestInput } from "@/services/qr-produccion/schemas/export.ts";
+import type { ProjectState, QRRecord } from "@/types/index.ts";
 
 export type ExportRecordInput = ExportRequestInput["records"][number];
 

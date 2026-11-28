@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { catalogLookup, parseStablePath, resolveStable, stableResponse } from "./stable-link";
+import { catalogLookup, parseStablePath, resolveStable, stableResponse } from "./stable-link.ts";
 
 describe("parseStablePath", () => {
   it.each([

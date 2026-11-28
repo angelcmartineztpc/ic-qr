@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { fakeFonts } from "@/services/qr-produccion/test-helpers/fake-font";
-import { getTemplate } from "@/services/qr-produccion/templates";
+import { fakeFonts } from "@/services/qr-produccion/test-helpers/fake-font.ts";
+import { getTemplate } from "@/services/qr-produccion/templates/index.ts";
 
-import { runLogo } from "../qr/logo-request";
-import { MemoryStorage } from "../test-helpers/memory-storage";
-import { runPreview } from "./request";
+import { runLogo } from "../qr/logo-request.ts";
+import { MemoryStorage } from "../test-helpers/memory-storage.ts";
+import { runPreview } from "./request.ts";
 
 const template = getTemplate("tropical-table");
 if (!template) throw new Error("falta tropical-table");

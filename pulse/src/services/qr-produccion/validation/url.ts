@@ -1,4 +1,4 @@
-import { comparableText } from "@/services/qr-produccion/text/normalize";
+import { comparableText } from "@/services/qr-produccion/text/normalize.ts";
 
 /**
  * Clave de URL para duplicados (§1.2-10): forma canónica WHATWG sin #fragment.

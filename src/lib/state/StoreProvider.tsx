@@ -12,7 +12,7 @@ import type { PreviewResponse } from "@/schemas/preview";
 import type { ProjectState } from "@/types";
 
 import { EditorHistory } from "./history";
-import { clearLegacyStore, noStore } from "./idb";
+import { clearLegacyStore, createSessionKv, noStore, pruneStaleSessions } from "./idb";
 import { clearLastImport, loadLastImport, saveLastImport, type LastImport } from "./last-import";
 import { createAutosaver, loadProject, type KeyValueStore } from "./persistence";
 import { createEmptyProject, isDirty, orderedRecords } from "./project";
@@ -76,11 +76,13 @@ export function StoreProvider({ children, kv, locks, fetchResolve: resolver, fet
   }));
 
   useEffect(() => {
-    // Sin `kv` (la app real) no se guarda nada en el navegador: cada visita empieza limpia y el archivo .qrproj es la forma de conservar un proyecto.
-    // Tampoco hace falta un único escritor entre pestañas. `kv` solo lo inyectan las pruebas de persistencia.
-    const persist = kv !== undefined;
-    if (!persist) void clearLegacyStore();
-    const store = kv ?? noStore;
+    // Sin `kv` (la app real) el proyecto se guarda en IndexedDB atado a ESTA pestaña (se recuerda al recargar, no se comparte con otras pestañas ni personas).
+    // Si el navegador no lo permite se trabaja solo en memoria; el archivo .qrproj es siempre la forma de llevarse un proyecto.
+    const sessionKv = kv === undefined ? createSessionKv() : undefined;
+    const persist = kv !== undefined || sessionKv !== undefined;
+    if (sessionKv) void pruneStaleSessions(sessionKv.id);
+    else if (!persist) void clearLegacyStore();
+    const store = kv ?? sessionKv?.kv ?? noStore;
     const writerLocks = !persist ? undefined : locks === undefined ? (typeof navigator !== "undefined" && window.isSecureContext ? (navigator.locks as unknown as LockManagerLike | undefined) : undefined) : (locks ?? undefined);
     let disposed = false;
 
@@ -124,7 +126,7 @@ export function StoreProvider({ children, kv, locks, fetchResolve: resolver, fet
       patchSession(rt.session, { writer });
       if (writer === "read-only") void saver.flush(); // último guardado de lo pendiente antes de ceder
       if (writer === "owner" && previous === "read-only" && rt.session.getState().hydrated) void refreshFromStorage();
-    }, writerLocks ?? undefined);
+    }, writerLocks ?? undefined, sessionKv ? `qr-project-${sessionKv.id}` : undefined);
     takeOverRef.current = () => lock.takeOver();
     patchSession(rt.session, { lockSupported: lock.supported });
 

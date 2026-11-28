@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { ExportCancelledError, ExportClientError, runExportJob, type ExportPhase } from "./client";
-import { CHUNK_BYTES, encodeFrame } from "./frames";
+import { ExportCancelledError, ExportClientError, runExportJob, type ExportPhase } from "./client.ts";
+import { CHUNK_BYTES, encodeFrame } from "./frames.ts";
 
 const REQUEST = {} as never;
 const concat = (parts: Uint8Array[]) => {

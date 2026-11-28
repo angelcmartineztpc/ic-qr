@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { DEFAULT_DUPLICATE_KEY } from "@/services/qr-produccion/schemas/import";
-import type { DuplicateKeyConfig, ImportedRow, ImportResult } from "@/types";
+import { DEFAULT_DUPLICATE_KEY } from "@/services/qr-produccion/schemas/import.ts";
+import type { DuplicateKeyConfig, ImportedRow, ImportResult } from "@/types/index.ts";
 
-import { draft, pendingRecord } from "@/services/qr-produccion/test-helpers/records";
+import { draft, pendingRecord } from "@/services/qr-produccion/test-helpers/records.ts";
 import {
   applyDuplicateStrategy,
   defaultReviewDecisions,
@@ -12,7 +12,7 @@ import {
   findFileDuplicates,
   findProjectDuplicates,
   importDisplayStats,
-} from "./duplicates";
+} from "./duplicates.ts";
 
 const CONFIG: DuplicateKeyConfig = { ...DEFAULT_DUPLICATE_KEY, fields: [...DEFAULT_DUPLICATE_KEY.fields] };
 

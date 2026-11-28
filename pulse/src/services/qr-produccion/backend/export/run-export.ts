@@ -1,23 +1,23 @@
 
-import type { FontRegistry } from "@/services/qr-produccion/document/fonts";
-import { outlineScene } from "@/services/qr-produccion/document/outline";
-import { buildScene } from "@/services/qr-produccion/document/scene";
-import { pageCount } from "@/services/qr-produccion/document/sheet";
-import { describeLayoutWarning } from "@/services/qr-produccion/errors/messages.es";
-import { sanitizeFileName, zipEntryName } from "@/services/qr-produccion/export/file-name";
-import { CHUNK_BYTES, encodeFrame, type FileName } from "@/services/qr-produccion/export/frames";
-import { resolveLayout } from "@/services/qr-produccion/layout/resolve-layout";
-import { blockingQrStyleWarnings } from "@/services/qr-produccion/qr-style";
-import { renderSceneSvg } from "@/services/qr-produccion/svg/render-scene";
-import { resolveTemplate } from "@/services/qr-produccion/template/resolve";
-import type { ExportRequest } from "@/services/qr-produccion/schemas/export";
-import { getTemplate } from "@/services/qr-produccion/templates";
-import type { ExportRecord, StorageProvider, Template } from "@/types";
+import type { FontRegistry } from "@/services/qr-produccion/document/fonts.ts";
+import { outlineScene } from "@/services/qr-produccion/document/outline.ts";
+import { buildScene } from "@/services/qr-produccion/document/scene.ts";
+import { pageCount } from "@/services/qr-produccion/document/sheet.ts";
+import { describeLayoutWarning } from "@/services/qr-produccion/errors/messages.es.ts";
+import { sanitizeFileName, zipEntryName } from "@/services/qr-produccion/export/file-name.ts";
+import { CHUNK_BYTES, encodeFrame, type FileName } from "@/services/qr-produccion/export/frames.ts";
+import { resolveLayout } from "@/services/qr-produccion/layout/resolve-layout.ts";
+import { blockingQrStyleWarnings } from "@/services/qr-produccion/qr-style/index.ts";
+import { renderSceneSvg } from "@/services/qr-produccion/svg/render-scene.ts";
+import { resolveTemplate } from "@/services/qr-produccion/template/resolve.ts";
+import type { ExportRequest } from "@/services/qr-produccion/schemas/export.ts";
+import { getTemplate } from "@/services/qr-produccion/templates/index.ts";
+import type { ExportRecord, StorageProvider, Template } from "@/types/index.ts";
 
-import { verifyQrIdentity, QrIdentityError } from "../qr/identity";
-import { materializeQrGeometry, MaterializeError } from "../qr/materialize";
-import type { PdfSheet, PdfSheetFactory } from "./pdf-port";
-import { buildZip } from "./zip";
+import { verifyQrIdentity, QrIdentityError } from "../qr/identity.ts";
+import { materializeQrGeometry, MaterializeError } from "../qr/materialize.ts";
+import type { PdfSheet, PdfSheetFactory } from "./pdf-port.ts";
+import { buildZip } from "./zip.ts";
 
 /** Cede el turno al bucle de eventos. `setTimeout` existe en Node y en Workers; el `setImmediate` de `node:timers/promises` no funciona en Workers. */
 const nextTick = () => new Promise<void>((resolve) => setTimeout(resolve, 0));

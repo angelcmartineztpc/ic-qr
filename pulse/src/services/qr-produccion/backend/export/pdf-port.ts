@@ -1,5 +1,5 @@
-import type { FontResolver } from "@/services/qr-produccion/document/fonts";
-import type { PDFOptions, SheetLayout, TileScene } from "@/types";
+import type { FontResolver } from "@/services/qr-produccion/document/fonts.ts";
+import type { PDFOptions, SheetLayout, TileScene } from "@/types/index.ts";
 
 export interface PdfSheetOptions {
   tile: { width: number; height: number };

@@ -1,7 +1,7 @@
 # Migración de ic-qr → módulo PULSE «QR Producción»
 
 Origen: app Next.js 16 + MUI + Tailwind + servidor Node (raíz del repo, `src/`).
-Destino: módulo de PULSE según `guia_integracion_nuevo_modulo_pulse` (Vite + React 19 + react-router 6 + Supabase + CSS Modules).
+Destino: módulo de PULSE según `PULSE-guia-para-agentes.md` (2026-11-04), que manda sobre `guia_integracion_nuevo_modulo_pulse` (Vite 8 + React 19 + react-router 7 + TS 6 + Supabase + CSS Modules). Instrucciones para subirlo: `PULSE_INTEGRATION.md`.
 Esta carpeta `pulse/` es un **arnés Vite**; lo que se fusiona a PULSE es `src/` (menos los stubs marcados «ARNÉS») y `supabase/` + `patch-qr-produccion.sql`.
 
 ## Decisiones tomadas (con el usuario)
@@ -14,7 +14,7 @@ Esta carpeta `pulse/` es un **arnés Vite**; lo que se fusiona a PULSE es `src/`
 |---|---|
 | `lib/**`, `schemas/**`, `templates/**` | `services/qr-produccion/**` (ya movido, 474 pruebas pasan) |
 | `types/*.ts` | `types/index.ts` (archivo único, ya fusionado) |
-| `app/*/page.tsx` | `pages/qr-produccion/*.tsx` (`export default`, rutas lazy en `App.tsx`) |
+| `app/*/page.tsx` | `pages/qr-produccion/*.tsx` (export con nombre, rutas con `lazyNamed` en `App.tsx`) |
 | `components/**` | `components/qr-produccion/**` (CSS Modules por componente) |
 | `server/**`, `app/api/**` | `../supabase/functions/**` (Deno) |
 | ruta `/s/[code]`, `/api/qr/{resort}/{servicio}` | funciones `qr-enlaces` y `qr-estable` |

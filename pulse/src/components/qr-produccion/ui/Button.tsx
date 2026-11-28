@@ -69,6 +69,7 @@ export const Button = forwardRef<HTMLElement, ButtonProps>(function Button(
         </>
       ),
     },
+    // eslint-disable-next-line react-hooks/refs -- el ref solo se reenvía al elemento raíz; nunca se lee `.current` en render.
     ref,
   );
 });

@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { formatIssueLine } from "@/services/qr-produccion/validation/messages.es";
-import type { ImportResult } from "@/types";
+import { formatIssueLine } from "@/services/qr-produccion/validation/messages.es.ts";
+import type { ImportResult } from "@/types/index.ts";
 
-import { detectHeaderRow } from "./headers";
-import { buildImportResult, fillMerges, needsColumnMapping } from "./import-pipeline";
-import type { RawCell, RawSheet } from "./types";
+import { detectHeaderRow } from "./headers.ts";
+import { buildImportResult, fillMerges, needsColumnMapping } from "./import-pipeline.ts";
+import type { RawCell, RawSheet } from "./types.ts";
 
 const s = (v: string): RawCell => ({ t: "s", v, w: v });
 const n = (v: number): RawCell => ({ t: "n", v, w: String(v) });
@@ -148,6 +148,27 @@ describe("buildImportResult", () => {
     const out = buildImportResult({ fileName: "x.xlsx", sheet, headerRowIndex: 0, mapping: detected.mapping, maxRows: 5000 });
     expect(out.ok && out.result.stats.valid).toBe(1);
     expect(out.ok && out.result.warnings.filter((w) => w.code === "MISSING_COLUMN").map((w) => w.field).sort()).toEqual(["concepto", "estacion", "qrUrl", "subgrupo"]);
+  });
+
+  it("las filas de ejemplo de la plantilla no se importan; las reales conviven con ellas", () => {
+    const result = run([
+      HEADER,
+      ok("Ejemplo - Restaurante Tropical", "1", { menu: "https://ejemplo.com/menu" }), // 2: ejemplo
+      ok("Tropical", "1", { menu: "https://menu.real.com/1" }), // 3: real
+      ok("Tropical", "2", { menu: "https://ejemplo.com/menu" }), // 4: link de ejemplo
+      ok("Ejemplo - Bar", "3", { menu: "https://menu.real.com/3" }), // 5: área de ejemplo
+    ]);
+    expect(result.stats).toMatchObject({ valid: 1, withErrors: 3 });
+    expect(result.successful.map((r) => r.row)).toEqual([3]);
+    expect(result.rejected.map((r) => r.row)).toEqual([2, 4, 5]);
+    expect(result.errors.map((e) => e.code)).toEqual(["EXAMPLE_ROW", "EXAMPLE_ROW", "EXAMPLE_ROW"]);
+    expect(formatIssueLine(result.errors[0]!)).toBe("Fila 2: Fila de ejemplo");
+    expect(result.errors[0]?.message).toMatch(/ejemplo de la plantilla.*real o bórrala/i);
+  });
+
+  it("palabras parecidas en datos reales no se confunden con ejemplos", () => {
+    const result = run([HEADER, ok("Ejemplo Gourmet", "1", { menu: "https://menu.restaurante-ejemplo.com/1" }), ok("Tropical", "2")]);
+    expect(result.stats).toMatchObject({ valid: 2, withErrors: 0 });
   });
 });
 

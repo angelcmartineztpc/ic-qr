@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { sha256Hex } from "./sha256";
+import { sha256Hex } from "./sha256.ts";
 
 describe("sha256Hex", () => {
   it("coincide con los vectores de referencia de FIPS 180-4", () => {

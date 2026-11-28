@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { buildServiceUrl, findPropertyByCode, isService, properties } from "./properties";
+import { buildServiceUrl, findPropertyByCode, isService, properties } from "./properties.ts";
 
 describe("resorts", () => {
   it("tiene 9 resorts con código único y destinos que terminan en su código", () => {

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { HttpError } from "../http/errors";
-import { infoOf, linkBase, linkErrorToHttp, ownHostsOf, revisionFromIfMatch, routeLinks, validCode } from "./routes";
-import { LinkError } from "./service";
+import { HttpError } from "../http/errors.ts";
+import { infoOf, linkBase, linkErrorToHttp, ownHostsOf, revisionFromIfMatch, routeLinks, validCode } from "./routes.ts";
+import { LinkError } from "./service.ts";
 
 describe("routeLinks", () => {
   it.each([

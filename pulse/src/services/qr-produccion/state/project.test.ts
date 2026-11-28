@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { StoredRecordSchema } from "@/services/qr-produccion/schemas/record";
-import { getTemplate } from "@/services/qr-produccion/templates";
-import type { QrResolution } from "@/types";
+import { StoredRecordSchema } from "@/services/qr-produccion/schemas/record.ts";
+import { getTemplate } from "@/services/qr-produccion/templates/index.ts";
+import type { QrResolution } from "@/types/index.ts";
 
-import { draft, generatedSource, LATER, MENU, NOW } from "@/services/qr-produccion/test-helpers/records";
-import { isPermutation } from "@/services/qr-produccion/records/order";
-import { importRecords, acknowledge, addRecord, applyResolutions, changeTemplate, clearQrError, clearQuarantine, createEmptyProject, deleteRecords, duplicateRecordIn, isDirty, markQrFailure, markSaved, moveRecord, orderedRecords, regenerate, restoreRecords, setProjectName, sortRecords, updateRecord } from "./project";
+import { draft, generatedSource, LATER, MENU, NOW } from "@/services/qr-produccion/test-helpers/records.ts";
+import { isPermutation } from "@/services/qr-produccion/records/order.ts";
+import { importRecords, acknowledge, addRecord, applyResolutions, changeTemplate, clearQrError, clearQuarantine, createEmptyProject, deleteRecords, duplicateRecordIn, isDirty, markQrFailure, markSaved, moveRecord, orderedRecords, regenerate, restoreRecords, setProjectName, sortRecords, updateRecord } from "./project.ts";
 
 const empty = () => createEmptyProject(NOW, { id: "p1" });
 const withThree = () => {

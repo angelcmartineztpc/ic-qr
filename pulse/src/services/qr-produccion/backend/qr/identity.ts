@@ -1,8 +1,8 @@
 
-import { externalSnapshotKey, qrStorageKey } from "@/services/qr-produccion/qr/hash-input";
-import type { ExportRecord, StorageProvider } from "@/types";
+import { externalSnapshotKey, qrStorageKey } from "@/services/qr-produccion/qr/hash-input.ts";
+import type { ExportRecord, StorageProvider } from "@/types/index.ts";
 
-import { contentHashOf } from "./hash";
+import { contentHashOf } from "./hash.ts";
 
 export class QrIdentityError extends Error {
   readonly code = "QR_IDENTITY_MISMATCH" as const;

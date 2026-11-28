@@ -1,4 +1,4 @@
-import type { ShortLink } from "@/services/qr-produccion/schemas/links";
+import type { ShortLink } from "@/services/qr-produccion/schemas/links.ts";
 
 /**
  * Dónde viven los links cortos. Hoy: archivos de objeto en el storage configurado.

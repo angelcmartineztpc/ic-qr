@@ -1,6 +1,6 @@
 import { createStore, del, get, set } from "idb-keyval";
 
-import type { KeyValueStore } from "./persistence";
+import type { KeyValueStore } from "./persistence.ts";
 
 /** Adaptador de IndexedDB (solo navegador). La base se crea al primer uso. */
 export function createIdbStore(): KeyValueStore {

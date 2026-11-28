@@ -149,4 +149,25 @@ describe("pantalla de importación", () => {
     expect(await screen.findByText(/solo lectura/)).toBeTruthy();
     expect((screen.getByRole("button", { name: "Seleccionar archivo" }) as HTMLButtonElement).disabled).toBe(true);
   });
+
+  it("«Descargar plantilla» pide el Excel a la Edge Function y lo descarga", async () => {
+    const fetchMock = vi.fn(async () => new Response(new Uint8Array([80, 75, 3, 4]), { status: 200, headers: { "Content-Type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" } }));
+    vi.stubGlobal("fetch", fetchMock);
+    const createUrl = vi.fn(() => "blob:plantilla");
+    vi.stubGlobal("URL", Object.assign(URL, { createObjectURL: createUrl, revokeObjectURL: vi.fn() }));
+    const user = userEvent.setup();
+    renderApp(<ImportScreen />);
+    await user.click(await screen.findByRole("button", { name: "Descargar plantilla" }));
+    await waitFor(() => expect(createUrl).toHaveBeenCalled());
+    expect((fetchMock.mock.calls[0] as unknown as [string])[0]).toBe(functionUrl("qr-importar-excel", "/template"));
+  });
+
+  it("si el archivo no tiene una tabla reconocible, el error ofrece la plantilla", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ ok: false, issues: [{ row: null, field: "file", value: null, label: "No se encontró la tabla", message: "No encontramos una hoja o tabla con columnas reconocibles", severity: "error", code: "NO_SHEET_WITH_HEADERS" }] }, { status: 422 })));
+    const user = userEvent.setup();
+    renderApp(<ImportScreen />);
+    await user.upload(await screen.findByTestId("excel-input"), xlsx());
+    const alert = await screen.findByTestId("import-error");
+    expect(within(alert).getByRole("button", { name: "Descargar plantilla" })).toBeTruthy();
+  });
 });

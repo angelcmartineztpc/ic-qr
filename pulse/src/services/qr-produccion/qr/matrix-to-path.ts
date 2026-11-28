@@ -1,4 +1,4 @@
-import type { QrMatrix } from "@/types";
+import type { QrMatrix } from "@/types/index.ts";
 
 type Point = readonly [number, number];
 

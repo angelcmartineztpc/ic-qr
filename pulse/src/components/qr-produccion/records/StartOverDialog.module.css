@@ -1,0 +1,8 @@
+.title { display: flex; align-items: center; gap: var(--space-2); }
+.icon { flex: none; color: var(--primary); }
+.body { display: flex; flex-direction: column; gap: var(--space-3); }
+.text { margin: 0; font-size: 0.875rem; line-height: 1.6; }
+.callout { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-3); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-elevated); }
+.calloutTitle { font-size: 0.75rem; font-weight: 600; color: var(--text-primary); }
+.calloutText { font-size: 0.75rem; line-height: 1.6; color: var(--text-secondary); }
+.code { padding: 0 var(--space-1); border-radius: var(--radius-sm); background: var(--bg-card); font-size: 0.6875rem; }

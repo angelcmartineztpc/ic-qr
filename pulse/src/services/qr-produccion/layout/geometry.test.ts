@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import type { Box, TileSpec } from "@/types";
+import type { Box, TileSpec } from "@/types/index.ts";
 
-import { boxesOverlap, clampBox, isInside, moveBox, nudge, resizeBox, snapBox, snapTargets } from "./geometry";
-import { detectPreset, qrPresetBox } from "./presets";
-import { applyLayoutChange, isCustomized, pruneLayoutOverrides, resetOverride, resolveLayout } from "./resolve-layout";
-import { layoutWarnings, qrModuleMm, qrModuleWarning } from "./warnings";
+import { boxesOverlap, clampBox, isInside, moveBox, nudge, resizeBox, snapBox, snapTargets } from "./geometry.ts";
+import { detectPreset, qrPresetBox } from "./presets.ts";
+import { applyLayoutChange, isCustomized, pruneLayoutOverrides, resetOverride, resolveLayout } from "./resolve-layout.ts";
+import { layoutWarnings, qrModuleMm, qrModuleWarning } from "./warnings.ts";
 
 const TILE: TileSpec = { width: 50, height: 50, safeMarginMm: 2 };
 const QR: Box = { x: 13, y: 24, width: 24, height: 24 };

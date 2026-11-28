@@ -97,6 +97,10 @@ export function ImportScreen() {
               <Button color="inherit" size="small" onClick={() => void actions.importFirstRows(MAX_ROWS)}>
                 Importar solo las primeras {MAX_ROWS}
               </Button>
+            ) : imp.error.issues.some((i) => i.code === "NO_SHEET_WITH_HEADERS") ? (
+              <Button color="inherit" size="small" onClick={() => void actions.downloadTemplate()}>
+                Descargar plantilla
+              </Button>
             ) : undefined
           }
         >
@@ -131,7 +135,7 @@ export function ImportScreen() {
                   <span className="rounded bg-primary/10 px-2 py-0.5 text-[10px] font-bold text-primary">Obligatorio</span>
                 </div>
               </div>
-              <ExcelUploader disabled={readOnly || !hydrated} onFile={(file) => void actions.start(file, defaultMenu)} />
+              <ExcelUploader disabled={readOnly || !hydrated} onFile={(file) => void actions.start(file, defaultMenu)} onDownloadTemplate={() => void actions.downloadTemplate()} />
             </div>
 
             <div className="flex flex-col justify-between rounded-xl border-2 border-primary/30 bg-surface-subtle/20 p-5 shadow-sm transition-all hover:border-primary/50">

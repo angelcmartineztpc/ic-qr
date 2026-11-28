@@ -1,4 +1,4 @@
-import type { FontFile } from "@/types";
+import type { FontFile } from "@/types/index.ts";
 
 /**
  * Address Sans Pro Cd Semibold: la tipografía de las piezas (la de la referencia

@@ -1,4 +1,4 @@
-import type { EditorSnapshot } from "./project";
+import type { EditorSnapshot } from "./project.ts";
 
 const MAX_DEPTH = 100;
 

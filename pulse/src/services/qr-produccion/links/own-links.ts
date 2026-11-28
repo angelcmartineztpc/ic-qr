@@ -1,12 +1,13 @@
-import { findPropertyByCode, isService } from "@/services/qr-produccion/resorts/properties";
-import { SHORT_CODE_PATTERN, SHORT_LINK_PATH } from "@/services/qr-produccion/schemas/links";
+import { findPropertyByCode, isService } from "@/services/qr-produccion/resorts/properties.ts";
+import { publicEnv } from "@/services/qr-produccion/app/runtime-config.ts";
+import { SHORT_CODE_PATTERN, SHORT_LINK_PATH } from "@/services/qr-produccion/schemas/links.ts";
 
 /**
  * Ruta fija delante de `/s/…` y `/api/qr/…` cuando el dominio del QR es una Edge Function
  * (`https://<ref>.supabase.co/functions/v1/qr-enlaces`). Con un dominio propio en la raíz es "".
  * Sale de `VITE_QR_DOMAIN`; el servidor la pasa explícita (la deduce de su propia base).
  */
-export function ownBasePath(domain: string | undefined = import.meta.env?.["VITE_QR_DOMAIN"] as string | undefined): string {
+export function ownBasePath(domain: string | undefined = publicEnv().VITE_QR_DOMAIN): string {
   const path = domain ? (URL.parse(domain)?.pathname ?? "") : "";
   return path.replace(/\/+$/, "");
 }

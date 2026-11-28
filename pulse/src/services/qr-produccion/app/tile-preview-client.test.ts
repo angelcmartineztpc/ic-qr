@@ -1,11 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 
-import type { PreviewRequestInput, PreviewResponse } from "@/services/qr-produccion/schemas/preview";
-import { createEmptyProject } from "@/services/qr-produccion/state/project";
-import { getTemplate } from "@/services/qr-produccion/templates";
+import type { PreviewRequestInput, PreviewResponse } from "@/services/qr-produccion/schemas/preview.ts";
+import { createEmptyProject } from "@/services/qr-produccion/state/project.ts";
+import { getTemplate } from "@/services/qr-produccion/templates/index.ts";
 
-import { pendingRecord } from "@/services/qr-produccion/test-helpers/records";
-import { TilePreviewClient, tileInputOf, type TileContext } from "./tile-preview-client";
+import { pendingRecord } from "@/services/qr-produccion/test-helpers/records.ts";
+import { TilePreviewClient, tileInputOf, type TileContext } from "./tile-preview-client.ts";
 
 const project = createEmptyProject("2026-10-06T10:00:00.000Z");
 const context = (overrides: Partial<TileContext> = {}): TileContext => ({ templateId: project.templateId, templateOverrides: project.templateOverrides, layout: project.layout, detail: "full", ...overrides });

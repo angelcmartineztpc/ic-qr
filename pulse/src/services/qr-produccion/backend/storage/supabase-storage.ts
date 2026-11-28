@@ -8,10 +8,10 @@
  *    si el catálogo no tiene la fila pero el archivo existe, se mide el archivo.
  *  - Cada objeto nuevo se registra en `qr_activos` (content_hash UNIQUE → storage_key).
  */
-import type { PutOptions, PutResult, StorageCapabilities, StorageProvider } from "@/types";
+import type { PutOptions, PutResult, StorageCapabilities, StorageProvider } from "@/types/index.ts";
 
-import { sha256Hex } from "../util/sha256";
-import { assertValidKey, keyFromPublicUrl, publicUrlFor, StorageError } from "./keys";
+import { sha256Hex } from "../util/sha256.ts";
+import { assertValidKey, keyFromPublicUrl, publicUrlFor, StorageError } from "./keys.ts";
 
 export interface BucketError {
   message: string;

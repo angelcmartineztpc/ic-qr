@@ -2,11 +2,11 @@ import { unzipSync, zipSync } from "fflate";
 import { PDFDocument, PDFName } from "pdf-lib";
 import { describe, expect, it } from "vitest";
 
-import type { ExportRequestInput } from "@/services/qr-produccion/schemas/export";
+import type { ExportRequestInput } from "@/services/qr-produccion/schemas/export.ts";
 
-import { EXPORT_BATCH_RECORDS, planBatches, runBatchedExport, type SingleRunner } from "./batch";
-import { ExportCancelledError, ExportClientError, runExportJob, type ExportPhase, type ExportResult } from "./client";
-import { CHUNK_BYTES, encodeFrame } from "./frames";
+import { EXPORT_BATCH_RECORDS, planBatches, runBatchedExport, type SingleRunner } from "./batch.ts";
+import { ExportCancelledError, ExportClientError, runExportJob, type ExportPhase, type ExportResult } from "./client.ts";
+import { CHUNK_BYTES, encodeFrame } from "./frames.ts";
 
 const text = (s: string) => new TextEncoder().encode(s);
 const decode = (bytes: Uint8Array) => new TextDecoder().decode(bytes);
@@ -183,7 +183,10 @@ describe("runExportJob con lotes (a través de fetch)", () => {
     ];
     const bytes = new Uint8Array(frames.reduce((n, f) => n + f.length, 0));
     let o = 0;
-    for (const f of frames) (bytes.set(f, o), (o += f.length));
+    for (const f of frames) {
+      bytes.set(f, o);
+      o += f.length;
+    }
     return new Response(bytes);
   };
 

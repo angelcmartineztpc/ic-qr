@@ -1,4 +1,4 @@
-import { ArrowRight, FileUp, FolderOpen, SquarePen } from "lucide-react";
+import { ArrowRight, FileCheck, FileUp, FolderOpen, Sparkles, SquarePen } from "lucide-react";
 import { useMemo, useRef, type ReactNode } from "react";
 import { useShallow } from "zustand/react/shallow";
 
@@ -87,6 +87,26 @@ export function DashboardPanel() {
             action={
               <Button variant="outlined" startIcon={<FolderOpen size={18} />} onClick={() => fileInput.current?.click()} disabled={readOnly}>
                 Abrir proyecto…
+              </Button>
+            }
+          />
+          <Option
+            icon={<Sparkles size={24} />}
+            title="Crear un QR rápido"
+            text="Un QR suelto de link, WiFi, WhatsApp, correo o contacto, con el mismo estilo. Se descarga en SVG."
+            action={
+              <Button to="/qr-produccion/generador" variant="outlined" startIcon={<Sparkles size={18} />}>
+                Crear QR rápido
+              </Button>
+            }
+          />
+          <Option
+            icon={<FileCheck size={24} />}
+            title="Auditar los QR de un PDF"
+            text="Comprueba que cada QR del PDF se lea y abra la página correcta. El PDF no sale de este equipo."
+            action={
+              <Button to="/qr-produccion/auditar" variant="outlined" startIcon={<FileCheck size={18} />}>
+                Auditar PDF
               </Button>
             }
           />

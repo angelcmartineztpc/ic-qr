@@ -1,4 +1,4 @@
-import { findPropertyByCode, isService, SERVICES } from "@/services/qr-produccion/resorts/properties";
+import { findPropertyByCode, isService, SERVICES } from "@/services/qr-produccion/resorts/properties.ts";
 
 export interface StableTarget {
   resortCode: string;

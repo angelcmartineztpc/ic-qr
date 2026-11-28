@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import type { QrGeometry, Template } from "@/types";
+import type { QrGeometry, Template } from "@/types/index.ts";
 
-import { getTemplate } from "@/services/qr-produccion/templates";
-import { legacyTile } from "@/services/qr-produccion/test-helpers/legacy-tile";
-import { fakeFonts } from "@/services/qr-produccion/test-helpers/fake-font";
-import { encodeMatrix } from "@/services/qr-produccion/qr/encode";
-import { outlineScene } from "./outline";
-import { buildScene, type SceneRecord } from "./scene";
+import { getTemplate } from "@/services/qr-produccion/templates/index.ts";
+import { legacyTile } from "@/services/qr-produccion/test-helpers/legacy-tile.ts";
+import { fakeFonts } from "@/services/qr-produccion/test-helpers/fake-font.ts";
+import { encodeMatrix } from "@/services/qr-produccion/qr/encode.ts";
+import { outlineScene } from "./outline.ts";
+import { buildScene, type SceneRecord } from "./scene.ts";
 
 const tropical = (): Template => legacyTile();
 const tropicalTemplate = (): Template => {

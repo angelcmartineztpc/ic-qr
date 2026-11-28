@@ -1,4 +1,4 @@
-import { SHORTEN_MAX_BATCH, type ShortenItem } from "@/services/qr-produccion/schemas/links";
+import { SHORTEN_MAX_BATCH, type ShortenItem } from "@/services/qr-produccion/schemas/links.ts";
 
 export type ShortenFetcher = (urls: string[], signal?: AbortSignal) => Promise<ShortenItem[]>;
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { RateLimiter } from "./rate-limit";
+import { RateLimiter } from "./rate-limit.ts";
 
 describe("RateLimiter", () => {
   it("permite la ráfaga, bloquea y se recarga con el tiempo", () => {

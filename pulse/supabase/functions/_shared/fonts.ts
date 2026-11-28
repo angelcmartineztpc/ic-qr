@@ -10,7 +10,7 @@ import * as fontkit from "fontkit";
 import { HttpError } from "@/services/qr-produccion/backend/http/errors.ts";
 import { MissingFontError, type FontRegistry, type FontResolver, type LoadedFont, type PathCommand, type ShapedGlyph } from "@/services/qr-produccion/document/fonts.ts";
 import { getTemplate } from "@/services/qr-produccion/templates/index.ts";
-import type { FontRef, Template } from "@/types";
+import type { FontRef, Template } from "@/types/index.ts";
 
 import { log } from "./log.ts";
 import { fontsBucket } from "./storage.ts";
@@ -59,7 +59,7 @@ class FontkitLoadedFont implements LoadedFont {
   }
   shape(text: string): ShapedGlyph[] {
     const run = this.font.layout(text);
-    return run.glyphs.map((glyph, index) => {
+    return run.glyphs.map((glyph: { advanceWidth: number; path: { commands: unknown[] } }, index: number) => {
       const position = run.positions[index];
       return {
         advance: position?.xAdvance ?? glyph.advanceWidth,

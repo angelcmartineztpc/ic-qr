@@ -1,12 +1,12 @@
 
 
-import { FIELD_MAX_LENGTH, FIELD_RULES, TEXT_FIELDS } from "@/services/qr-produccion/schemas/record";
-import { ExistingQrUrlSchema, GeneratedQrUrlSchema } from "@/services/qr-produccion/schemas/url";
-import { normalizeText } from "@/services/qr-produccion/text/normalize";
-import type { BindableField, FieldKey, QRRecord, RecordDraft, RecordDraftInput, ValidationIssue } from "@/types";
+import { FIELD_MAX_LENGTH, FIELD_RULES, TEXT_FIELDS } from "@/services/qr-produccion/schemas/record.ts";
+import { ExistingQrUrlSchema, GeneratedQrUrlSchema } from "@/services/qr-produccion/schemas/url.ts";
+import { normalizeText } from "@/services/qr-produccion/text/normalize.ts";
+import type { BindableField, FieldKey, QRRecord, RecordDraft, RecordDraftInput, ValidationIssue } from "@/types/index.ts";
 
-import { fieldIssueText, type FieldIssueCode } from "./messages.es";
-import { usesPlainHttp } from "./url";
+import { fieldIssueText, type FieldIssueCode } from "./messages.es.ts";
+import { usesPlainHttp } from "./url.ts";
 
 export interface FieldCheck {
   field: FieldKey;

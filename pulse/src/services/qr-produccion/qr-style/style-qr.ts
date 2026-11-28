@@ -1,5 +1,5 @@
-import { DEFAULT_QR_STYLE, type QrLogo, type QrStyle } from "@/services/qr-produccion/schemas/qr-style";
-import type { ExternalNode, HexColor, QrMatrix } from "@/types";
+import { DEFAULT_QR_STYLE, type QrLogo, type QrStyle } from "@/services/qr-produccion/schemas/qr-style.ts";
+import type { ExternalNode, HexColor, QrMatrix } from "@/types/index.ts";
 
 import {
   bodyMatrix,
@@ -9,7 +9,7 @@ import {
   moduleCommands,
   toPath,
   type Placement,
-} from "./shapes";
+} from "./shapes.ts";
 
 /** ¿Es el QR clásico (cuadrado, sin colores propios ni logo)? Entonces se usa el camino de siempre, byte a byte. */
 export function isDefaultQrStyle(style: QrStyle): boolean {

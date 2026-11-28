@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { attachment } from "./content-disposition";
+import { attachment } from "./content-disposition.ts";
 
 describe("attachment", () => {
   it("incluye un nombre ASCII de respaldo y filename* UTF-8", () => {

@@ -1,4 +1,4 @@
-import type { Layout, ProjectLayout, RecordId } from "@/types";
+import type { Layout, ProjectLayout, RecordId } from "@/types/index.ts";
 
 /** Layout efectivo de una pieza: base de la plantilla + override por pieza (§1.2-6). */
 export function resolveLayout(layout: ProjectLayout, recordId: RecordId): Layout {

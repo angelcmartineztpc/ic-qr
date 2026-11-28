@@ -1,7 +1,7 @@
 import type { z } from "zod";
 
-import { TemplateSchema } from "@/services/qr-produccion/schemas/template";
-import type { ProjectLayout, Template, TemplateOverrides } from "@/types";
+import { TemplateSchema } from "@/services/qr-produccion/schemas/template.ts";
+import type { ProjectLayout, Template, TemplateOverrides } from "@/types/index.ts";
 
 
 /**

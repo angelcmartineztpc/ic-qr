@@ -9,13 +9,13 @@
  * Cada pieza lleva su etiqueta impresa (área = versión del QR, mesa = tamaño del
  * módulo en mm, o tamaño del texto) para identificarla en la placa.
  */
-import { encodeMatrix, qrVersion } from "@/services/qr-produccion/qr/encode";
-import { qrModuleMm } from "@/services/qr-produccion/layout/warnings";
-import { resolveTemplate } from "@/services/qr-produccion/template/resolve";
-import { TemplateOverridesSchema } from "@/services/qr-produccion/schemas/template";
-import type { Layout, QrGeometry, Template, TemplateOverrides } from "@/types";
+import { encodeMatrix, qrVersion } from "@/services/qr-produccion/qr/encode.ts";
+import { qrModuleMm } from "@/services/qr-produccion/layout/warnings.ts";
+import { resolveTemplate } from "@/services/qr-produccion/template/resolve.ts";
+import { TemplateOverridesSchema } from "@/services/qr-produccion/schemas/template.ts";
+import type { Layout, QrGeometry, Template, TemplateOverrides } from "@/types/index.ts";
 
-import type { SceneRecord } from "./scene";
+import type { SceneRecord } from "./scene.ts";
 
 export const CALIBRATION_VERSIONS = [4, 5, 6, 7, 8, 9] as const;
 export const CALIBRATION_TEXT_SIZES_PT = [4.5, 5, 5.5, 6] as const;

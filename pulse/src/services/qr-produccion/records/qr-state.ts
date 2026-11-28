@@ -6,10 +6,10 @@
  * genera; un QR ya generado se reutiliza siempre, también al reabrir la app o
  * al volver a exportar. Solo un registro sin QR (source 'none') genera.
  */
-import { ackValid } from "@/services/qr-produccion/schemas/record";
-import type { QrAck, QRRecord, QrResolution, QrStatus } from "@/types";
+import { ackValid } from "@/services/qr-produccion/schemas/record.ts";
+import type { QrAck, QRRecord, QrResolution, QrStatus } from "@/types/index.ts";
 
-import { hasBlockingErrors } from "@/services/qr-produccion/validation/validate";
+import { hasBlockingErrors } from "@/services/qr-produccion/validation/validate.ts";
 
 export { ackValid };
 

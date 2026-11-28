@@ -11,6 +11,8 @@ export interface NotifyOptions {
   severity?: NotificationSeverity;
   group?: NotificationGroup;
   action?: { label: string; onClick: () => void };
+  /** Tiempo visible en ms; sustituye al predeterminado de la severidad (incluso en errores, que si no se quedan fijos). */
+  durationMs?: number;
 }
 
 /** Los errores quedan visibles hasta que el usuario los cierra. */
@@ -31,7 +33,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     const severity = options.severity ?? "info";
     toast[severity](options.message, {
       id: options.group,
-      duration: DURATION_MS[severity],
+      duration: options.durationMs ?? DURATION_MS[severity],
       closeButton: severity === "error",
       action: options.action ? { label: options.action.label, onClick: options.action.onClick } : undefined,
     });

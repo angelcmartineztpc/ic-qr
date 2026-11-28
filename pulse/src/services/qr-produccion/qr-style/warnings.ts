@@ -1,8 +1,8 @@
-import { encodeMatrix } from "@/services/qr-produccion/qr/encode";
-import type { QrStyle } from "@/services/qr-produccion/schemas/qr-style";
-import type { HexColor, LayoutWarning, Template } from "@/types";
+import { encodeMatrix } from "@/services/qr-produccion/qr/encode.ts";
+import type { QrStyle } from "@/services/qr-produccion/schemas/qr-style.ts";
+import type { HexColor, LayoutWarning, Template } from "@/types/index.ts";
 
-import { logoPlacement, resolveStyleColors, type StyleColors } from "./style-qr";
+import { logoPlacement, resolveStyleColors, type StyleColors } from "./style-qr.ts";
 
 /** Luminancia relativa (WCAG) de un #RRGGBB. */
 export function luminance(hex: HexColor): number {

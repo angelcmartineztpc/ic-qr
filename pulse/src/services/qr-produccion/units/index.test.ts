@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { cmToMm, MM_TO_PT, mmToPt, mmToSvg, PAGE_SIZES_MM, pageSizePt, ptToMm, round } from "./index";
+import { cmToMm, MM_TO_PT, mmToPt, mmToSvg, PAGE_SIZES_MM, pageSizePt, ptToMm, round } from "./index.ts";
 
 describe("unidades", () => {
   it("50 mm = 141.732283 pt (pieza)", () => {

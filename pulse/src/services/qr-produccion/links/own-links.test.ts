@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { isOwnLink, isStableResortLink, shortCodeOf, shortUrlFor } from "./own-links";
+import { isOwnLink, isStableResortLink, shortCodeOf, shortUrlFor } from "./own-links.ts";
 
 describe("links propios", () => {
   it("reconoce un link corto y devuelve su código en minúsculas", () => {
@@ -36,7 +36,7 @@ describe("dominio con ruta (Edge Function)", () => {
   const base = "https://abc.supabase.co/functions/v1/qr-enlaces";
 
   it("ownBasePath saca la ruta del dominio configurado", async () => {
-    const { ownBasePath } = await import("./own-links");
+    const { ownBasePath } = await import("./own-links.ts");
     expect(ownBasePath(base)).toBe("/functions/v1/qr-enlaces");
     expect(ownBasePath(`${base}/`)).toBe("/functions/v1/qr-enlaces");
     expect(ownBasePath("https://qr.example.com")).toBe("");
@@ -44,7 +44,7 @@ describe("dominio con ruta (Edge Function)", () => {
   });
 
   it("reconoce los links propios con esa ruta y no confunde otras rutas", async () => {
-    const { isOwnLink, shortCodeOf } = await import("./own-links");
+    const { isOwnLink, shortCodeOf } = await import("./own-links.ts");
     const path = "/functions/v1/qr-enlaces";
     expect(shortCodeOf(`${base}/s/ab3de9xk`, path)).toBe("ab3de9xk");
     expect(shortCodeOf(`https://abc.supabase.co/s/ab3de9xk`, path)).toBeNull();

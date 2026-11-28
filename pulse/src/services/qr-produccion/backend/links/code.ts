@@ -1,6 +1,6 @@
-import { SHORT_CODE_ALPHABET, SHORT_CODE_LENGTH } from "@/services/qr-produccion/schemas/links";
+import { SHORT_CODE_ALPHABET, SHORT_CODE_LENGTH } from "@/services/qr-produccion/schemas/links.ts";
 
-import { sha256Bytes } from "../util/sha256";
+import { sha256Bytes } from "../util/sha256.ts";
 
 /**
  * Código de un link corto: determinista respecto al link y al número de intento.

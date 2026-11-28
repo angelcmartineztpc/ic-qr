@@ -1,7 +1,7 @@
-import { round } from "@/services/qr-produccion/units";
-import type { Matrix2D } from "@/types";
+import { round } from "@/services/qr-produccion/units/index.ts";
+import type { Matrix2D } from "@/types/index.ts";
 
-import type { ExternalGeometry } from "@/services/qr-produccion/schemas/qr-geometry";
+import type { ExternalGeometry } from "@/services/qr-produccion/schemas/qr-geometry.ts";
 
 const num = (n: number) => String(round(n, 0.0001) || 0);
 const matrix = (m: Matrix2D | undefined) => (m ? ` transform="matrix(${m.map(num).join(" ")})"` : "");

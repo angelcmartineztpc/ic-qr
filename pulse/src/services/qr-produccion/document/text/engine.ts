@@ -3,10 +3,10 @@
  * datos. Puro: trabaja con un `LoadedFont` abstracto (fontkit en el servidor).
  * Todo en mm; el tamaño de letra se declara en pt (1 pt = 0.352778 mm).
  */
-import { findUnsupportedChars } from "../charset";
-import type { LoadedFont } from "../fonts";
-import { PT_TO_MM, round } from "@/services/qr-produccion/units";
-import type { FontRef, TextElement, TextFit } from "@/types";
+import { findUnsupportedChars } from "../charset.ts";
+import type { LoadedFont } from "../fonts.ts";
+import { PT_TO_MM, round } from "@/services/qr-produccion/units/index.ts";
+import type { FontRef, TextElement, TextFit } from "@/types/index.ts";
 
 export interface MeasuredText {
   /** Ancho visual en mm (sin el tracking tras el último glifo). */

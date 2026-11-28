@@ -5,8 +5,8 @@
  *   G = n·F + (n − 1)·gap ; origen = margen + (A − G)/2 (si center) + sangrado
  *   slot i: col = i % cols, fila = floor(i / cols); x = origenX + col·Px (multiplicación, nunca acumulación)
  */
-import { PAGE_SIZES_MM } from "@/services/qr-produccion/units";
-import type { Mm, PageSize, PageSlot, PDFOptions, SheetLayout } from "@/types";
+import { PAGE_SIZES_MM } from "@/services/qr-produccion/units/index.ts";
+import type { Mm, PageSize, PageSlot, PDFOptions, SheetLayout } from "@/types/index.ts";
 
 export class SheetLayoutError extends Error {
   constructor(

@@ -1,7 +1,7 @@
 import { z } from "zod";
 
-import { ColorSchema } from "./geometry";
-import { ExternalNodeSchema } from "./qr-geometry";
+import { ColorSchema } from "./geometry.ts";
+import { ExternalNodeSchema } from "./qr-geometry.ts";
 
 /**
  * Estilo visual del QR (paso «Estilo del QR»). Solo cambia CÓMO se dibuja la

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { EMPTY_FORM, formValuesOf, validateForm } from "./form";
+import { EMPTY_FORM, formValuesOf, validateForm } from "./form.ts";
 
 const VALID = { ...EMPTY_FORM, area: "Tropical", mesa: "M1", menuUrl: "https://menu.example.com/tropical" };
 

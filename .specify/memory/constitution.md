@@ -81,6 +81,7 @@ Vienen de la guía de integración de PULSE y no cambian el contrato del código
 ## Flujo de trabajo
 
 - **Spec primero:** toda feature nueva pasa por Spec Kit (`/speckit-specify` → `clarify` → `plan` → `tasks` → `implement`, con `analyze` antes de implementar). Las features existentes están documentadas en [`specs/`](../../specs/) (`001`–`008`, más las anteriores F001–F004) y las fases del proyecto en `docs/ARCHITECTURE.md` §G.
+- **Todo cambio se documenta (NON-NEGOTIABLE):** cualquier cambio —incluso uno pequeño— deja constancia en Spec Kit en el mismo cambio que el código: tarea en el `tasks.md` de su spec (o spec nueva si es una capacidad nueva), `spec.md`/`plan.md` si cambia una decisión o un criterio, y una línea en la bitácora de `CHANGELOG.md`. Rige para toda IA y toda persona, incluido `pulse/`. Detalle operativo en `AGENTS.md`.
 - **Commits** en español, con prefijo convencional (`feat:`, `fix:`, `docs:`, `chore:`, `merge:`), uno por cambio coherente. Las ramas largas se integran con `merge`, nunca descartando trabajo del otro lado sin dejarlo dicho en el mensaje.
 - Los cambios en la regla del QR (II), el link estable (III) o el pipeline vectorial (IV) se revisan contra esta constitución antes de fusionarse.
 
@@ -88,4 +89,4 @@ Vienen de la guía de integración de PULSE y no cambian el contrato del código
 
 Esta constitución prevalece sobre otras prácticas del repositorio; `docs/ARCHITECTURE.md` detalla el *cómo*. Una enmienda se propone con `/speckit-constitution`, indica qué principio cambia y por qué, actualiza esta versión y migra los documentos afectados en el mismo cambio. Toda revisión debe verificar el cumplimiento de los principios I–VII; la complejidad añadida se justifica en el plan de la feature. Guía de ejecución para agentes: `AGENTS.md` y `CLAUDE.md`.
 
-**Version**: 1.2.0 | **Ratified**: 2026-10-09 | **Last Amended**: 2026-10-16
+**Version**: 1.3.0 | **Ratified**: 2026-10-09 | **Last Amended**: 2026-11-28

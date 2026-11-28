@@ -1,6 +1,6 @@
-import { isValidKey, keyFromPublicUrl, publicUrlFor, StorageError } from "../storage/keys";
-import { sha256Hex } from "../util/sha256";
-import type { PutOptions, PutResult, StorageProvider } from "@/types";
+import { isValidKey, keyFromPublicUrl, publicUrlFor, StorageError } from "../storage/keys.ts";
+import { sha256Hex } from "../util/sha256.ts";
+import type { PutOptions, PutResult, StorageProvider } from "@/types/index.ts";
 
 export interface StoredObject {
   body: Uint8Array;

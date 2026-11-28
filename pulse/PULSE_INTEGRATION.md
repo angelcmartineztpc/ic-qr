@@ -1,36 +1,181 @@
-# Integración en el repo real de PULSE (pendiente: no hay acceso a `production-tracker`)
+# Cómo subir el módulo QR Producción a PULSE
 
-Este documento lista lo que hay que tocar **en PULSE** al fusionar este módulo. Nada de esto se hizo ni se probó: se escribió desde el arnés `pulse/`. Va en un PR **separado** del módulo.
+> **Para quién:** la persona (o el agente) que lleva este módulo al repositorio de PULSE (`production-tracker`).
+> **Situación de partida:** PULSE **ya tiene** QR Producción fusionado (rol, rutas, `tsconfig.qr.json`, `qrProduccionAccess.ts`,
+> `qr_tiene_acceso()`, Edge Functions `qr-*`). Esto es una **actualización** sobre lo que hay, no un alta desde cero.
+> **Norma que manda:** `docs/PULSE-guia-para-agentes.md` de PULSE (§8 Seguridad y §11 Prohibiciones no se negocian).
+> Si algo de aquí contradice el código de PULSE, **gana PULSE**: avisa de la discrepancia y no la "arregles" por tu cuenta.
 
-## 1. Rol «QR Producción»
-| Archivo en PULSE | Cambio |
+Orden de despliegue, siempre: **1) migración SQL → 2) Edge Functions → 3) frontend.**
+
+---
+
+## Paso 0 · Verificar en el arnés (antes de tocar PULSE)
+
+Desde `pulse/` en este repo:
+
+```bash
+bun install
+bun run lint          # 0 errores (hoy quedan 16 advertencias de fast-refresh/deps, no bloquean)
+bun run test          # 106 archivos, 1159 pruebas
+bun run build         # tsc -b + tsc -p tsconfig.qr.json + vite build
+bun run verify:edge   # deno check de las 7 Edge Functions, sin empaquetar
+bun run test:db       # requiere Docker + `supabase start` (SQL/RLS y funciones contra Supabase local)
+```
+
+Si algo falla, **no subas nada**. `test:db` necesita Docker; si no lo corriste, dilo en el PR.
+
+## Paso 1 · Rama en PULSE
+
+```bash
+cd production-tracker
+git checkout main && git pull
+git checkout -b feat/qr-produccion-<lo-que-cambia>
+npm ci
+```
+
+Nunca trabajes en `main`. Nada de `git push --force`.
+
+## Paso 2 · Qué se copia y qué no
+
+**Se copia (código del módulo):**
+
+| Origen (arnés `pulse/`) | Destino en PULSE |
 |---|---|
-| `src/types/index.ts` | Añadir `'QR Producción'` al literal `UserRole`. |
-| `src/context/AuthContext.tsx` | Flags booleanas del rol (igual que las de `Animador`). |
-| `src/App.tsx` → `HomeRedirect` | Redirección del rol a `/qr-produccion`. |
-| SQL de PULSE | Dar de alta el rol donde PULSE guarde sus roles. |
+| `src/pages/qr-produccion/` | `src/pages/qr-produccion/` |
+| `src/components/qr-produccion/` | `src/components/qr-produccion/` |
+| `src/services/qr-produccion/` | `src/services/qr-produccion/` |
+| `supabase/functions/qr-*/` | `supabase/functions/qr-*/` |
+| `supabase/functions/_shared/*.ts` | `supabase/functions/_shared/` (**ver Paso 3: no sobrescribas a ciegas**) |
+| `supabase/functions/import_map.json` | se **fusiona** con el de PULSE (Paso 3) |
+| `supabase/migrations/20261128000000_qr_proyectos_biblioteca.sql` | `supabase/migrations/` (nueva) |
+| Bloque «Tipos del módulo QR Producción» de `src/types/index.ts` | se **reemplaza** el bloque equivalente en `src/types/index.ts` de PULSE |
 
-## 2. Rutas y menú
-- `src/App.tsx`: rutas lazy `/qr-produccion`, `/qr-produccion/{importar,estilo,diseno,exportar}` con `ProtectedRoute allowedRoles={['Admin','QR Producción']}` (ver `pulse/src/App.tsx`, que ya las declara).
-- Providers: `StoreProvider`, `NotificationsProvider` y `ConfirmProvider` envuelven **solo** las rutas del módulo (en el arnés están sobre `<Routes>`; en PULSE colócalos en un layout de ruta del módulo para no afectar al resto).
-- `src/components/layout/Sidebar.tsx`: enlace con icono `lucide-react` (`QrCode`), etiqueta i18n y visibilidad por rol.
+**No se copia (arnés, PULSE ya tiene el suyo):**
+`index.html`, `src/main.tsx`, `src/App.tsx`, `src/index.css`, `src/integrations/supabase/client.ts`,
+`src/context/AuthContext.tsx`, `src/components/ProtectedRoute.tsx`, `src/i18n/index.ts`, `package.json`, `bun.lock`,
+`tsconfig*.json`, `eslint.config.js`, `vite.config.ts`, `vitest.db.config.ts`, `supabase/config.toml`,
+`supabase/seed.sql` (**solo local**: crea una `user_roles` de prueba), `supabase/build-functions.ts`, `supabase/dist/`,
+`supabase/check-imports.ts`, `supabase/smoke-test.ts`, `supabase/tests/`, cualquier `.env*`.
 
-## 3. Qué NO copiar (ARNÉS)
-`index.html`, `src/main.tsx`, `src/index.css`, `src/integrations/supabase/client.ts`, `src/context/AuthContext.tsx`, `src/components/ProtectedRoute.tsx`, `src/i18n/index.ts`. PULSE ya tiene los suyos; los del arnés solo son stubs con la misma forma (`useAuth`, `supabase`, `t(key, fallback)`).
+Copia con `rsync` en modo prueba primero y **revisa la lista** antes de quitar `--dry-run`:
 
-## 4. Variables del tema
-El módulo usa las variables de la guía y, además, estas **no** están en la guía y el arnés las define en `index.css`: `--bg-page`, `--bg-elevated`, `--bg-hover`, `--text-secondary`, `--text-disabled`, `--primary-hover`, `--on-primary`, `--overlay`. Mapearlas a las equivalentes de PULSE (o añadirlas) en los 3 temas.
+```bash
+A=../ic-qr-integracion/pulse   # ajusta la ruta
+for d in src/pages/qr-produccion src/components/qr-produccion src/services/qr-produccion; do
+  rsync -av --delete --dry-run "$A/$d/" "$d/"
+done
+```
 
-## 5. Base de datos y funciones
-- Aplicar `supabase/migrations/*_qr_produccion.sql` (= `patch-qr-produccion.sql`) y desplegar `supabase/functions/*`.
-- **`qr_roles_del_usuario()`**: lee `public.user_roles(user_id, role)` o `public.profiles(id, roles[])`. Ajustar a donde PULSE guarde los roles. Es el único sitio.
-- `supabase/seed.sql` crea una `user_roles` de prueba: **solo local**, no aplicar en PULSE.
+`--delete` borra en PULSE los archivos que ya no existen en el módulo: revisa en la salida del `--dry-run` que solo
+sean archivos de QR Producción.
 
-## 6. Dependencias a autorizar (npm)
-`qr`, `fflate`, `zustand`, `zundo`, `idb-keyval`, `@dnd-kit/{core,sortable,utilities}`, `@tanstack/react-virtual`, `@xmldom/xmldom`, `pdf-lib`. (Ya aprobadas por el responsable del proyecto; falta el visto bueno de PULSE.)
+## Paso 3 · Archivos compartidos: comparar, no pisar
 
-## 7. Variables de entorno
-Frontend: `VITE_QR_DOMAIN` (dominio permanente de los QR, **definitivo antes de imprimir**). Servidor: `QR_PUBLIC_BASE` (el mismo valor), `QR_ALLOWED_ORIGINS`, `EXPORT_MAX_RECORDS`. Ver `.env.example` y `supabase/.env.example`.
+Haz `diff` antes de copiar y fusiona a mano:
 
-## 8. Tipos
-Los tipos del módulo están en `src/types/index.ts` del arnés. En PULSE hay que **anexarlos al final** de su `src/types/index.ts` (la guía exige archivo único); el bloque empieza en el comentario «Tipos del módulo QR Producción». `StorageProvider.id` hoy solo admite `local|s3|r2`.
+1. **`supabase/functions/_shared/`**: en PULSE también lo usan `send-email`, `workshop-daily-report`, etc.
+   `log.ts` existe en los dos lados: **quédate con el de PULSE** si es distinto y comprueba que las funciones `qr-*`
+   usan la misma firma (`log.info/warn/error` con objeto JSON). El resto de `_shared/*.ts` del módulo son propios de QR.
+   **`_shared/xlsx-reader.ts`** ganó `writeTemplate()` (escribe la plantilla de importación con SheetJS, incluidas las notas de cabecera): si PULSE tiene su propia versión del archivo, **añade esa función a la de PULSE** en vez de reemplazarlo.
+2. **`import_map.json`**: añade solo las claves que falten. Versiones **exactas** (no rangos):
+   `zod` → `npm:zod@4.6.7`, `@supabase/supabase-js` → `jsr:@supabase/supabase-js@2.118.0`, `@/types/` → carpeta
+   (ahora los imports son `@/types/index.ts`). No crees `deno.lock`.
+3. **`src/services/qr-produccion/app/runtime-config.ts`**: la guía dice que PULSE ya lo tiene. **Conserva el de PULSE.**
+   El módulo lo usa como `publicEnv().VITE_QR_DOMAIN` (objeto con las cinco claves de la allowlist). Si la firma de
+   PULSE es otra (p. ej. `publicEnv("VITE_QR_DOMAIN")`), adapta los tres usos: `app/api-client.ts`,
+   `links/own-links.ts` y `components/qr-produccion/forms/ResortLinkPicker.tsx`. El nombre del global
+   (`window.__PULSE_RUNTIME_CONFIG__`) del arnés **es una suposición**.
+4. **`supabase/functions/deno.json`**: el módulo ya no usa `sloppy-imports` (todos los imports de código compartido
+   llevan `.ts`) y declara `types: ["./import-meta-env.d.ts"]`. Copia también `import-meta-env.d.ts` si PULSE no
+   declara ya `ImportMeta.env` para Deno.
+
+## Paso 4 · Rutas, tipos y configuración en PULSE
+
+1. **`src/App.tsx`**: las páginas ahora son **exports con nombre**. Regístralas con `lazyNamed` y
+   `ProtectedRoute` (mismos roles que las rutas QR existentes, definidos en `lib/qrProduccionAccess.ts`):
+   ```tsx
+   const QrProyectos = lazyNamed(() => import('./pages/qr-produccion/Proyectos'), 'Proyectos');
+   // …igual para Piezas, Importar, EstiloQr, Diseno y Exportar
+   <Route path="/qr-produccion/proyectos" element={<ProtectedRoute allowedRoles={QR_ROLES}><QrProyectos /></ProtectedRoute>} />
+   ```
+   **Nuevas:** `/qr-produccion/proyectos` (`Proyectos`, spec 014), `/qr-produccion/generador` (`Generador`, QR
+   rápido) y `/qr-produccion/auditar` (`Auditar`, auditoría de PDF), estas dos de la spec 015. Las demás ya existen:
+   solo cambia el import de `default` a con nombre. `StoreProvider`, `NotificationsProvider` y `ConfirmProvider` envuelven
+   **solo** las rutas del módulo (layout de ruta), no toda la app. No reordenes los providers globales.
+2. **`tsconfig.qr.json`**: comprueba que su `include` cubre `src/pages/qr-produccion`, `src/components/qr-produccion`,
+   `src/services/qr-produccion` y que tiene `allowImportingTsExtensions: true` (los imports del código compartido
+   con Deno llevan `.ts`). Usa como referencia el `tsconfig.qr.json` del arnés.
+3. **ESLint**: añade al config de PULSE, limitado al módulo, la regla que impide a la UI importar el código de Deno:
+   ```js
+   { files: ['src/components/qr-produccion/**', 'src/pages/qr-produccion/**'], ignores: ['**/*.test.*'],
+     rules: { 'no-restricted-imports': ['error', { patterns: [{ group: ['@/services/qr-produccion/backend/*'],
+       message: 'La UI no importa backend/ (corre en Deno).' }] }] } }
+   ```
+4. **Ruta nueva dentro de una función existente (sin cambiar `config.toml`)**: `GET …/qr-importar-excel/template` entrega la plantilla de importación (`plantilla-importacion-piezas.xlsx`). Autentica igual que las demás rutas privadas de la función (JWT por `getUser` + rol con `qr_tiene_acceso()` evaluado como la persona), solo acepta GET y responde 404 a cualquier otra ruta; el POST de importación no cambia.
+5. **`supabase/config.toml`**: solo `qr-resolver`, `qr-enlaces` y `qr-estable` con `verify_jwt = false`.
+   `qr-exportar`, `qr-importar-excel`, `qr-vista-previa` y `qr-logo` → **`verify_jwt = true`** (si en PULSE ya
+   está así, no cambies nada). Ver `supabase/config.qr-produccion.toml`.
+6. **Tema**: el módulo usa además `--bg-page`, `--bg-elevated`, `--bg-hover`, `--overlay`. Si PULSE no las tiene,
+   defínelas en los **tres** bloques (`:root`, `[data-theme="light"]`, `[data-theme="sepia"]`) de `src/index.css`
+   o mapéalas a tokens existentes. `--text-disabled`, `--primary-hover` y `--on-primary` ya existen en PULSE.
+7. **Dependencias**: comprueba que PULSE ya tiene `qr`, `fflate`, `zustand`, `zundo`, `idb-keyval`, `@dnd-kit/*`,
+   `@tanstack/react-virtual`, `@xmldom/xmldom`, `pdf-lib` y `pdfjs-dist` (usa **la versión fijada de PULSE**; el
+   arnés usa 6.4.299). **Nueva:** `jsqr@1.4.0` (exacta, aprobada por el responsable el 2026-11-28 para la auditoría;
+   JS puro, sin WASM, así que **no** hace falta tocar la CSP). Si falta otra, **pregunta** antes de `npm install`.
+   No cambies versiones fijadas (`zod` 4.6.7).
+8. **CSP**: la auditoría carga el worker de pdfjs desde el propio origen (Vite lo emite como `pdf.worker.min-*.mjs`).
+   Si PULSE ya usa pdfjs, `worker-src` ya lo permite; compruébalo en `index.html` **y** `nginx.conf`, sin ampliarla.
+9. **Avisos y diseño de la pantalla de proyectos (cambios que tocan archivos compartidos del módulo):** `layout/NotificationsProvider.tsx` acepta `durationMs` (la ventana de «Deshacer» de 8 s) y `layout/AppShell.tsx` tiene una prop `wide` (ancho 1680 px) que usa solo `Proyectos.tsx`. Si PULSE tiene su propio proveedor de avisos o su propio layout, añade esas dos capacidades allí en lugar de reemplazar los archivos.
+10. **Fixtures de la auditoría**: `audit/read-pdf-qr.test.ts` lee `tests/fixtures/audit` del repo original (2,6 MB).
+   En PULSE esa carpeta no existe y la prueba queda **omitida**: copia los dos PDF o dilo en el PR (spec 015 T-007).
+
+## Paso 5 · Verificar en PULSE
+
+```bash
+npm run lint          # 0 errores
+npm test              # todo en verde
+npm run build         # tsc -b (incluye tsconfig.qr.json) + vite build
+npm run verify:edge   # Edge Functions
+```
+
+A mano, con `npm run dev` y Supabase **local** (nunca producción):
+- [ ] Cuenta con rol «QR Producción»: entra a `/qr-produccion`, crea un proyecto, ábrelo desde **Proyectos**, renómbralo.
+- [ ] **Eliminar con «Deshacer»**: elimina un proyecto: desaparece al instante y aparece «“nombre” eliminado · Deshacer». Pulsa «Deshacer»: vuelve y nada se borra. Repite sin deshacer: a los 8 s se borra de verdad. Con una cuenta que no es propietaria ni Admin, el borrado por lote debe avisar de cuáles no se borran.
+- [ ] **Proyectos como gestor de archivos**: cambia entre cuadrícula, lista y detalles; filtra por Todos / Recientes / Míos / Del equipo; marca dos proyectos (casilla), comprueba la barra «2 seleccionados», Esc la quita y Ctrl/⌘+A marca todo. Con una cuenta que **no** es propietaria ni Admin, «Eliminar» por lote debe avisar de cuáles no puede borrar (y el RLS lo impide igual). En detalles, marcar una casilla **no** debe abrir el proyecto. Arrastra un `.qrproj` sobre la página.
+- [ ] **Importar → «Descargar plantilla»**: baja `plantilla-importacion-piezas.xlsx` (hojas «Piezas» e «Instrucciones», con notas en las cabeceras). Súbela **sin tocar**: debe mostrar «Válidas 0 · Con errores 2» con «Fila de ejemplo» y «Importar 0 piezas». Cámbiale las filas por datos reales: se importan.
+- [ ] Cuenta **sin** el rol: `/qr-produccion` redirige y las llamadas a funciones devuelven 401/403.
+- [ ] Sesión caducada: el mensaje es «Tu sesión expiró o no es válida. Vuelve a iniciar sesión.» (no un texto en inglés).
+- [ ] Temas **dark**, **light** y **sepia**; ancho de **320 px**; navegación con teclado.
+- [ ] Exportar un PDF y leer el QR con un teléfono; al terminar aparece «Exportación completada» con los siguientes pasos.
+- [ ] **QR rápido** (`/qr-produccion/generador`): crear uno de WiFi y uno de link, descargar el SVG y leerlo con un teléfono.
+- [ ] **Auditar** (`/qr-produccion/auditar`): subir un PDF exportado; todas las páginas salen «OK» y el CSV se descarga.
+      Con un PDF sin QR, la página sale «Sin QR». En la pestaña de red, el PDF **no** se sube (solo viajan las URL).
+
+## Paso 6 · PR
+
+- Commits en **inglés**, Conventional Commits, un cambio lógico por commit. Ejemplo:
+  `feat(qr-produccion): Add shared project library and align module with agent guide`.
+- No toques `version.json`.
+- Descripción del PR: contexto, qué cambió, cómo se probó, **qué no se pudo probar**, riesgos y **orden de despliegue**:
+  1. Persona autorizada aplica `20261128000000_qr_proyectos_biblioteca.sql` en el SQL Editor (trae `ROLLBACK`
+     comentado) y verifica con `SELECT * FROM public.qr_proyectos_resumen() LIMIT 1;` como usuario con rol.
+  2. Desplegar las Edge Functions `qr-*` (con el cambio de `verify_jwt`).
+  3. Desplegar el frontend (CI → `gh-cd.yml` con aprobación humana). **Un agente no despliega.**
+
+## Pendientes que siguen abiertos (decírselo al revisor)
+
+- `qr_roles_del_usuario()` lee `user_roles` o `profiles.roles`: confirmar que coincide con donde PULSE guarda los
+  roles (`users.roles`, según la guía). Si no, es el **único** sitio que cambiar (spec 012 T-018).
+- `qr-exportar` (tope de 100 piezas por llamada) no se ha medido en un Supabase remoto (T-019).
+- Dominio de los QR (`VITE_QR_DOMAIN` / `QR_PUBLIC_BASE`): **permanente**, va impreso. Debe ser el definitivo (T-031).
+- El SVG de cada QR generado se sirve público por `qr-resolver` (decisión D6 abierta).
+- Rutas nuevas dentro de funciones existentes (no hay funciones nuevas ni cambios de `config.toml` por ellas):
+  `POST qr-resolver/universal` (guarda el SVG saneado) y `POST qr-enlaces/audit/validate` (abre las URL de los QR
+  con la protección SSRF del módulo). Solo tienen pruebas unitarias: no se han probado contra Supabase real.
+- La auditoría usa `jsqr` en vez de `zxing-wasm` (spec 015 D7): un QR dañado sale como «Sin QR» en vez de «QR
+  ilegible», y no se ha probado con QR muy estilizados.
+- La ruta `GET qr-importar-excel/template` y la detección de filas de ejemplo (`EXAMPLE_ROW`, spec 003 US8) solo tienen pruebas unitarias y `deno check`: no se han probado contra un Supabase real.
+- El gestor de proyectos solo se revisó con una tabla en memoria (capturas con Playwright en tres temas, 1280 y 375 px); falta probarlo con datos y roles reales.
+- El arnés no ha corrido `test:db` tras este cambio (Docker apagado): el cambio a `verify_jwt = true` en cuatro
+  funciones no se ha probado contra Supabase local.

@@ -1,3 +1,4 @@
+import { makeProbeRequest, type ProbeDeps } from "@/services/qr-produccion/backend/audit/probe-url.ts";
 import { makeResolver } from "@/services/qr-produccion/backend/net/dns.ts";
 import { makeFetchTransport } from "@/services/qr-produccion/backend/net/fetch-transport.ts";
 import { safeFetch, type HostPolicy, type SafeFetchDeps } from "@/services/qr-produccion/backend/net/safe-fetch.ts";
@@ -28,3 +29,6 @@ export function remoteFetcher(policy: HostPolicy) {
     }
   };
 }
+
+/** Dependencias de la sonda de la auditoría: mismo resolutor que `safeFetch`, petición sin cuerpo ni redirecciones automáticas. */
+export const probeDeps = (): ProbeDeps => ({ resolve: makeResolver({ resolveDns }), request: makeProbeRequest() });

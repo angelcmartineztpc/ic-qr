@@ -4,12 +4,12 @@
  * Hidratación tolerante: lo ilegible va a cuarentena o a una copia de seguridad,
  * jamás se descarta un proyecto en silencio.
  */
-import { hydrateRecords } from "@/services/qr-produccion/records/hydrate";
-import { PersistedProjectSchema, PROJECT_SCHEMA_VERSION } from "@/services/qr-produccion/schemas/project";
-import { getTemplate } from "@/services/qr-produccion/templates";
-import type { ProjectState } from "@/types";
+import { hydrateRecords } from "@/services/qr-produccion/records/hydrate.ts";
+import { PersistedProjectSchema, PROJECT_SCHEMA_VERSION } from "@/services/qr-produccion/schemas/project.ts";
+import { getTemplate } from "@/services/qr-produccion/templates/index.ts";
+import type { ProjectState } from "@/types/index.ts";
 
-import { toPersisted } from "./project";
+import { toPersisted } from "./project.ts";
 
 export interface KeyValueStore {
   get(key: string): Promise<unknown>;

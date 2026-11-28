@@ -1,8 +1,8 @@
-import { FIELD_MAX_LENGTH } from "@/services/qr-produccion/schemas/record";
-import type { FieldKey, ImportIssue, ImportIssueCode } from "@/types";
+import { FIELD_MAX_LENGTH } from "@/services/qr-produccion/schemas/record.ts";
+import type { FieldKey, ImportIssue, ImportIssueCode } from "@/types/index.ts";
 
-import { duplicateInFileText, fieldIssueText } from "./messages.es";
-import type { FieldCheck } from "./validate";
+import { duplicateInFileText, fieldIssueText } from "./messages.es.ts";
+import type { FieldCheck } from "./validate.ts";
 
 const IMPORT_CODE: Record<FieldCheck["code"], ImportIssueCode> = {
   REQUIRED_EMPTY: "REQUIRED_EMPTY",

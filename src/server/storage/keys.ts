@@ -13,11 +13,26 @@ export const KEY_PATTERN = /^(?:[a-z0-9][a-z0-9-]*\/)?qr\/(?:v\d+\/[0-9a-f]{64}\
 /** Registro de un link corto. Es de uso interno: ninguna ruta pública lo entrega (solo `isValidKey` abre archivos al exterior). */
 export const LINK_KEY_PATTERN = /^(?:[a-z0-9][a-z0-9-]*\/)?s\/v1\/[2-9a-hjkmnp-z]{8}\.json$/;
 
+/**
+ * Biblioteca compartida de proyectos (nunca se sirve públicamente):
+ *   [prefijo/]projects/v1/{id}.json      el archivo .qrproj tal cual
+ *   [prefijo/]projects/v1/_index.json    resumen de todos (nombre, piezas, fecha, revisión)
+ */
+export const PROJECT_KEY_PATTERN = /^(?:[a-z0-9][a-z0-9-]*\/)?projects\/v1\/(?:_index|[A-Za-z0-9-]{1,64})\.json$/;
+export const PROJECT_ID_PATTERN = /^[A-Za-z0-9-]{1,64}$/;
+
+export function projectStorageKey(id: string | "_index", prefix = ""): string {
+  const normalized = prefix === "" ? "" : prefix.endsWith("/") ? prefix : `${prefix}/`;
+  const key = `${normalized}projects/v1/${id}.json`;
+  if (!PROJECT_KEY_PATTERN.test(key)) throw new StorageError("invalid-key", `Clave de proyecto no válida: ${key.slice(0, 120)}`);
+  return key;
+}
+
 /** Clave de un QR o de una instantánea: lo único que sirven `/api/storage` y `/api/qr/asset`. */
 export const isValidKey = (key: string): boolean => KEY_PATTERN.test(key);
 
 /** Cualquier objeto que gestiona la aplicación (QR, instantáneas y links cortos). */
-export const isManagedKey = (key: string): boolean => KEY_PATTERN.test(key) || LINK_KEY_PATTERN.test(key);
+export const isManagedKey = (key: string): boolean => KEY_PATTERN.test(key) || LINK_KEY_PATTERN.test(key) || PROJECT_KEY_PATTERN.test(key);
 
 /** `[prefijo/]s/v1/{código}.json` */
 export function linkStorageKey(code: string, prefix = ""): string {

@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { HttpError } from "./errors";
-import { createGuards, type GuardConfig } from "./guards";
-import { perMinute } from "./rate-limit";
-import { Semaphore } from "./semaphore";
+import { HttpError } from "./errors.ts";
+import { createGuards, type GuardConfig } from "./guards.ts";
+import { perMinute } from "./rate-limit.ts";
+import { Semaphore } from "./semaphore.ts";
 
 interface Principal {
   userId: string;

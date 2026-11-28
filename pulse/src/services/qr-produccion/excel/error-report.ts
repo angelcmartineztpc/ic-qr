@@ -3,8 +3,8 @@
  * empieza por = + - @ (o tabulador / retorno) lleva un apóstrofo delante, para
  * que Excel no la ejecute como fórmula; UTF-8 con BOM para que abra con acentos.
  */
-import { FIELD_LABELS } from "@/services/qr-produccion/validation/messages.es";
-import type { FieldKey, ImportIssue, RejectedRow } from "@/types";
+import { FIELD_LABELS } from "@/services/qr-produccion/validation/messages.es.ts";
+import type { FieldKey, ImportIssue, RejectedRow } from "@/types/index.ts";
 
 export const CSV_BOM = "﻿";
 const FORMULA_START = /^[=+\-@\t\r]/;

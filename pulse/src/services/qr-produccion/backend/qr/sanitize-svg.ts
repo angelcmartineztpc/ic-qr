@@ -1,8 +1,8 @@
 
 import { DOMParser, type Element as XmlElement } from "@xmldom/xmldom";
 
-import { ExternalGeometrySchema, MAX_GEOMETRY_NODES, MAX_PATH_LENGTH, PATH_DATA, type ExternalGeometry } from "@/services/qr-produccion/schemas/qr-geometry";
-import type { ExternalNode, HexColor, Matrix2D } from "@/types";
+import { ExternalGeometrySchema, MAX_GEOMETRY_NODES, MAX_PATH_LENGTH, PATH_DATA, type ExternalGeometry } from "@/services/qr-produccion/schemas/qr-geometry.ts";
+import type { ExternalNode, HexColor, Matrix2D } from "@/types/index.ts";
 
 export class SvgRejectedError extends Error {
   constructor(message: string) {
@@ -156,7 +156,7 @@ export function sanitizeExternalSvg(bytes: Uint8Array): ExternalGeometry {
   if (bytes.length > SVG_LIMITS.maxBytes) reject("El SVG supera el tamaño máximo");
   let source: string;
   try {
-    source = new TextDecoder("utf-8", { fatal: true }).decode(bytes).replace(/^﻿/, "");
+    source = new TextDecoder("utf-8", { fatal: true }).decode(bytes).replace(/^\uFEFF/, "");
   } catch {
     return reject("El SVG no está en UTF-8");
   }

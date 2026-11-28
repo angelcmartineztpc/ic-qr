@@ -21,19 +21,22 @@ export type NotificationSeverity = "success" | "info" | "warning" | "error";
  * del mismo grupo, para que secuencias como "PDF generado → Descarga iniciada →
  * PDF descargado" no se acumulen.
  */
-export type NotificationGroup = "export" | "qr-batch" | "import" | "persistence" | "records" | "audit";
+export type NotificationGroup = "export" | "qr-batch" | "import" | "persistence" | "records" | "audit" | "undo";
 
 export interface NotifyOptions {
   message: string;
   severity?: NotificationSeverity;
   group?: NotificationGroup;
   action?: { label: string; onClick: () => void };
+  /** Cuánto permanece visible, en ms (p. ej. la ventana de «Deshacer»). Por defecto depende de la severidad. */
+  durationMs?: number;
 }
 
 interface Notification extends Required<Pick<NotifyOptions, "message" | "severity">> {
   key: number;
   group: NotificationGroup | undefined;
   action: NotifyOptions["action"];
+  durationMs: number | undefined;
 }
 
 /** Los errores quedan visibles hasta que el usuario los cierra. */
@@ -69,11 +72,13 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
         severity: options.severity ?? "info",
         group: options.group,
         action: options.action,
+        durationMs: options.durationMs,
       };
       if (item.group) queue.current = queue.current.filter((q) => q.group !== item.group);
       const visible = currentRef.current;
       // Un aviso nuevo toma el sitio de uno pasajero (éxito/info): así «2 QR generados» no retiene 4 s a un error que sí importa.
-      const transient = visible?.severity === "info" || visible?.severity === "success";
+      // Un aviso con acción («Deshacer», «Reintentar») no se cede: la persona todavía puede necesitar el botón.
+      const transient = (visible?.severity === "info" || visible?.severity === "success") && !visible.action;
       if (!visible || transient || (item.group !== undefined && visible.group === item.group)) show(item);
       else queue.current.push(item);
     },
@@ -95,7 +100,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
       <Snackbar
         key={current?.key}
         open={open && current !== null}
-        autoHideDuration={current ? AUTO_HIDE_MS[current.severity] : null}
+        autoHideDuration={current ? (current.durationMs ?? AUTO_HIDE_MS[current.severity]) : null}
         onClose={handleClose}
         anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
         className="max-sm:!bottom-20"
@@ -112,8 +117,9 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
                   color="inherit"
                   size="small"
                   onClick={() => {
-                    current.action?.onClick();
+                    // Primero se cierra este aviso y luego se ejecuta la acción: si la acción lanza otro aviso (p. ej. «Se restauró»), no se cierra con este.
                     setOpen(false);
+                    current.action?.onClick();
                   }}
                 >
                   {current.action.label}

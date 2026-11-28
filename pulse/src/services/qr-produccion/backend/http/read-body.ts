@@ -1,4 +1,4 @@
-import { HttpError } from "./errors";
+import { HttpError } from "./errors.ts";
 
 /**
  * Lee el cuerpo con un límite de bytes. Rechaza por Content-Length sin leer y

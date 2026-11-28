@@ -68,6 +68,15 @@
 - [x] T029 [P] [US7] Persistencia del último resultado en `src/lib/state/last-import.ts` (test: `ImportScreen.test.tsx`, «al recargar, el último resultado sigue ahí…»)
 - [x] T030 [US7] Prueba E2E de 100 + 5, informe y recarga en `tests/e2e/import.spec.ts`
 
+## Phase 9b: User Story 8 - Plantilla de importación (P2) · 2026-11-28
+- [x] T090 [US8] `src/server/excel/template.ts` (`buildImportTemplate`: hoja «Piezas» con cabeceras exactas, 2 ejemplos y una nota por cabecera; hoja «Instrucciones») y `GET /api/import/template`.
+- [x] T091 [US8] Prueba de ida y vuelta (`template.test.ts`, 5): la plantilla pasa por `importExcel` real, 7 columnas `exact`, 2 filas válidas, sin avisos; notas = 3 obligatorias + 4 opcionales.
+- [x] T092 [US8] Cliente (`fetchImportTemplate`), acción `downloadTemplate` (con aviso si falla) y botón «Descargar plantilla» en `ExcelUploader`, que también aparece en el error `NO_SHEET_WITH_HEADERS`. Pruebas: `import-actions.test.ts` (+2), `ImportScreen.test.tsx` (+2).
+- [x] T093 [US8] Verificado en el navegador real: la descarga entrega `plantilla-importacion-piezas.xlsx` (2 hojas, `comments1.xml` con las notas); sin desborde a 1280 y 375 px.
+- [x] T094 [US8] Detección de filas de ejemplo (decisión de la persona, 2026-11-28): `example-rows.ts` (+3 pruebas), código `EXAMPLE_ROW` y su enganche en `import-pipeline.ts` (+2 pruebas). La prueba de ida y vuelta de la plantilla ahora exige lo contrario de antes: sin tocarla produce **0 piezas y 2 errores**. Verificado subiendo la plantilla a la app real: «Válidas 0 · Con errores 2 · Importar 0 piezas».
+- [x] T095 [US8] Portado al módulo `pulse/` (2026-11-28): `GET qr-importar-excel/template` (JWT + `qr_tiene_acceso()`, solo GET, 404 al resto; `_shared/xlsx-reader.ts` → `writeTemplate()`), `backend/excel/template.ts` (contenido puro), `excel/example-rows.ts`, código `EXAMPLE_ROW` y su hook en el `import-pipeline.ts` de PULSE, cliente `fetchImportTemplate` (`authedFetch`), acción `downloadTemplate`, botón «Descargar plantilla» (también en el error de tabla no reconocible). Prueba de ida y vuelta con `importExcel` y `openWorkbook` reales: «Piezas», 7 columnas `exact`, 0 válidas y 2 `EXAMPLE_ROW`. `verify:edge` 7/7.
+- [ ] T096 [US8] Sin verificar en PULSE: la ruta contra un Supabase real (solo `deno check` y pruebas unitarias); el 404 de otras rutas.
+
 ## Phase 10: Polish
 
 - [x] T031 [P] Prueba opcional con libros reales en `tests/integration/real-workbooks.test.ts` (se omite sin archivos en `tests/fixtures/real/`)

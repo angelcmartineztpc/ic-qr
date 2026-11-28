@@ -1,4 +1,5 @@
-import type { QrResolution } from "@/types";
+import { publicEnv } from "@/services/qr-produccion/app/runtime-config.ts";
+import type { QrResolution } from "@/types/index.ts";
 
 /** Error de la API con el mensaje en español que el servidor ya redactó. */
 export class ApiError extends Error {
@@ -16,8 +17,7 @@ export class ApiError extends Error {
 // ---------- transporte: Edge Functions de Supabase con el JWT de la sesión ----------
 
 type ViteEnv = Record<string, string | undefined>;
-// `import.meta.env` literal: Vite y vitest solo lo sustituyen (y `vi.stubEnv` solo lo ve) escrito así.
-const viteEnv = (): ViteEnv => (import.meta.env as ViteEnv | undefined) ?? {};
+const viteEnv = (): ViteEnv => publicEnv();
 
 /**
  * Base de las Edge Functions: `VITE_QR_FUNCTIONS_URL` si se define (otro dominio o un proxy) o
@@ -43,7 +43,7 @@ export const authedFetch: typeof fetch = async (input, init) => {
   const source = init?.headers;
   const headers: Record<string, string> = source instanceof Headers || Array.isArray(source) ? Object.fromEntries(new Headers(source)) : { ...(source as Record<string, string> | undefined) };
   try {
-    const { supabase } = await import("@/integrations/supabase/client");
+    const { supabase } = await import("@/integrations/supabase/client.ts");
     const { data } = await supabase.auth.getSession();
     if (data.session) headers["Authorization"] = `Bearer ${data.session.access_token}`;
   } catch {
@@ -67,6 +67,9 @@ interface ErrorPayload {
 export function describeHttpFailure(status: number, payload: ErrorPayload): string {
   if (payload.requestId && payload.message) return payload.message;
   switch (status) {
+    case 401:
+      // Sin referencia = el gateway de Supabase (verify_jwt), que responde en inglés: no se muestra crudo.
+      return "Tu sesión expiró o no es válida. Vuelve a iniciar sesión.";
     case 546:
       return "La operación necesitó más recursos de los que el servidor permite. Inténtalo con menos piezas.";
     case 504:

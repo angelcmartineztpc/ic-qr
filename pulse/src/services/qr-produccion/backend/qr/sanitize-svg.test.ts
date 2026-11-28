@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { encodeMatrix } from "@/services/qr-produccion/qr/encode";
-import { ExternalGeometrySchema } from "@/services/qr-produccion/schemas/qr-geometry";
+import { encodeMatrix } from "@/services/qr-produccion/qr/encode.ts";
+import { ExternalGeometrySchema } from "@/services/qr-produccion/schemas/qr-geometry.ts";
 
-import { bytes, ownQrSvg, rectQrSvg, strokeQrSvg } from "../test-helpers/qr-svg";
-import { sanitizeExternalSvg, SvgRejectedError } from "./sanitize-svg";
+import { bytes, ownQrSvg, rectQrSvg, strokeQrSvg } from "../test-helpers/qr-svg.ts";
+import { sanitizeExternalSvg, SvgRejectedError } from "./sanitize-svg.ts";
 
 const URL_QR = "https://menu.example.com/tropical";
 const wrap = (inner: string, attrs = 'viewBox="0 0 10 10"') => `<svg xmlns="http://www.w3.org/2000/svg" ${attrs}>${inner}</svg>`;

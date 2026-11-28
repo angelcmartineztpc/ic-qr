@@ -1,4 +1,4 @@
-import type { FieldKey } from "@/types";
+import type { FieldKey } from "@/types/index.ts";
 
 /** Catálogo de mensajes (§C.2). label = forma corta de la lista (§6); message = detalle (§29). */
 export const FIELD_LABELS: Record<FieldKey, string> = {

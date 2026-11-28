@@ -1,11 +1,11 @@
 
-import { encodeMatrix } from "@/services/qr-produccion/qr/encode";
-import { renderQrSvg } from "@/services/qr-produccion/qr/render-svg";
-import { ExternalSnapshotSchema } from "@/services/qr-produccion/schemas/qr-geometry";
-import type { ExportRecord, QrGeometry, StorageProvider } from "@/types";
+import { encodeMatrix } from "@/services/qr-produccion/qr/encode.ts";
+import { renderQrSvg } from "@/services/qr-produccion/qr/render-svg.ts";
+import { ExternalSnapshotSchema } from "@/services/qr-produccion/schemas/qr-geometry.ts";
+import type { ExportRecord, QrGeometry, StorageProvider } from "@/types/index.ts";
 
-import { sha256Hex } from "./hash";
-import { sanitizeExternalSvg } from "./sanitize-svg";
+import { sha256Hex } from "./hash.ts";
+import { sanitizeExternalSvg } from "./sanitize-svg.ts";
 
 export class MaterializeError extends Error {
   readonly code = "QR_UNRESOLVED" as const;

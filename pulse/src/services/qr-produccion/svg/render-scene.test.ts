@@ -1,15 +1,15 @@
 import { DOMParser } from "@xmldom/xmldom";
 import { describe, expect, it } from "vitest";
 
-import { outlineScene } from "@/services/qr-produccion/document/outline";
-import { buildScene, type SceneRecord } from "@/services/qr-produccion/document/scene";
-import { encodeMatrix } from "@/services/qr-produccion/qr/encode";
-import type { Template, TileScene } from "@/types";
+import { outlineScene } from "@/services/qr-produccion/document/outline.ts";
+import { buildScene, type SceneRecord } from "@/services/qr-produccion/document/scene.ts";
+import { encodeMatrix } from "@/services/qr-produccion/qr/encode.ts";
+import type { Template, TileScene } from "@/types/index.ts";
 
-import { legacyTile } from "@/services/qr-produccion/test-helpers/legacy-tile";
-import { fakeFonts } from "@/services/qr-produccion/test-helpers/fake-font";
-import { escapeXml, xmlText } from "./escape";
-import { renderSceneSvg, scalePath } from "./render-scene";
+import { legacyTile } from "@/services/qr-produccion/test-helpers/legacy-tile.ts";
+import { fakeFonts } from "@/services/qr-produccion/test-helpers/fake-font.ts";
+import { escapeXml, xmlText } from "./escape.ts";
+import { renderSceneSvg, scalePath } from "./render-scene.ts";
 
 const template = (): Template => legacyTile();
 const scene = (overrides: Partial<SceneRecord> = {}, options?: Parameters<typeof buildScene>[0]["options"]): TileScene => {

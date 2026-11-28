@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { sanitizeLogo } from "./logo";
+import { sanitizeLogo } from "./logo.ts";
 
 const svg = (body: string, attrs = 'viewBox="0 0 100 50"') => new TextEncoder().encode(`<svg xmlns="http://www.w3.org/2000/svg" ${attrs}>${body}</svg>`);
 

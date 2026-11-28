@@ -6,13 +6,13 @@
  * Coordenadas en mm, origen en la esquina superior izquierda de la pieza,
  * y hacia abajo. El orden de los nodos es el orden de pintado.
  */
-import { matrixToPath } from "@/services/qr-produccion/qr/matrix-to-path";
-import { styledQrNodes } from "@/services/qr-produccion/qr-style/nodes";
-import { isDefaultQrStyle } from "@/services/qr-produccion/qr-style/style-qr";
-import { qrStyleWarnings } from "@/services/qr-produccion/qr-style/warnings";
-import { DEFAULT_QR_STYLE, type QrStyle } from "@/services/qr-produccion/schemas/qr-style";
-import { PT_TO_MM, round } from "@/services/qr-produccion/units";
-import { qrModuleMm, qrModuleWarning } from "@/services/qr-produccion/layout/warnings";
+import { matrixToPath } from "@/services/qr-produccion/qr/matrix-to-path.ts";
+import { styledQrNodes } from "@/services/qr-produccion/qr-style/nodes.ts";
+import { isDefaultQrStyle } from "@/services/qr-produccion/qr-style/style-qr.ts";
+import { qrStyleWarnings } from "@/services/qr-produccion/qr-style/warnings.ts";
+import { DEFAULT_QR_STYLE, type QrStyle } from "@/services/qr-produccion/schemas/qr-style.ts";
+import { PT_TO_MM, round } from "@/services/qr-produccion/units/index.ts";
+import { qrModuleMm, qrModuleWarning } from "@/services/qr-produccion/layout/warnings.ts";
 import type {
   FontRef,
   Layout,
@@ -24,10 +24,10 @@ import type {
   Template,
   TextElement,
   TileScene,
-} from "@/types";
+} from "@/types/index.ts";
 
-import type { FontResolver } from "./fonts";
-import { applyTransform, fitText, missingGlyphs, resolveText } from "./text/engine";
+import type { FontResolver } from "./fonts.ts";
+import { applyTransform, fitText, missingGlyphs, resolveText } from "./text/engine.ts";
 
 /** Datos de la pieza que usa la escena (solo los campos enlazables y su id). */
 export type SceneRecord = Pick<QRRecord, "id" | "area" | "estacion" | "mesa" | "subgrupo" | "concepto" | "menuUrl">;

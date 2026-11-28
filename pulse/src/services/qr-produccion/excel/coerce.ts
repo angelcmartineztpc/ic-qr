@@ -4,9 +4,9 @@
  * Devuelve el texto y los avisos que corresponden; la validación del campo
  * (obligatorio, URL, longitud) la hace después `validateDraft`.
  */
-import type { ImportIssueCode } from "@/types";
+import type { ImportIssueCode } from "@/types/index.ts";
 
-import type { RawCell } from "./types";
+import type { RawCell } from "./types.ts";
 
 export interface CellNote {
   code: ImportIssueCode;

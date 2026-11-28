@@ -1,5 +1,6 @@
 "use client";
 
+import FileDownloadOutlinedIcon from "@mui/icons-material/FileDownloadOutlined";
 import UploadFileIcon from "@mui/icons-material/UploadFile";
 import Button from "@mui/material/Button";
 import { useId, useRef, useState, type DragEvent } from "react";
@@ -7,10 +8,12 @@ import { useId, useRef, useState, type DragEvent } from "react";
 export interface ExcelUploaderProps {
   disabled?: boolean;
   onFile(file: File): void;
+  /** «Descargar plantilla»: un Excel con las columnas que hacen falta y ejemplos. */
+  onDownloadTemplate?: () => void;
 }
 
 /** Arrastrar y soltar o elegir un .xlsx (en móvil abre el selector de archivos). */
-export function ExcelUploader({ disabled, onFile }: ExcelUploaderProps) {
+export function ExcelUploader({ disabled, onFile, onDownloadTemplate }: ExcelUploaderProps) {
   const input = useRef<HTMLInputElement>(null);
   const [over, setOver] = useState(false);
   const hintId = useId();
@@ -36,7 +39,7 @@ export function ExcelUploader({ disabled, onFile }: ExcelUploaderProps) {
       <UploadFileIcon color="primary" sx={{ fontSize: 48 }} aria-hidden />
       <p className="m-0 text-lg">Arrastra aquí tu archivo .xlsx o .csv</p>
       <div id={hintId} className="flex max-w-2xl flex-col gap-1 text-sm text-muted">
-        <p className="m-0">o elígelo desde tu equipo.</p>
+        <p className="m-0">o elígelo desde tu equipo. ¿No sabes cómo armarlo? Descarga la plantilla: trae las columnas, ejemplos e instrucciones.</p>
         <ul className="m-0 list-none p-0">
           <li>
             <strong className="font-semibold text-foreground">Columnas obligatorias:</strong> Área, Mesa y Link del menú.
@@ -49,9 +52,16 @@ export function ExcelUploader({ disabled, onFile }: ExcelUploaderProps) {
           </li>
         </ul>
       </div>
-      <Button variant="contained" onClick={() => input.current?.click()} disabled={disabled} aria-describedby={hintId}>
-        Seleccionar archivo
-      </Button>
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        <Button variant="contained" onClick={() => input.current?.click()} disabled={disabled} aria-describedby={hintId}>
+          Seleccionar archivo
+        </Button>
+        {onDownloadTemplate ? (
+          <Button variant="outlined" startIcon={<FileDownloadOutlinedIcon />} onClick={onDownloadTemplate} className="!rounded-full">
+            Descargar plantilla
+          </Button>
+        ) : null}
+      </div>
       <input
         ref={input}
         type="file"

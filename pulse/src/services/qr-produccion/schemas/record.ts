@@ -1,8 +1,8 @@
 import { z } from "zod";
 
-import { normalizeText } from "@/services/qr-produccion/text/normalize";
+import { normalizeText } from "@/services/qr-produccion/text/normalize.ts";
 
-import { ExistingQrUrlSchema, GeneratedQrUrlSchema, MenuUrlSchema, SafeHttpUrlSchema } from "./url";
+import { ExistingQrUrlSchema, GeneratedQrUrlSchema, MenuUrlSchema, SafeHttpUrlSchema } from "./url.ts";
 
 const IsoDate = z.iso.datetime({ offset: true });
 export const Sha256Schema = z.string().regex(/^[0-9a-f]{64}$/);

@@ -1,6 +1,7 @@
 "use client";
 
 import AutoAwesomeOutlinedIcon from "@mui/icons-material/AutoAwesomeOutlined";
+import FolderOpenIcon from "@mui/icons-material/FolderOpen";
 import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
 import QrCode2Icon from "@mui/icons-material/QrCode2";
 import Button from "@mui/material/Button";
@@ -87,6 +88,9 @@ export function AppShell({ children, step }: { children: ReactNode; step?: StepI
   const pathname = usePathname();
   const isHome = pathname === "/";
   const isGenerator = pathname === "/generator";
+  const isProjects = pathname === "/projects";
+  /** El gestor de proyectos aprovecha pantallas anchas (como la ventana de un gestor de archivos); el resto de pantallas conserva su ancho. */
+  const maxW = isProjects ? "max-w-[1680px]" : "max-w-screen-xl";
 
   return (
     <div className="flex min-h-dvh flex-col bg-background text-foreground">
@@ -94,7 +98,7 @@ export function AppShell({ children, step }: { children: ReactNode; step?: StepI
         Saltar al contenido
       </a>
       <header className="sticky top-0 z-20 border-b border-divider bg-surface/95 backdrop-blur">
-        <div className="mx-auto flex w-full max-w-screen-xl items-center justify-between gap-4 px-4 py-2 sm:px-6">
+        <div className={`mx-auto flex w-full ${maxW} items-center justify-between gap-4 px-4 py-2 sm:px-6`}>
           <div className="flex items-center gap-2 sm:gap-3">
             <Link
               href="/"
@@ -129,18 +133,30 @@ export function AppShell({ children, step }: { children: ReactNode; step?: StepI
               <AutoAwesomeOutlinedIcon sx={{ fontSize: 16 }} />
               <span>Crear QR Rápido</span>
             </Link>
+            <Link
+              href={"/projects" as Route}
+              aria-current={isProjects ? "page" : undefined}
+              className={`inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold no-underline transition-colors ${
+                isProjects
+                  ? "bg-primary/12 text-primary ring-1 ring-primary/25"
+                  : "text-muted hover:bg-surface-subtle hover:text-foreground"
+              }`}
+            >
+              <FolderOpenIcon sx={{ fontSize: 16 }} />
+              <span>Proyectos</span>
+            </Link>
           </div>
           <ProjectBadge />
         </div>
         {step !== undefined ? (
           <div className="border-t border-divider bg-surface-subtle/60">
-            <div className="mx-auto w-full max-w-screen-xl px-4 py-1.5 sm:px-6">
+            <div className={`mx-auto w-full ${maxW} px-4 py-1.5 sm:px-6`}>
               <WizardSteps active={step} />
             </div>
           </div>
         ) : null}
       </header>
-      <main id="contenido" className="mx-auto flex w-full max-w-screen-xl flex-1 flex-col gap-4 px-4 pt-4 pb-0 sm:px-6">
+      <main id="contenido" className={`mx-auto flex w-full ${maxW} flex-1 flex-col gap-4 px-4 pt-4 pb-0 sm:px-6`}>
         {children}
       </main>
     </div>

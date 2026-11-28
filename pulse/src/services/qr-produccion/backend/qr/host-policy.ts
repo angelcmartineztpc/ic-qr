@@ -1,4 +1,4 @@
-import type { HostPolicy } from "../net/safe-fetch";
+import type { HostPolicy } from "../net/safe-fetch.ts";
 
 /**
  * Política de hosts para «Link del QR»: pública, o lista blanca (más nuestro propio origen de archivos,

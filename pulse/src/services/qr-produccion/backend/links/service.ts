@@ -1,10 +1,10 @@
-import { isStableResortLink, ownBasePath, shortCodeOf, shortUrlFor } from "@/services/qr-produccion/links/own-links";
-import { DestinationSchema, SHORT_LINK_HISTORY_MAX, type ShortenItem, type ShortLink } from "@/services/qr-produccion/schemas/links";
-import { MenuUrlSchema } from "@/services/qr-produccion/schemas/url";
+import { isStableResortLink, ownBasePath, shortCodeOf, shortUrlFor } from "@/services/qr-produccion/links/own-links.ts";
+import { DestinationSchema, SHORT_LINK_HISTORY_MAX, type ShortenItem, type ShortLink } from "@/services/qr-produccion/schemas/links.ts";
+import { MenuUrlSchema } from "@/services/qr-produccion/schemas/url.ts";
 
-import { mapWithConcurrency } from "../util/limiter";
-import { shortCodeFor } from "./code";
-import { RevisionConflictError, type ShortLinkRepository } from "./repository";
+import { mapWithConcurrency } from "../util/limiter.ts";
+import { shortCodeFor } from "./code.ts";
+import { RevisionConflictError, type ShortLinkRepository } from "./repository.ts";
 
 export interface LinkDeps {
   repo: ShortLinkRepository;

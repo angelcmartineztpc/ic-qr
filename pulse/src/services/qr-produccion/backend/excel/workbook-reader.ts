@@ -1,4 +1,4 @@
-import type { RawSheet } from "@/services/qr-produccion/excel/types";
+import type { RawSheet } from "@/services/qr-produccion/excel/types.ts";
 
 /**
  * Puerto de lectura del libro. La implementación (SheetJS) vive en

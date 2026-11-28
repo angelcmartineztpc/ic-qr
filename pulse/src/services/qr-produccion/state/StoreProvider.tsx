@@ -3,23 +3,23 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useStore } from "zustand";
 
-import { supabase } from "@/integrations/supabase/client";
-import { fetchResolve } from "@/services/qr-produccion/app/api-client";
-import { shortenFetcher } from "@/services/qr-produccion/app/links-client";
-import { QrInflight } from "@/services/qr-produccion/app/qr-inflight";
-import { fetchPreviewTiles, TilePreviewClient } from "@/services/qr-produccion/app/tile-preview-client";
-import type { ShortenFetcher } from "@/services/qr-produccion/links/shorten-many";
-import type { PreviewResponse } from "@/services/qr-produccion/schemas/preview";
-import type { ProjectState } from "@/types";
+import { supabase } from "@/integrations/supabase/client.ts";
+import { fetchResolve } from "@/services/qr-produccion/app/api-client.ts";
+import { shortenFetcher } from "@/services/qr-produccion/app/links-client.ts";
+import { QrInflight } from "@/services/qr-produccion/app/qr-inflight.ts";
+import { fetchPreviewTiles, TilePreviewClient } from "@/services/qr-produccion/app/tile-preview-client.ts";
+import type { ShortenFetcher } from "@/services/qr-produccion/links/shorten-many.ts";
+import type { PreviewResponse } from "@/services/qr-produccion/schemas/preview.ts";
+import type { ProjectState } from "@/types/index.ts";
 
-import { EditorHistory } from "./history";
-import { createIdbStore } from "./idb";
-import { clearLastImport, loadLastImport, saveLastImport, type LastImport } from "./last-import";
-import { createAutosaver, loadProject, type KeyValueStore } from "./persistence";
-import { createEmptyProject, isDirty, orderedRecords } from "./project";
-import { createProjectStore, createSessionStore, isGenerating, patchSession, type ProjectStore, type SessionState, type SessionStore } from "./stores";
-import { RemoteProjectPersistence, supabaseProjectTable, type ProjectTable } from "./remote-persistence";
-import { createWriterLock, type LockManagerLike } from "./tab-lock";
+import { EditorHistory } from "./history.ts";
+import { createIdbStore } from "./idb.ts";
+import { clearLastImport, loadLastImport, saveLastImport, type LastImport } from "./last-import.ts";
+import { createAutosaver, loadProject, type KeyValueStore } from "./persistence.ts";
+import { createEmptyProject, isDirty, orderedRecords } from "./project.ts";
+import { createProjectStore, createSessionStore, isGenerating, patchSession, type ProjectStore, type SessionState, type SessionStore } from "./stores.ts";
+import { RemoteProjectPersistence, supabaseProjectTable, type ProjectTable } from "./remote-persistence.ts";
+import { createWriterLock, type LockManagerLike } from "./tab-lock.ts";
 
 export interface Runtime {
   project: ProjectStore;
@@ -34,6 +34,13 @@ export interface Runtime {
   takeOver(): Promise<void>;
   /** Conflicto con la base: «keep-local» sobrescribe con lo local; «take-remote» adopta lo de la base. */
   resolveConflict(choice: "keep-local" | "take-remote"): Promise<void>;
+  /** Tabla `qr_proyectos` (biblioteca de proyectos); null sin base (pruebas con solo caché local). */
+  projectTable: ProjectTable | null;
+  /**
+   * Abre un proyecto de la base en lugar del actual. Guarda antes lo pendiente. `unsaved`: lo actual no llegó a la base
+   * (conflicto, sin red o error); con `force` se descarta y se abre igual. `invalid`: la fila no se entiende.
+   */
+  openRemote(id: string, options?: { force?: boolean }): Promise<"opened" | "unsaved" | "missing" | "invalid" | "unavailable">;
   /** Copia de seguridad que se hizo al no poder leer el proyecto guardado (para ofrecerla en descarga). */
   readBackup(key: string): Promise<unknown>;
   /** Último resultado de importación (IndexedDB, clave `last-import`). */
@@ -69,6 +76,7 @@ export function StoreProvider({ children, kv, locks, fetchResolve: resolver, fet
   const readBackupRef = useRef<(key: string) => Promise<unknown>>(async () => undefined);
   const resolveConflictRef = useRef<(choice: "keep-local" | "take-remote") => Promise<void>>(async () => undefined);
   const lastImportRef = useRef<Runtime["lastImport"]>({ save: async () => undefined, clear: async () => undefined });
+  const openRemoteRef = useRef<Runtime["openRemote"]>(async () => "unavailable");
 
   // Una sola vez por montaje: el runtime (stores, QR en curso, caché de piezas) es estable.
   const [rt] = useState<Runtime>(() => ({
@@ -81,6 +89,8 @@ export function StoreProvider({ children, kv, locks, fetchResolve: resolver, fet
     flush: () => flushRef.current(),
     takeOver: () => takeOverRef.current(),
     resolveConflict: (choice) => resolveConflictRef.current(choice),
+    projectTable: remoteTable === undefined ? (kv === undefined ? supabaseProjectTable(supabase) : null) : remoteTable,
+    openRemote: (id, options) => openRemoteRef.current(id, options),
     readBackup: (key) => readBackupRef.current(key),
     lastImport: { save: (value) => lastImportRef.current.save(value), clear: () => lastImportRef.current.clear() },
     importSource: { file: null, defaultMenuUrl: "" },
@@ -96,7 +106,7 @@ export function StoreProvider({ children, kv, locks, fetchResolve: resolver, fet
       onStatus: (status) => patchSession(rt.session, (s) => (s.persistence.status === "unavailable" ? {} : { persistence: { status } })),
     });
     // DB-first: la base (qr_proyectos) es la fuente de verdad; IndexedDB es caché para recargas y desconexiones.
-    const table = remoteTable === undefined ? (kv === undefined ? supabaseProjectTable(supabase) : null) : remoteTable;
+    const table = rt.projectTable;
     const remote = table
       ? new RemoteProjectPersistence(table, {
           ...(remoteDebounceMs === undefined ? {} : { debounceMs: remoteDebounceMs }),
@@ -123,6 +133,22 @@ export function StoreProvider({ children, kv, locks, fetchResolve: resolver, fet
       if (loaded?.kind === "loaded") rt.project.setState({ project: loaded.project });
     };
     flushRef.current = () => saver.flush();
+    openRemoteRef.current = async (id, options) => {
+      if (!remote) return "unavailable";
+      await saver.flush();
+      if (remote.status === "conflict" || remote.status === "error" || remote.status === "offline") {
+        if (!options?.force) return "unsaved";
+        remote.discardPending();
+      }
+      const loaded = await remote.load(id, new Date().toISOString());
+      if (loaded.kind === "empty") return "missing";
+      if (loaded.kind === "invalid") return "invalid";
+      rt.inflight.abortAll();
+      rt.project.setState({ project: loaded.project });
+      rt.tiles.clear();
+      patchSession(rt.session, (s) => ({ lastDeleted: null, excluded: [], filter: "all", query: "", notices: { restored: null, quarantined: loaded.quarantined, recoveredBackup: null }, selection: { ...s.selection, currentId: loaded.project.order[0] ?? null, page: 1 } }));
+      return "opened";
+    };
 
     readBackupRef.current = (key) => store.get(key);
     lastImportRef.current = {

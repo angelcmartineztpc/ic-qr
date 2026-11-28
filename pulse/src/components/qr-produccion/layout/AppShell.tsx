@@ -1,4 +1,4 @@
-import { QrCode } from "lucide-react";
+import { FolderOpen, QrCode } from "lucide-react";
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
 
@@ -30,9 +30,10 @@ function ProjectBadge() {
  * Marco de todas las pantallas: logotipo (vuelve al Inicio), proyecto abierto y, en los
  * pasos del flujo, el Stepper. Sin menú duplicado: el Stepper es la navegación.
  */
-export function AppShell({ children, step }: { children: ReactNode; step?: StepIndex }) {
+/** `wide`: el gestor de proyectos aprovecha pantallas anchas (como la ventana de un gestor de archivos); el resto de pantallas conserva su ancho. */
+export function AppShell({ children, step, wide = false }: { children: ReactNode; step?: StepIndex; wide?: boolean }) {
   return (
-    <div className={styles.shell}>
+    <div className={`${styles.shell} ${wide ? styles.wide : ""}`.trim()}>
       <a className={styles.skip} href="#contenido">
         Saltar al contenido
       </a>
@@ -42,7 +43,13 @@ export function AppShell({ children, step }: { children: ReactNode; step?: StepI
             <QrCode size={24} className={styles.logoIcon} aria-hidden />
             <span className={styles.logoText}>QR Production Generator</span>
           </Link>
-          <ProjectBadge />
+          <div className={styles.right}>
+            <Link to="/qr-produccion/proyectos" className={styles.projectsLink}>
+              <FolderOpen size={16} aria-hidden />
+              <span>Proyectos</span>
+            </Link>
+            <ProjectBadge />
+          </div>
         </div>
         {step !== undefined ? (
           <div className={styles.steps}>

@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { StoredRecordSchema } from "@/services/qr-produccion/schemas/record";
+import { StoredRecordSchema } from "@/services/qr-produccion/schemas/record.ts";
 
-import { draft, existingRecord, existingSource, generatedRecord, generatedSource, LATER, MENU, NOW, pendingRecord } from "@/services/qr-produccion/test-helpers/records";
-import { acknowledgeQr, applyQrResolution, createRecord, draftOf, duplicateRecord, regenerateQr, updateRecordData } from "./factory";
+import { draft, existingRecord, existingSource, generatedRecord, generatedSource, LATER, MENU, NOW, pendingRecord } from "@/services/qr-produccion/test-helpers/records.ts";
+import { acknowledgeQr, applyQrResolution, createRecord, draftOf, duplicateRecord, regenerateQr, updateRecordData } from "./factory.ts";
 
 describe("createRecord", () => {
   it("sin Link del QR → pendiente; con Link del QR → existente sin verificar", () => {

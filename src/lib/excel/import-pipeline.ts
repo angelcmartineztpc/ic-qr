@@ -14,6 +14,7 @@ import { FIELD_KEYS, REQUIRED_FIELDS } from "@/schemas/record";
 import type { ColumnMapping, DuplicateKeyConfig, FieldKey, ImportedRow, ImportIssue, ImportIssueCode, ImportResult, RecordDraft, RejectedRow } from "@/types";
 
 import { fileIssue } from "./file-issues";
+import { EXAMPLE_ROW_LABEL, EXAMPLE_ROW_MESSAGE, exampleRowReason } from "./example-rows";
 import { coerceCell, type CellNote } from "./coerce";
 import { columnLetter, type RawCell, type RawSheet } from "./types";
 
@@ -163,6 +164,12 @@ export function buildImportResult(input: PipelineInput): PipelineOutput {
     if (input.defaultMenuUrl && normalizeText(raw.menuUrl ?? "") === "") {
       raw.menuUrl = input.defaultMenuUrl;
       usedDefaultMenu++;
+    }
+    // Las filas de ejemplo de la plantilla no se importan como piezas reales: quedan como error de la fila.
+    const exampleReason = exampleRowReason(raw);
+    if (exampleReason) {
+      const column = byField.get(exampleReason);
+      rowIssues.push({ row, ...(column ? { column } : {}), field: exampleReason, value: truncate200(raw[exampleReason] ?? ""), label: EXAMPLE_ROW_LABEL, message: EXAMPLE_ROW_MESSAGE, severity: "error", code: "EXAMPLE_ROW" });
     }
     const extra: Record<string, string> = {};
     for (const m of extraColumns) {

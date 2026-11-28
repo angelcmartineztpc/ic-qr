@@ -1,7 +1,7 @@
-import type { RecordsExcelRequest } from "@/services/qr-produccion/schemas/links";
-import type { QRRecord } from "@/types";
+import type { RecordsExcelRequest } from "@/services/qr-produccion/schemas/links.ts";
+import type { QRRecord } from "@/types/index.ts";
 
-import { authedFetch, errorFromResponse, functionUrl } from "./api-client";
+import { authedFetch, errorFromResponse, functionUrl } from "./api-client.ts";
 
 export type ExcelFetcher = (records: readonly QRRecord[], signal?: AbortSignal) => Promise<Blob>;
 

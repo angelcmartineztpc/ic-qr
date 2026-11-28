@@ -1,14 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { encodeMatrix } from "@/services/qr-produccion/qr/encode";
-import { ExternalSnapshotSchema } from "@/services/qr-produccion/schemas/qr-geometry";
+import { encodeMatrix } from "@/services/qr-produccion/qr/encode.ts";
+import { ExternalSnapshotSchema } from "@/services/qr-produccion/schemas/qr-geometry.ts";
 
-import { MemoryStorage } from "../test-helpers/memory-storage";
-import { bytes, ownQrSvg, rectQrSvg, strokeQrSvg, thickRoundQrSvg } from "../test-helpers/qr-svg";
-import { SafeFetchError } from "../net/safe-fetch";
-import { sha256Hex } from "./hash";
-import { rasterizeGeometry } from "./rasterize";
-import { classifyAsset, verifyExistingQr, type VerifyDeps } from "./verify-existing";
+import { MemoryStorage } from "../test-helpers/memory-storage.ts";
+import { bytes, ownQrSvg, rectQrSvg, strokeQrSvg, thickRoundQrSvg } from "../test-helpers/qr-svg.ts";
+import { SafeFetchError } from "../net/safe-fetch.ts";
+import { sha256Hex } from "./hash.ts";
+import { rasterizeGeometry } from "./rasterize.ts";
+import { classifyAsset, verifyExistingQr, type VerifyDeps } from "./verify-existing.ts";
 
 const MENU = "https://menu.example.com/tropical";
 // Firmas mínimas de imagen: classifyAsset decide por los bytes, no hace falta una imagen real (sin `sharp`).
@@ -33,7 +33,7 @@ describe("classifyAsset: el tipo se decide por los bytes", () => {
     const [png, jpeg, webp] = [PNG, JPEG, WEBP];
     expect([classifyAsset(png), classifyAsset(jpeg), classifyAsset(webp)]).toEqual(["raster", "raster", "raster"]);
     expect(classifyAsset(bytes(ownQrSvg(MENU)))).toBe("svg");
-    expect(classifyAsset(bytes(`﻿  \n${ownQrSvg(MENU)}`))).toBe("svg");
+    expect(classifyAsset(bytes(`\uFEFF  \n${ownQrSvg(MENU)}`))).toBe("svg");
     expect(classifyAsset(bytes(`<?xml version="1.0"?>${ownQrSvg(MENU)}`))).toBe("svg");
     expect(classifyAsset(bytes("%PDF-1.7 ..."))).toBe("pdf");
     expect(classifyAsset(bytes("<!DOCTYPE html><html></html>"))).toBe("html");
@@ -162,7 +162,7 @@ describe("verifyExistingQr — fallos: siempre un error visible, nunca generar",
 
   it("si el storage falla al guardar la instantánea → storage-failed", async () => {
     const { storage, deps } = setup(bytes(ownQrSvg(MENU)));
-    storage.failNext = new (await import("../storage/keys")).StorageError("unavailable", "caído");
+    storage.failNext = new (await import("../storage/keys.ts")).StorageError("unavailable", "caído");
     const result = await verifyExistingQr(REMOTE, deps);
     expect(!result.ok && result.error.code).toBe("storage-failed");
   });

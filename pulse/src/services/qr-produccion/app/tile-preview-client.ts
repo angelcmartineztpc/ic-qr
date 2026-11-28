@@ -4,10 +4,10 @@
  * ventana de tiempo, cachea por contenido (LRU) y comparte las peticiones
  * idénticas, de modo que 1000 piezas con paginación no son 1000 llamadas.
  */
-import { PREVIEW_MAX_TILES, type PreviewRequestInput, type PreviewResponse, type PreviewTile, type PreviewTileResult } from "@/services/qr-produccion/schemas/preview";
-import type { ProjectLayout, QRRecord, TemplateOverrides } from "@/types";
+import { PREVIEW_MAX_TILES, type PreviewRequestInput, type PreviewResponse, type PreviewTile, type PreviewTileResult } from "@/services/qr-produccion/schemas/preview.ts";
+import type { ProjectLayout, QRRecord, TemplateOverrides } from "@/types/index.ts";
 
-import { functionUrl, postJson } from "./api-client";
+import { functionUrl, postJson } from "./api-client.ts";
 
 export type TileFetcher = (request: PreviewRequestInput, signal?: AbortSignal) => Promise<PreviewResponse>;
 

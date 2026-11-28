@@ -1,6 +1,7 @@
 import { useState } from "react";
 
 import { MenuItem, TextField } from "@/components/qr-produccion/ui";
+import { publicEnv } from "@/services/qr-produccion/app/runtime-config";
 import { buildServiceUrl, findPropertyByCode, properties, SERVICE_LABELS, SERVICES, type Service } from "@/services/qr-produccion/resorts/properties";
 
 import styles from "./ResortLinkPicker.module.css";
@@ -20,7 +21,7 @@ export function ResortLinkPicker({ disabled, onPick }: Props) {
     setService(nextService);
     const property = findPropertyByCode(nextCode);
     if (!property || !nextService) return;
-    const domain = (import.meta.env.VITE_QR_DOMAIN as string | undefined) || window.location.origin;
+    const domain = publicEnv().VITE_QR_DOMAIN || window.location.origin;
     onPick(buildServiceUrl(property, nextService, domain));
   }
 

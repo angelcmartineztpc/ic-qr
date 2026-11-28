@@ -1,14 +1,14 @@
 import { createStore, type StoreApi } from "zustand/vanilla";
 
-import type { ImportOutcomeSummary } from "./last-import";
-import type { SortKey } from "@/services/qr-produccion/records/order";
-import type { DuplicateDecision, DuplicateStrategy, ImportIssue, ImportResult, ProjectState, RecordId } from "@/types";
+import type { ImportOutcomeSummary } from "./last-import.ts";
+import type { SortKey } from "@/services/qr-produccion/records/order.ts";
+import type { DuplicateDecision, DuplicateStrategy, ImportIssue, ImportResult, ProjectState, RecordId } from "@/types/index.ts";
 
-import type { CounterFilter } from "./counters";
-import { createEmptyProject, type Removed } from "./project";
-import type { SaveStatus } from "./persistence";
-import type { RemoteStatus } from "./remote-persistence";
-import type { WriterRole } from "./tab-lock";
+import type { CounterFilter } from "./counters.ts";
+import { createEmptyProject, type Removed } from "./project.ts";
+import type { SaveStatus } from "./persistence.ts";
+import type { RemoteStatus } from "./remote-persistence.ts";
+import type { WriterRole } from "./tab-lock.ts";
 
 /** Datos del proyecto: se persisten y se guardan en el archivo `.qrproj.json`. */
 export interface ProjectStoreState {

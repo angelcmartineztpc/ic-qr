@@ -9,11 +9,11 @@
  */
 import type { SupabaseClient } from "@supabase/supabase-js";
 
-import { PROJECT_SCHEMA_VERSION } from "@/services/qr-produccion/schemas/project";
-import type { ProjectState } from "@/types";
+import { PROJECT_SCHEMA_VERSION } from "@/services/qr-produccion/schemas/project.ts";
+import type { ProjectState } from "@/types/index.ts";
 
-import { hydrateProject } from "./persistence";
-import { toPersisted } from "./project";
+import { hydrateProject } from "./persistence.ts";
+import { toPersisted } from "./project.ts";
 
 /** Fila de `qr_proyectos` (ver patch-qr-produccion.sql). */
 export interface ProjectRow {
@@ -32,7 +32,23 @@ export interface ProjectPatch {
   schema_version: number;
 }
 
+/** Una fila de la biblioteca (función SQL `qr_proyectos_resumen`): sin los `datos`, que pesan. */
+export interface ProjectSummary {
+  id: string;
+  nombre: string;
+  piezas: number;
+  /** Del propietario es la persona que llama; si no, es del equipo. */
+  esMio: boolean;
+  updatedAt: string;
+}
+
 export interface ProjectTable {
+  /** Todos los proyectos visibles para la persona, el más reciente primero. */
+  list(): Promise<ProjectSummary[]>;
+  /** Cambia el nombre de un proyecto (también el guardado dentro de `datos`). false si no existe o no hay permiso. */
+  rename(id: string, nombre: string): Promise<boolean>;
+  /** Borra un proyecto. false si no existe o no hay permiso (solo su propietario o un Admin). */
+  remove(id: string): Promise<boolean>;
   get(id: string): Promise<ProjectRow | null>;
   /** El proyecto más reciente de la persona (la app trabaja con uno). */
   latestMine(): Promise<ProjectRow | null>;
@@ -114,6 +130,17 @@ export class RemoteProjectPersistence {
     this.savedClientRevision = outcome.project.revision;
     this.conflicted = false;
     return { kind: "loaded", project: outcome.project, revision: row.revision, updatedAt: row.updated_at, quarantined: outcome.quarantined };
+  }
+
+  /** Abandona lo pendiente de guardar (se va a abrir otro proyecto y la persona aceptó perderlo). */
+  discardPending(): void {
+    if (this.timer) clearTimeout(this.timer);
+    if (this.retryTimer) clearTimeout(this.retryTimer);
+    this.timer = this.retryTimer = undefined;
+    this.pending = null;
+    this.conflicted = false;
+    this.retries = 0;
+    this.setStatus("idle");
   }
 
   // ---------- guardado (misma forma que Autosaver) ----------
@@ -249,9 +276,25 @@ const COLUMNS = "id, nombre, datos, schema_version, revision, owner_id, updated_
  * `qr_roles_del_usuario()` y PULSE_INTEGRATION.md). Quitar este TODO solo cuando esa prueba pase en el remoto.
  *
  * `qr_proyectos` sobre el cliente singleton de PULSE. Las políticas RLS deciden qué filas se ven y se escriben. */
-export function supabaseProjectTable(client: Pick<SupabaseClient, "from" | "auth">): ProjectTable {
+export function supabaseProjectTable(client: Pick<SupabaseClient, "from" | "auth" | "rpc">): ProjectTable {
   const table = () => client.from("qr_proyectos");
   return {
+    async list() {
+      const { data, error } = await client.rpc("qr_proyectos_resumen");
+      if (error) throw new Error(error.message);
+      return ((data ?? []) as Array<{ id: string; nombre: string; piezas: number; es_mio: boolean; updated_at: string }>).map((r) => ({ id: r.id, nombre: r.nombre, piezas: r.piezas, esMio: r.es_mio, updatedAt: r.updated_at }));
+    },
+    async rename(id, nombre) {
+      const { error } = await client.rpc("qr_proyecto_renombrar", { p_id: id, p_nombre: nombre });
+      if (!error) return true;
+      if (error.code === "P0002") return false;
+      throw new Error(error.message);
+    },
+    async remove(id) {
+      const { data, error } = await table().delete().eq("id", id).select("id");
+      if (error) throw new Error(error.message);
+      return (data ?? []).length > 0;
+    },
     async get(id) {
       const { data, error } = await table().select(COLUMNS).eq("id", id).maybeSingle();
       if (error) throw new Error(error.message);

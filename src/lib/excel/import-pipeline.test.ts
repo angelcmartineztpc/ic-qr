@@ -165,4 +165,24 @@ describe("fillMerges", () => {
     const sheet = sheetOf([[s("Título")], HEADER, ok("Bar", 1)], [[0, 0, 0, 5]]);
     expect(fillMerges(sheet, 1).issues).toHaveLength(0);
   });
+  it("las filas de ejemplo de la plantilla no se importan; las reales conviven con ellas", () => {
+    const result = run([
+      HEADER,
+      ok("Ejemplo - Restaurante Tropical", "1", { menu: "https://ejemplo.com/menu" }), // 2: ejemplo
+      ok("Tropical", "1", { menu: "https://menu.real.com/1" }), // 3: real
+      ok("Tropical", "2", { menu: "https://ejemplo.com/menu" }), // 4: link de ejemplo
+      ok("Ejemplo - Bar", "3", { menu: "https://menu.real.com/3" }), // 5: área de ejemplo
+    ]);
+    expect(result.stats).toMatchObject({ valid: 1, withErrors: 3 });
+    expect(result.successful.map((r) => r.row)).toEqual([3]);
+    expect(result.rejected.map((r) => r.row)).toEqual([2, 4, 5]);
+    expect(result.errors.map((e) => e.code)).toEqual(["EXAMPLE_ROW", "EXAMPLE_ROW", "EXAMPLE_ROW"]);
+    expect(formatIssueLine(result.errors[0]!)).toBe("Fila 2: Fila de ejemplo");
+    expect(result.errors[0]?.message).toMatch(/ejemplo de la plantilla.*real o bórrala/i);
+  });
+
+  it("palabras parecidas en datos reales no se confunden con ejemplos", () => {
+    const result = run([HEADER, ok("Ejemplo Gourmet", "1", { menu: "https://menu.restaurante-ejemplo.com/1" }), ok("Tropical", "2")]);
+    expect(result.stats).toMatchObject({ valid: 2, withErrors: 0 });
+  });
 });

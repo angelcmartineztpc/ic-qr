@@ -3,10 +3,10 @@
  * fabricación usa contornos: no depende de que la fuente esté instalada en
  * Illustrator ni en el taller, y la vista previa es idéntica al PDF.
  */
-import { PT_TO_MM, round } from "@/services/qr-produccion/units";
-import type { SceneNode, TileScene } from "@/types";
+import { PT_TO_MM, round } from "@/services/qr-produccion/units/index.ts";
+import type { SceneNode, TileScene } from "@/types/index.ts";
 
-import type { FontResolver, PathCommand } from "./fonts";
+import type { FontResolver, PathCommand } from "./fonts.ts";
 
 const n = (value: number): string => String(round(value, 0.001) || 0);
 

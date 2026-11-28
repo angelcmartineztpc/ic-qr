@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { timeAgo } from "./format";
+import { timeAgo } from "./format.ts";
 
 const now = new Date("2026-10-06T12:00:00.000Z");
 const ago = (ms: number) => new Date(now.getTime() - ms).toISOString();

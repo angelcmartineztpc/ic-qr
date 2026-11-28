@@ -1,22 +1,5 @@
 {
-  "compilerOptions": {
-    "target": "ES2022",
-    "lib": ["dom", "dom.iterable", "esnext"],
-    "module": "esnext",
-    "moduleResolution": "bundler",
-    "jsx": "react-jsx",
-    "strict": true,
-    "noEmit": true,
-    "skipLibCheck": true,
-    "isolatedModules": true,
-    "resolveJsonModule": true,
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
-    "noUncheckedIndexedAccess": true,
-    "noImplicitOverride": true,
-    "noFallthroughCasesInSwitch": true,
-    "types": ["vite/client"],
-    "paths": { "@/*": ["./src/*"] }
-  },
+  "//": "ARNÉS: compila todo src/ (stubs de PULSE incluidos) con la misma configuración estricta del módulo.",
+  "extends": "./tsconfig.qr.json",
   "include": ["src"]
 }

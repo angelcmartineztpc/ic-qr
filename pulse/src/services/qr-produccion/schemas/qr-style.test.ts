@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { DEFAULT_QR_STYLE, QrLogoGeometrySchema } from "./qr-style";
-import { EMPTY_TEMPLATE_OVERRIDES } from "./template";
+import { DEFAULT_QR_STYLE, QrLogoGeometrySchema } from "./qr-style.ts";
+import { EMPTY_TEMPLATE_OVERRIDES } from "./template.ts";
 
 const path = { type: "path", d: "M0 0L10 0L10 10Z", fill: "#112233", fillRule: "nonzero" } as const;
 const geometry = (node: object) => ({ viewBox: [0, 0, 100, 100], nodes: [node] });

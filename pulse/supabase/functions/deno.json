@@ -1,9 +1,7 @@
 {
   "importMap": "./import_map.json",
-  "unstable": [
-    "sloppy-imports"
-  ],
   "compilerOptions": {
+    "types": ["./import-meta-env.d.ts"],
     "strict": true,
     "lib": [
       "deno.window",

@@ -1,6 +1,6 @@
-import { hashInput } from "@/services/qr-produccion/qr/hash-input";
+import { hashInput } from "@/services/qr-produccion/qr/hash-input.ts";
 
-import { sha256Hex } from "../util/sha256";
+import { sha256Hex } from "../util/sha256.ts";
 
 export { sha256Hex };
 

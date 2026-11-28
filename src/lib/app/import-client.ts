@@ -24,6 +24,15 @@ export class ImportRejectedError extends Error {
   }
 }
 
+export const IMPORT_TEMPLATE_FILE_NAME = "plantilla-importacion-piezas.xlsx";
+
+/** La plantilla de Excel del servidor (cabeceras, ejemplos e instrucciones). */
+export async function fetchImportTemplate(): Promise<Blob> {
+  const response = await fetch("/api/import/template", { cache: "no-store" });
+  if (!response.ok) throw new ApiError(response.status, "TEMPLATE_FAILED", "No se pudo descargar la plantilla");
+  return response.blob();
+}
+
 const base64url = (text: string): string => {
   const bytes = new TextEncoder().encode(text);
   let binary = "";

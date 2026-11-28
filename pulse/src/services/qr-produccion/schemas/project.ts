@@ -1,9 +1,9 @@
 import { z } from "zod";
 
-import { ProjectLayoutSchema, TemplateIdSchema } from "./geometry";
-import { DEFAULT_DUPLICATE_KEY, DuplicateKeyConfigSchema } from "./import";
-import { PDFOptionsSchema } from "./pdf";
-import { TemplateOverridesSchema } from "./template";
+import { ProjectLayoutSchema, TemplateIdSchema } from "./geometry.ts";
+import { DEFAULT_DUPLICATE_KEY, DuplicateKeyConfigSchema } from "./import.ts";
+import { PDFOptionsSchema } from "./pdf.ts";
+import { TemplateOverridesSchema } from "./template.ts";
 
 const IsoDate = z.iso.datetime({ offset: true });
 

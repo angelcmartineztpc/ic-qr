@@ -127,6 +127,24 @@ Las filas rechazadas se descargan en un CSV, pueden importarse como «piezas a c
 
 ---
 
+### User Story 8 - Descargar una plantilla que muestre qué hace falta (Priority: P2)
+
+Quien no sabe cómo armar el archivo descarga desde `/import` una plantilla `.xlsx` con las columnas exactas, dos filas de ejemplo e instrucciones, y la llena en lugar de adivinar los títulos.
+
+**Why this priority**: la causa más común de rechazo es una tabla sin columnas reconocibles (`NO_SHEET_WITH_HEADERS`); mostrar el formato correcto evita el ida y vuelta.
+
+**Independent Test**: descargar la plantilla y pasarla por la importación real: lee «Piezas», reconoce las 7 columnas como coincidencia exacta y acepta las 2 filas de ejemplo sin avisos. Cubierto por `src/server/excel/template.test.ts`, `import-actions.test.ts` y `ImportScreen.test.tsx`.
+
+**Acceptance Scenarios**:
+
+1. **Given** la pantalla de importación, **When** se pulsa «Descargar plantilla», **Then** se descarga `plantilla-importacion-piezas.xlsx` con la hoja «Piezas» (cabeceras `Área`, `Estación`, `Mesa`, `Sub-grupo`, `Concepto`, `Link del menú`, `Link del QR`, cada una con una nota que dice si es obligatoria) y la hoja «Instrucciones».
+2. **Given** un archivo sin columnas reconocibles, **When** se muestra el error, **Then** el mismo aviso ofrece «Descargar plantilla».
+3. **Given** la descarga falla (sin red), **When** se pulsa el botón, **Then** se avisa con un mensaje y no se entrega nada.
+4. **Given** la plantilla sin llenar (o filas cuya Área empieza por «Ejemplo -» o cuyo link del menú es de `ejemplo.com`), **When** se importa, **Then** esas filas se rechazan como «Fila N: Fila de ejemplo» (error `EXAMPLE_ROW`) y no se crean como piezas; las filas reales del mismo archivo sí se importan.
+5. **Given** datos reales con palabras parecidas («Ejemplo Gourmet», `restaurante-ejemplo.com`), **When** se importan, **Then** no se confunden con ejemplos.
+
+---
+
 ### Edge Cases
 
 - Más de 5000 filas con datos: rechazo `TOO_MANY_ROWS` y acción «Importar solo las primeras 5000», que deja el aviso `ROWS_TRUNCATED_BY_USER`.
@@ -163,6 +181,8 @@ Las filas rechazadas se descargan en un CSV, pueden importarse como «piezas a c
 - **FR-017**: El último `ImportResult` y su resultado DEBEN persistirse en IndexedDB (`last-import`) hasta descartarlo; un `last-import` ilegible se ignora sin bloquear el arranque.
 - **FR-018**: La ruta DEBE declararse con `withApiGuards`, aceptar los `Content-Type` del libro `.xlsx`, `application/octet-stream`, `text/csv` y `application/vnd.ms-excel`, limitar el cuerpo a `IMPORT_MAX_BYTES`, aplicar 10 importaciones por minuto y 2 concurrentes por defecto, y responder 413, 415 o 422 según el rechazo.
 - **FR-019**: SheetJS DEBE instalarse desde su CDN con versión fija y `bun run check:sheetjs` DEBE avisar (código de salida 2) si hay una versión más nueva.
+- **FR-021**: `GET /api/import/template` DEBE devolver un `.xlsx` generado con las mismas cabeceras (`FIELD_LABELS`) que reconoce la importación, con «Piezas» como primera hoja y las filas de ejemplo marcadas con «Ejemplo»; una prueba DEBE pasarlo por `importExcel` para impedir que plantilla e importación se desincronicen. No contiene datos de nadie.
+- **FR-022**: Una fila DEBE rechazarse con `EXAMPLE_ROW` si su Área empieza por `Ejemplo` seguido de `-`, `–`, `—` o `:`, o si el host de su Link del menú es `ejemplo.com`/`.org`/`.net` o un subdominio. Se evalúa sobre el texto leído de las celdas (`src/lib/excel/example-rows.ts`). La persona puede aun así importarlas con «Importar también las filas con error».
 - **FR-020**: Al confirmar DEBE notificarse «Excel importado: N piezas válidas» (éxito) o «Excel importado: N piezas · M errores · K duplicados no importados» (aviso).
 
 ### Key Entities

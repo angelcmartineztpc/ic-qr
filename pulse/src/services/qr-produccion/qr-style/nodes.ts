@@ -1,8 +1,8 @@
-import { round } from "@/services/qr-produccion/units";
-import type { QrStyle } from "@/services/qr-produccion/schemas/qr-style";
-import type { HexColor, QrMatrix, SceneNode } from "@/types";
+import { round } from "@/services/qr-produccion/units/index.ts";
+import type { QrStyle } from "@/services/qr-produccion/schemas/qr-style.ts";
+import type { HexColor, QrMatrix, SceneNode } from "@/types/index.ts";
 
-import { qrPlacement, recolorLogo, resolveStyleColors, styleQrPaths, type StyleColors } from "./style-qr";
+import { qrPlacement, recolorLogo, resolveStyleColors, styleQrPaths, type StyleColors } from "./style-qr.ts";
 
 const mm = (n: number): number => round(n, 0.001);
 const paint = (rgb: HexColor) => ({ rgb });

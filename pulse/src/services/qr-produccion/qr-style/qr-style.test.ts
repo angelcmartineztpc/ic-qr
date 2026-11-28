@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { encodeMatrix } from "@/services/qr-produccion/qr/encode";
-import { DEFAULT_QR_STYLE, QR_EYE_BALL_SHAPES, QR_EYE_FRAME_SHAPES, QR_MODULE_SHAPES, QrStyleSchema, type QrStyle } from "@/services/qr-produccion/schemas/qr-style";
-import { EMPTY_TEMPLATE_OVERRIDES, TemplateOverridesSchema } from "@/services/qr-produccion/schemas/template";
+import { encodeMatrix } from "@/services/qr-produccion/qr/encode.ts";
+import { DEFAULT_QR_STYLE, QR_EYE_BALL_SHAPES, QR_EYE_FRAME_SHAPES, QR_MODULE_SHAPES, QrStyleSchema, type QrStyle } from "@/services/qr-produccion/schemas/qr-style.ts";
+import { EMPTY_TEMPLATE_OVERRIDES, TemplateOverridesSchema } from "@/services/qr-produccion/schemas/template.ts";
 
-import { bodyMatrix, FINDER, inFinder, roundedLoop } from "./shapes";
-import { CIRCLE_QUIET_MODULES, isDefaultQrStyle, logoPlacement, qrPlacement, recolorLogo, resolveStyleColors, styleQrPaths } from "./style-qr";
-import { contrastRatio, qrStyleWarnings } from "./warnings";
+import { bodyMatrix, FINDER, inFinder, roundedLoop } from "./shapes.ts";
+import { CIRCLE_QUIET_MODULES, isDefaultQrStyle, logoPlacement, qrPlacement, recolorLogo, resolveStyleColors, styleQrPaths } from "./style-qr.ts";
+import { contrastRatio, qrStyleWarnings } from "./warnings.ts";
 
 const MATRIX = encodeMatrix("https://example.com/menu/playa-san-jose");
 const N = MATRIX.length;

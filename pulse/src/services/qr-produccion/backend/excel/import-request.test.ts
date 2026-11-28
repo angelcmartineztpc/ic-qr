@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { fileIssueStatus } from "@/services/qr-produccion/excel/file-issues";
+import { fileIssueStatus } from "@/services/qr-produccion/excel/file-issues.ts";
 
-import { buildXlsx, HEADER, menuRow } from "../test-helpers/xlsx-fixtures";
-import { decodeFileName, importExcel, type ImportOptions } from "./import-excel";
-import { decodeBase64Url, parseImportHeaders } from "./import-request";
-import type { WorkbookReader } from "./workbook-reader";
+import { buildXlsx, HEADER, menuRow } from "../test-helpers/xlsx-fixtures.ts";
+import { decodeFileName, importExcel, type ImportOptions } from "./import-excel.ts";
+import { decodeBase64Url, parseImportHeaders } from "./import-request.ts";
+import type { WorkbookReader } from "./workbook-reader.ts";
 
 const b64url = (text: string) => {
   let binary = "";

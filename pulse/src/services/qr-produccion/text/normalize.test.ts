@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { comparableText, normalizeText } from "./normalize";
+import { comparableText, normalizeText } from "./normalize.ts";
 
 describe("normalizeText", () => {
   it("compone a NFC (á en dos code points → uno)", () => {

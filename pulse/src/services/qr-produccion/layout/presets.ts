@@ -1,6 +1,6 @@
-import type { Box, QrPreset, TileSpec } from "@/types";
+import type { Box, QrPreset, TileSpec } from "@/types/index.ts";
 
-import { roundMm } from "./geometry";
+import { roundMm } from "./geometry.ts";
 
 type FixedPreset = Exclude<QrPreset, "custom">;
 

@@ -1,4 +1,4 @@
-import { QR_ASSET_MARGIN_MODULES, QR_RENDERER_VERSION } from "./version";
+import { QR_ASSET_MARGIN_MODULES, QR_RENDERER_VERSION } from "./version.ts";
 
 /**
  * Entrada del hash de contenido (§S2.2). La clave del archivo en el storage

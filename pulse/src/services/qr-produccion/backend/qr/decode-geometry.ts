@@ -1,8 +1,8 @@
 import { decodeQR } from "qr/decode.js";
 
-import type { ExternalGeometry } from "@/services/qr-produccion/schemas/qr-geometry";
+import type { ExternalGeometry } from "@/services/qr-produccion/schemas/qr-geometry.ts";
 
-import { rasterizeGeometry } from "./rasterize";
+import { rasterizeGeometry } from "./rasterize.ts";
 
 const SIZE_PX = 1024;
 const MAX_PAYLOAD = 4096;

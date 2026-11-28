@@ -1,18 +1,18 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { encodeMatrix } from "@/services/qr-produccion/qr/encode";
-import { externalSnapshotKey } from "@/services/qr-produccion/qr/hash-input";
-import { renderQrSvg } from "@/services/qr-produccion/qr/render-svg";
-import type { ExportRecord } from "@/types";
+import { encodeMatrix } from "@/services/qr-produccion/qr/encode.ts";
+import { externalSnapshotKey } from "@/services/qr-produccion/qr/hash-input.ts";
+import { renderQrSvg } from "@/services/qr-produccion/qr/render-svg.ts";
+import type { ExportRecord } from "@/types/index.ts";
 
-import { MemoryStorage, PUBLIC_BASE } from "../test-helpers/memory-storage";
-import { bytes, ownQrSvg, strokeQrSvg } from "../test-helpers/qr-svg";
-import { sha256Hex, contentHashOf } from "./hash";
-import { QrIdentityError, verifyQrIdentity } from "./identity";
-import { MaterializeError, materializeQrGeometry } from "./materialize";
-import { HourlyQuota } from "./quota";
-import { resolveGenerate } from "./resolve";
-import { verifyExistingQr } from "./verify-existing";
+import { MemoryStorage, PUBLIC_BASE } from "../test-helpers/memory-storage.ts";
+import { bytes, ownQrSvg, strokeQrSvg } from "../test-helpers/qr-svg.ts";
+import { sha256Hex, contentHashOf } from "./hash.ts";
+import { QrIdentityError, verifyQrIdentity } from "./identity.ts";
+import { MaterializeError, materializeQrGeometry } from "./materialize.ts";
+import { HourlyQuota } from "./quota.ts";
+import { resolveGenerate } from "./resolve.ts";
+import { verifyExistingQr } from "./verify-existing.ts";
 
 const MENU = "https://menu.example.com/tropical";
 

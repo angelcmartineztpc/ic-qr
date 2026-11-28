@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { FieldKeySchema, QrErrorCodeSchema, QrSourceInfoSchema } from "./record";
+import { FieldKeySchema, QrErrorCodeSchema, QrSourceInfoSchema } from "./record.ts";
 
 /**
  * POST /api/qr/resolve. Los ítems de generación NO admiten qrUrl ni qr: se

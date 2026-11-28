@@ -4,11 +4,11 @@ import jsQR from "jsqr";
 import { decodeQR } from "qr/decode.js";
 import { describe, expect, it } from "vitest";
 
-import { isFilled, parsePolygons, rasterize } from "@/services/qr-produccion/test-helpers/raster-path";
-import { encodeMatrix, MAX_PAYLOAD_LENGTH, qrVersion } from "./encode";
-import { matrixToContours, matrixToPath } from "./matrix-to-path";
-import { renderQrSvg } from "./render-svg";
-import { QR_RENDERER_VERSION } from "./version";
+import { isFilled, parsePolygons, rasterize } from "@/services/qr-produccion/test-helpers/raster-path.ts";
+import { encodeMatrix, MAX_PAYLOAD_LENGTH, qrVersion } from "./encode.ts";
+import { matrixToContours, matrixToPath } from "./matrix-to-path.ts";
+import { renderQrSvg } from "./render-svg.ts";
+import { QR_RENDERER_VERSION } from "./version.ts";
 
 const URL_SHORT = "https://menu.example.com/tropical";
 const URL_LONG = "https://menu.restaurante-ejemplo.com/tropical/terraza/mesa-12?utm_source=qr&utm_medium=placa";

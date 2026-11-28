@@ -43,6 +43,14 @@
   list-style: none;
 }
 
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+}
+
 .strong {
   font-weight: 600;
   color: var(--text-primary);

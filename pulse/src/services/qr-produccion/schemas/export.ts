@@ -1,11 +1,11 @@
 import { z } from "zod";
 
-import { sanitizeFileName } from "@/services/qr-produccion/export/file-name";
+import { sanitizeFileName } from "@/services/qr-produccion/export/file-name.ts";
 
-import { ProjectLayoutSchema, TemplateIdSchema } from "./geometry";
-import { PDFOptionsSchema } from "./pdf";
-import { ExportRecordSchema } from "./record";
-import { TemplateOverridesSchema } from "./template";
+import { ProjectLayoutSchema, TemplateIdSchema } from "./geometry.ts";
+import { PDFOptionsSchema } from "./pdf.ts";
+import { ExportRecordSchema } from "./record.ts";
+import { TemplateOverridesSchema } from "./template.ts";
 
 export const FileNameSchema = z
   .string()

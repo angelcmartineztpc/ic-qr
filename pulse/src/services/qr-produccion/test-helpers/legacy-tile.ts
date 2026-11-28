@@ -1,5 +1,5 @@
-import { TemplateSchema } from "@/services/qr-produccion/schemas/template";
-import type { Template } from "@/types";
+import { TemplateSchema } from "@/services/qr-produccion/schemas/template.ts";
+import type { Template } from "@/types/index.ts";
 
 /**
  * Plantilla de PRUEBA de 50 × 50 mm (la geometría original de «TropicalTable» antes de

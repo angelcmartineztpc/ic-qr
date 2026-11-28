@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { acknowledgeQr } from "./factory";
-import { hydrateRecords, stripAcks } from "./hydrate";
-import { generatedRecord, LATER, NOW, pendingRecord } from "@/services/qr-produccion/test-helpers/records";
+import { acknowledgeQr } from "./factory.ts";
+import { hydrateRecords, stripAcks } from "./hydrate.ts";
+import { generatedRecord, LATER, NOW, pendingRecord } from "@/services/qr-produccion/test-helpers/records.ts";
 
 describe("hydrateRecords", () => {
   it("un registro corrupto va a cuarentena sin afectar al resto", () => {

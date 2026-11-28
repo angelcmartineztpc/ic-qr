@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { chooseSheet, detectHeaderRow, levenshtein, mapHeaderRow, matchHeader, normalizeHeader } from "./headers";
-import type { RawCell, RawSheet } from "./types";
+import { chooseSheet, detectHeaderRow, levenshtein, mapHeaderRow, matchHeader, normalizeHeader } from "./headers.ts";
+import type { RawCell, RawSheet } from "./types.ts";
 
 const s = (v: string): RawCell => ({ t: "s", v, w: v });
 const row = (...values: string[]) => values.map(s);

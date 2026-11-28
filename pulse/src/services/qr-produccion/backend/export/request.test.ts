@@ -1,17 +1,17 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { readFrames, type Frame } from "@/services/qr-produccion/export/frames";
-import { packGrid } from "@/services/qr-produccion/document/sheet";
-import { fakeFonts } from "@/services/qr-produccion/test-helpers/fake-font";
-import { getTemplate } from "@/services/qr-produccion/templates";
-import type { ExportRecord } from "@/types";
+import { readFrames, type Frame } from "@/services/qr-produccion/export/frames.ts";
+import { packGrid } from "@/services/qr-produccion/document/sheet.ts";
+import { fakeFonts } from "@/services/qr-produccion/test-helpers/fake-font.ts";
+import { getTemplate } from "@/services/qr-produccion/templates/index.ts";
+import type { ExportRecord } from "@/types/index.ts";
 
-import { HourlyQuota } from "../qr/quota";
-import { resolveGenerate } from "../qr/resolve";
-import { MemoryStorage } from "../test-helpers/memory-storage";
-import { createExportStream, parseExportRequest, prepareOrThrow } from "./request";
-import type { PdfSheet } from "./pdf-port";
-import type { ExportDeps } from "./run-export";
+import { HourlyQuota } from "../qr/quota.ts";
+import { resolveGenerate } from "../qr/resolve.ts";
+import { MemoryStorage } from "../test-helpers/memory-storage.ts";
+import { createExportStream, parseExportRequest, prepareOrThrow } from "./request.ts";
+import type { PdfSheet } from "./pdf-port.ts";
+import type { ExportDeps } from "./run-export.ts";
 
 const template = getTemplate("tropical-table");
 if (!template) throw new Error("falta tropical-table");

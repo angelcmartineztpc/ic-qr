@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { acknowledgeQr } from "@/services/qr-produccion/records/factory";
-import { addRecord, applyResolutions, createEmptyProject, setProjectName } from "@/services/qr-produccion/state/project";
-import { ExportRequestSchema } from "@/services/qr-produccion/schemas/export";
-import type { QrResolution } from "@/types";
+import { acknowledgeQr } from "@/services/qr-produccion/records/factory.ts";
+import { addRecord, applyResolutions, createEmptyProject, setProjectName } from "@/services/qr-produccion/state/project.ts";
+import { ExportRequestSchema } from "@/services/qr-produccion/schemas/export.ts";
+import type { QrResolution } from "@/types/index.ts";
 
-import { draft, generatedSource, LATER, MENU, NOW } from "@/services/qr-produccion/test-helpers/records";
-import { blockerOf, buildExportRequest, projectRecord, resolveFileName } from "./build-request";
+import { draft, generatedSource, LATER, MENU, NOW } from "@/services/qr-produccion/test-helpers/records.ts";
+import { blockerOf, buildExportRequest, projectRecord, resolveFileName } from "./build-request.ts";
 
 const generatedResolution = (id: string, menuUrl: string): QrResolution => ({ recordId: id, outcome: "generated", qrUrl: `https://cdn.example.com/qr/v1/${"a".repeat(64)}.svg`, qr: generatedSource(menuUrl) });
 

@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { sha256Hex } from "../util/sha256";
-import { StorageError } from "./keys";
-import { SupabaseStorageProvider, type AssetCatalog, type BucketError, type CatalogEntry, type ObjectBucket } from "./supabase-storage";
+import { sha256Hex } from "../util/sha256.ts";
+import { StorageError } from "./keys.ts";
+import { SupabaseStorageProvider, type AssetCatalog, type BucketError, type CatalogEntry, type ObjectBucket } from "./supabase-storage.ts";
 
 const HASH = "a".repeat(64);
 const KEY = `qr/v1/${HASH}.svg`;

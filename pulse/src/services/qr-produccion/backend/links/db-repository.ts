@@ -1,6 +1,6 @@
-import { ShortLinkSchema, SHORT_LINK_HISTORY_MAX, type ShortLink } from "@/services/qr-produccion/schemas/links";
+import { ShortLinkSchema, SHORT_LINK_HISTORY_MAX, type ShortLink } from "@/services/qr-produccion/schemas/links.ts";
 
-import { RevisionConflictError, type ShortLinkRepository } from "./repository";
+import { RevisionConflictError, type ShortLinkRepository } from "./repository.ts";
 
 /** Fila de `qr_enlaces` (ver patch-qr-produccion.sql). */
 export interface LinkRow {

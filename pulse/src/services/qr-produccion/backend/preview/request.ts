@@ -1,8 +1,8 @@
-import { PreviewRequestSchema } from "@/services/qr-produccion/schemas/preview";
+import { PreviewRequestSchema } from "@/services/qr-produccion/schemas/preview.ts";
 
-import { HttpError } from "../http/errors";
-import { parseBody } from "../http/validate";
-import { PreviewError, renderPreviewTiles, type RenderTilesDeps } from "./render-tiles";
+import { HttpError } from "../http/errors.ts";
+import { parseBody } from "../http/validate.ts";
+import { PreviewError, renderPreviewTiles, type RenderTilesDeps } from "./render-tiles.ts";
 
 /** POST qr-vista-previa: piezas ya dibujadas (contornos). Las fuentes comerciales solo viven en el servidor. */
 export async function runPreview(raw: unknown, deps: RenderTilesDeps) {

@@ -1,6 +1,7 @@
 /** Códigos de error de la API (las respuestas de error siempre son AppErrorPayload). */
 export type ApiErrorCode =
   | "BAD_REQUEST"
+  | "CONFLICT"
   | "NOT_FOUND"
   | "FONTS_MISSING"
   | "VALIDATION_FAILED"

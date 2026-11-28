@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { createRecord } from "@/services/qr-produccion/records/factory";
-import { DEFAULT_DUPLICATE_KEY } from "@/services/qr-produccion/schemas/import";
-import type { DuplicateKeyConfig, ImportedRow, ImportResult } from "@/types";
+import { createRecord } from "@/services/qr-produccion/records/factory.ts";
+import { DEFAULT_DUPLICATE_KEY } from "@/services/qr-produccion/schemas/import.ts";
+import type { DuplicateKeyConfig, ImportedRow, ImportResult } from "@/types/index.ts";
 
-import { draft, NOW } from "@/services/qr-produccion/test-helpers/records";
-import { planImport, planSize, reviewImport, validRows } from "./review";
+import { draft, NOW } from "@/services/qr-produccion/test-helpers/records.ts";
+import { planImport, planSize, reviewImport, validRows } from "./review.ts";
 
 const config: DuplicateKeyConfig = { ...DEFAULT_DUPLICATE_KEY, fields: [...DEFAULT_DUPLICATE_KEY.fields] };
 const row = (n: number, overrides: Parameters<typeof draft>[0] = {}): ImportedRow => ({ row: n, draft: draft(overrides), extra: {}, issues: [], duplicateKey: `k${n}` });

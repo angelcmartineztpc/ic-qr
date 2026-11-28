@@ -3,8 +3,8 @@
  * y se emite como paths absolutos con solo M, L, C y Z: así los entienden el SVG
  * por pieza (scalePath), pdfkit e Illustrator sin comandos de arco ni relativos.
  */
-import { matrixToContours } from "@/services/qr-produccion/qr/matrix-to-path";
-import type { QrMatrix } from "@/types";
+import { matrixToContours } from "@/services/qr-produccion/qr/matrix-to-path.ts";
+import type { QrMatrix } from "@/types/index.ts";
 
 export type Point = readonly [number, number];
 export type Cmd = readonly ["M" | "L", Point] | readonly ["C", Point, Point, Point] | readonly ["Z"];

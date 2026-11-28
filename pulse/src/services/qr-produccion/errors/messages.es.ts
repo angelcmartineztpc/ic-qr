@@ -1,4 +1,4 @@
-import type { LayoutWarning, QrErrorCode } from "@/types";
+import type { LayoutWarning, QrErrorCode } from "@/types/index.ts";
 
 /** Errores del QR para la persona usuaria (mapa código → mensaje; preparado para i18n). */
 export const QR_ERROR_MESSAGES: Record<QrErrorCode, string> = {

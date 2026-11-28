@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { FileNameSchema } from "@/services/qr-produccion/schemas/export";
+import { FileNameSchema } from "@/services/qr-produccion/schemas/export.ts";
 
-import { defaultFileName, sanitizeFileName, zipEntryName } from "./file-name";
+import { defaultFileName, sanitizeFileName, zipEntryName } from "./file-name.ts";
 
 describe("nombre del archivo (spec §20)", () => {
   it("usa el nombre del usuario: Tropical_Mesas_2026 → Tropical_Mesas_2026(.pdf)", () => {

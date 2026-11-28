@@ -3,8 +3,11 @@
  * CVE conocidos y no se usa). Sin hilos: en Edge Functions el libro se lee dentro de la propia petición, acotado por
  * `guardXlsx` (tamaño, celdas e inflado, ANTES de llegar aquí) y por el límite de CPU de la plataforma.
  */
+// Deno no trae los tipos del módulo del CDN: se los indicamos (tsc y Vite usan los del paquete en node_modules).
+// @deno-types="https://cdn.sheetjs.com/xlsx-0.20.3/package/types/index.d.ts"
 import * as XLSX from "xlsx";
 
+import type { TemplateContent } from "@/services/qr-produccion/backend/excel/template.ts";
 import { ImportRejection } from "@/services/qr-produccion/backend/excel/upload-guard.ts";
 import type { WorkbookOpener, WorkbookReader } from "@/services/qr-produccion/backend/excel/workbook-reader.ts";
 import type { RawCell, RawSheet } from "@/services/qr-produccion/excel/types.ts";
@@ -90,5 +93,22 @@ export function writeWorkbook(sheetName: string, header: readonly string[], rows
   sheet["!cols"] = widths.map((wch) => ({ wch }));
   const book = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(book, sheet, sheetName);
+  return new Uint8Array(XLSX.write(book, { type: "array", bookType: "xlsx" }) as ArrayBuffer);
+}
+
+/** Plantilla de importación: hoja de piezas (cabeceras con nota + ejemplos) e instrucciones. «Piezas» va primero: es la que lee la importación. */
+export function writeTemplate(content: TemplateContent): Uint8Array {
+  const pieces = XLSX.utils.aoa_to_sheet([content.headers, ...content.examples]);
+  pieces["!cols"] = content.piecesWidths.map((wch) => ({ wch }));
+  // Una nota en cada cabecera (se ve al pasar el cursor en Excel).
+  content.headerNotes.forEach((text, c) => {
+    const cell = pieces[XLSX.utils.encode_cell({ r: 0, c })] as XLSX.CellObject | undefined;
+    if (cell) cell.c = [{ a: "Plantilla", t: text }];
+  });
+  const guide = XLSX.utils.aoa_to_sheet(content.guideRows);
+  guide["!cols"] = content.guideWidths.map((wch) => ({ wch }));
+  const book = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(book, pieces, content.piecesName);
+  XLSX.utils.book_append_sheet(book, guide, content.guideName);
   return new Uint8Array(XLSX.write(book, { type: "array", bookType: "xlsx" }) as ArrayBuffer);
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { isPublicAddress } from "./is-public-address";
-import { safeFetch, SafeFetchError, type ResolvedAddress, type SafeFetchDeps, type SafeFetchOptions, type TransportRequest } from "./safe-fetch";
+import { isPublicAddress } from "./is-public-address.ts";
+import { safeFetch, SafeFetchError, type ResolvedAddress, type SafeFetchDeps, type SafeFetchOptions, type TransportRequest } from "./safe-fetch.ts";
 
 describe("isPublicAddress", () => {
   it.each(["8.8.8.8", "1.1.1.1", "93.184.216.34", "2606:4700:4700::1111", "2a00:1450:4009:81f::200e", "::ffff:8.8.8.8", "64:ff9b::808:808", "2002:808:808::1"])("pública: %s", (ip) => {

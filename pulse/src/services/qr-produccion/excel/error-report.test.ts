@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { buildErrorReport, csvCell, CSV_BOM } from "./error-report";
+import { buildErrorReport, csvCell, CSV_BOM } from "./error-report.ts";
 
 describe("csvCell", () => {
   it("antepone ' a lo que Excel ejecutaría como fórmula", () => {

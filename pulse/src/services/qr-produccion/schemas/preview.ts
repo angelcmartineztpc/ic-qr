@@ -1,8 +1,8 @@
 import { z } from "zod";
 
-import { ProjectLayoutSchema, TemplateIdSchema } from "./geometry";
-import { QrSourceInfoSchema } from "./record";
-import { TemplateOverridesSchema } from "./template";
+import { ProjectLayoutSchema, TemplateIdSchema } from "./geometry.ts";
+import { QrSourceInfoSchema } from "./record.ts";
+import { TemplateOverridesSchema } from "./template.ts";
 
 export const PREVIEW_MAX_TILES = 48;
 

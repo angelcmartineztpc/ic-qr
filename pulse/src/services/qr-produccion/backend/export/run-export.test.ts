@@ -1,17 +1,17 @@
 import { describe, expect, it } from "vitest";
 
-import { fakeFonts } from "@/services/qr-produccion/test-helpers/fake-font";
-import { readFrames, type DonePayload, type Frame } from "@/services/qr-produccion/export/frames";
-import { ExportRequestSchema, type ExportRequest } from "@/services/qr-produccion/schemas/export";
-import { getTemplate } from "@/services/qr-produccion/templates";
-import type { ExportRecord, TileScene } from "@/types";
+import { fakeFonts } from "@/services/qr-produccion/test-helpers/fake-font.ts";
+import { readFrames, type DonePayload, type Frame } from "@/services/qr-produccion/export/frames.ts";
+import { ExportRequestSchema, type ExportRequest } from "@/services/qr-produccion/schemas/export.ts";
+import { getTemplate } from "@/services/qr-produccion/templates/index.ts";
+import type { ExportRecord, TileScene } from "@/types/index.ts";
 
-import { HourlyQuota } from "../qr/quota";
-import { resolveGenerate } from "../qr/resolve";
-import { MemoryStorage } from "../test-helpers/memory-storage";
-import type { PdfSheet, PdfSheetOptions } from "./pdf-port";
-import { ExportError, prepareExport, runExport, type ExportDeps } from "./run-export";
-import { packGrid } from "@/services/qr-produccion/document/sheet";
+import { HourlyQuota } from "../qr/quota.ts";
+import { resolveGenerate } from "../qr/resolve.ts";
+import { MemoryStorage } from "../test-helpers/memory-storage.ts";
+import type { PdfSheet, PdfSheetOptions } from "./pdf-port.ts";
+import { ExportError, prepareExport, runExport, type ExportDeps } from "./run-export.ts";
+import { packGrid } from "@/services/qr-produccion/document/sheet.ts";
 
 const template = getTemplate("tropical-table");
 if (!template) throw new Error("falta tropical-table");
@@ -87,7 +87,10 @@ const bytesOf = (all: Frame[], id: "pdf" | "zip") => {
   const parts = all.flatMap((f) => (f.type === 3 && f.fileId === id ? [f.data] : []));
   const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
   let offset = 0;
-  for (const part of parts) (out.set(part, offset), (offset += part.length));
+  for (const part of parts) {
+    out.set(part, offset);
+    offset += part.length;
+  }
   return out;
 };
 

@@ -4,7 +4,7 @@
  * lo que guarda Excel en español), detecta el separador (coma, punto y coma o
  * tabulador) y respeta comillas. Un archivo que no es texto de tabla se rechaza.
  */
-import type { RawCell, RawSheet } from "./types";
+import type { RawCell, RawSheet } from "./types.ts";
 
 export class CsvRejection extends Error {
   constructor(readonly code: "NOT_A_ZIP" | "TOO_MANY_CELLS" | "TOO_MANY_COLUMNS") {

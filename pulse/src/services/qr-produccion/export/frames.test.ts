@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { encodeFrame, FRAME, FrameDecodeError, readFrames, type Frame } from "./frames";
+import { encodeFrame, FRAME, FrameDecodeError, readFrames, type Frame } from "./frames.ts";
 
 const stream = (parts: Uint8Array[]) =>
   new ReadableStream<Uint8Array>({

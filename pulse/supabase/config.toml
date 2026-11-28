@@ -421,13 +421,13 @@ import_map = "./dist/import_map.json"
 
 [functions.qr-exportar]
 enabled = true
-verify_jwt = false
+verify_jwt = true
 entrypoint = "./dist/qr-exportar/index.js"
 import_map = "./dist/import_map.json"
 
 [functions.qr-importar-excel]
 enabled = true
-verify_jwt = false
+verify_jwt = true
 entrypoint = "./dist/qr-importar-excel/index.js"
 import_map = "./dist/import_map.json"
 
@@ -445,12 +445,12 @@ import_map = "./dist/import_map.json"
 
 [functions.qr-vista-previa]
 enabled = true
-verify_jwt = false
+verify_jwt = true
 entrypoint = "./dist/qr-vista-previa/index.js"
 import_map = "./dist/import_map.json"
 
 [functions.qr-logo]
 enabled = true
-verify_jwt = false
+verify_jwt = true
 entrypoint = "./dist/qr-logo/index.js"
 import_map = "./dist/import_map.json"

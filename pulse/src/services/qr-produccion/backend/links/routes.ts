@@ -1,8 +1,8 @@
-import { shortUrlFor } from "@/services/qr-produccion/links/own-links";
-import { ShortCodeSchema, type LinkInfo, type ShortLink } from "@/services/qr-produccion/schemas/links";
+import { shortUrlFor } from "@/services/qr-produccion/links/own-links.ts";
+import { ShortCodeSchema, type LinkInfo, type ShortLink } from "@/services/qr-produccion/schemas/links.ts";
 
-import { HttpError } from "../http/errors";
-import { LinkError } from "./service";
+import { HttpError } from "../http/errors.ts";
+import { LinkError } from "./service.ts";
 
 export type LinksRoute =
   | { kind: "shorten" }

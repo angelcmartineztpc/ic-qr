@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-import { MAX_URL_LENGTH, SafeHttpUrlSchema } from "./url";
+import { MAX_URL_LENGTH, SafeHttpUrlSchema } from "./url.ts";
 
 /** Alfabeto del código: minúsculas y dígitos sin caracteres ambiguos (sin 0, 1, i, l, o). */
 export const SHORT_CODE_ALPHABET = "23456789abcdefghjkmnpqrstuvwxyz";

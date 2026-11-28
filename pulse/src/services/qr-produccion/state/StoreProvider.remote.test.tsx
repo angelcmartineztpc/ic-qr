@@ -2,13 +2,13 @@
 import { act, cleanup, render, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 
-import { memoryKv } from "@/services/qr-produccion/test-helpers/render-app";
-import { draft, NOW } from "@/services/qr-produccion/test-helpers/records";
+import { memoryKv } from "@/services/qr-produccion/test-helpers/render-app.tsx";
+import { draft, NOW } from "@/services/qr-produccion/test-helpers/records.ts";
 
-import { MemoryProjectTable } from "@/services/qr-produccion/test-helpers/memory-project-table";
-import { addRecord } from "./project";
-import { useRuntime, StoreProvider, type Runtime } from "./StoreProvider";
-import { updateProject } from "./stores";
+import { MemoryProjectTable } from "@/services/qr-produccion/test-helpers/memory-project-table.ts";
+import { addRecord } from "./project.ts";
+import { useRuntime, StoreProvider, type Runtime } from "./StoreProvider.tsx";
+import { updateProject } from "./stores.ts";
 
 let runtime: Runtime;
 function Grab() {

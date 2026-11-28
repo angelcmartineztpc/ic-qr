@@ -66,7 +66,13 @@ export function ImportScreen() {
         <Alert
           severity="error"
           data-testid="import-error"
-          action={imp.error.canTruncate ? <Button color="inherit" size="small" onClick={() => void actions.importFirstRows(MAX_ROWS)}>Importar solo las primeras {MAX_ROWS}</Button> : undefined}
+          action={
+            imp.error.canTruncate ? (
+              <Button color="inherit" size="small" onClick={() => void actions.importFirstRows(MAX_ROWS)}>Importar solo las primeras {MAX_ROWS}</Button>
+            ) : imp.error.issues.some((i) => i.code === "NO_SHEET_WITH_HEADERS") ? (
+              <Button color="inherit" size="small" onClick={() => void actions.downloadTemplate()}>Descargar plantilla</Button>
+            ) : undefined
+          }
         >
           {imp.error.message}
         </Alert>
@@ -84,7 +90,7 @@ export function ImportScreen() {
             type="url"
             slotProps={{ htmlInput: { autoComplete: "off", inputMode: "url" } }}
           />
-          <ExcelUploader disabled={readOnly || !hydrated} onFile={(file) => void actions.start(file, defaultMenu)} />
+          <ExcelUploader disabled={readOnly || !hydrated} onFile={(file) => void actions.start(file, defaultMenu)} onDownloadTemplate={() => void actions.downloadTemplate()} />
         </>
       ) : null}
 

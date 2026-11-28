@@ -1,4 +1,4 @@
-import { normalizeText } from "@/services/qr-produccion/text/normalize";
+import { normalizeText } from "@/services/qr-produccion/text/normalize.ts";
 
 const WINDOWS_RESERVED = /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i;
 export const MAX_FILE_NAME_LENGTH = 120;

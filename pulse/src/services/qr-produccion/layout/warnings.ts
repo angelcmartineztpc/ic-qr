@@ -1,6 +1,6 @@
-import type { Layout, LayoutWarning, Template, TileSpec } from "@/types";
+import type { Layout, LayoutWarning, Template, TileSpec } from "@/types/index.ts";
 
-import { boxesOverlap } from "./geometry";
+import { boxesOverlap } from "./geometry.ts";
 
 /** Avisos del editor que no dependen del texto ni del QR concreto. */
 export function layoutWarnings(layout: Layout, tile: TileSpec): LayoutWarning[] {

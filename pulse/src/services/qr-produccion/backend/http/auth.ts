@@ -1,4 +1,4 @@
-import { HttpError } from "./errors";
+import { HttpError } from "./errors.ts";
 
 /** Roles de PULSE que pueden usar el módulo (la misma regla que `qr_tiene_acceso()` en SQL). */
 export const QR_ROLES = ["Admin", "QR Producción"] as const;

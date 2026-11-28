@@ -1,10 +1,18 @@
-import { ImportResponseSchema } from "@/services/qr-produccion/schemas/import";
-import type { FieldKey, ImportIssue, ImportResult } from "@/types";
+import { ImportResponseSchema } from "@/services/qr-produccion/schemas/import.ts";
+import type { FieldKey, ImportIssue, ImportResult } from "@/types/index.ts";
 
-import { ApiError, authedFetch, describeHttpFailure, functionUrl } from "./api-client";
+import { ApiError, authedFetch, describeHttpFailure, functionUrl } from "./api-client.ts";
 
 export const XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
 export const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
+export const IMPORT_TEMPLATE_FILE_NAME = "plantilla-importacion-piezas.xlsx";
+
+/** La plantilla de Excel del servidor (cabeceras, ejemplos e instrucciones). */
+export async function fetchImportTemplate(fetchImpl: typeof fetch = authedFetch): Promise<Blob> {
+  const response = await fetchImpl(functionUrl("qr-importar-excel", "/template"), { method: "GET", cache: "no-store" });
+  if (!response.ok) throw new ApiError(response.status, "TEMPLATE_FAILED", "No se pudo descargar la plantilla");
+  return response.blob();
+}
 
 export interface UploadOptions {
   /** Mapeo elegido en ColumnMappingDialog: letra de columna → campo. */

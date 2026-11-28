@@ -1,9 +1,9 @@
-import { findUnsupportedChars } from "@/services/qr-produccion/document/charset";
-import { TEXT_FIELDS, FIELD_MAX_LENGTH } from "@/services/qr-produccion/schemas/record";
-import type { FieldKey, RecordDraft } from "@/types";
+import { findUnsupportedChars } from "@/services/qr-produccion/document/charset.ts";
+import { TEXT_FIELDS, FIELD_MAX_LENGTH } from "@/services/qr-produccion/schemas/record.ts";
+import type { FieldKey, RecordDraft } from "@/types/index.ts";
 
-import { FIELD_LABELS, fieldIssueText } from "./messages.es";
-import { validateDraft } from "./validate";
+import { FIELD_LABELS, fieldIssueText } from "./messages.es.ts";
+import { validateDraft } from "./validate.ts";
 
 /** Valores tal como se escriben en el formulario (siempre texto libre, decisión R1). */
 export interface FormValues {

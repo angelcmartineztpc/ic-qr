@@ -1,4 +1,4 @@
-import type { ProjectPatch, ProjectRow, ProjectTable } from "@/services/qr-produccion/state/remote-persistence";
+import type { ProjectPatch, ProjectRow, ProjectSummary, ProjectTable } from "@/services/qr-produccion/state/remote-persistence.ts";
 
 /** `qr_proyectos` en memoria: el UPDATE exige la revisión esperada y la sube (como el trigger del SQL). `offline` simula perder la red. */
 export class MemoryProjectTable implements ProjectTable {
@@ -8,6 +8,23 @@ export class MemoryProjectTable implements ProjectTable {
 
   private guard() {
     if (this.offline) throw new TypeError("fetch failed");
+  }
+  async list(): Promise<ProjectSummary[]> {
+    this.guard();
+    return [...this.rows.values()]
+      .map((r) => ({ id: r.id, nombre: r.nombre, piezas: ((r.datos as { order?: unknown[] }).order ?? []).length, esMio: r.owner_id === "u1", updatedAt: r.updated_at }))
+      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+  }
+  async rename(id: string, nombre: string) {
+    this.guard();
+    const row = this.rows.get(id);
+    if (!row) return false;
+    this.rows.set(id, { ...row, nombre, datos: { ...(row.datos as object), name: nombre }, revision: row.revision + 1 });
+    return true;
+  }
+  async remove(id: string) {
+    this.guard();
+    return this.rows.delete(id);
   }
   async get(id: string) {
     this.guard();

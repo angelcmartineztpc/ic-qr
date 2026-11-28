@@ -1,13 +1,23 @@
 // @vitest-environment jsdom
-import { screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 
 import { addRecord, createEmptyProject, markSaved } from "@/services/qr-produccion/state/project";
+import { useRuntime } from "@/services/qr-produccion/state/StoreProvider";
+import { patchSession } from "@/services/qr-produccion/state/stores";
 
 import { draft, NOW } from "@/services/qr-produccion/test-helpers/records";
 import { heldLocks, renderApp } from "@/services/qr-produccion/test-helpers/render-app";
 import { ExportScreen } from "./ExportScreen";
+
+function FinishExport() {
+  const runtime = useRuntime();
+  return <button onClick={() => patchSession(runtime.session, { generation: { phase: "done", done: 1, total: 1, bytes: 0, size: 0, result: { pieces: 1, pages: 1, warnings: 0, zip: null } } })}>fin</button>;
+}
+
+/** jsdom no implementa el Escape del <dialog> nativo: se dispara el `cancel` que el navegador emite al pulsarlo. */
+const pressEscape = (dialog: HTMLElement) => fireEvent(dialog, new Event("cancel", { cancelable: true }));
 
 const MENU = "https://menu.example.com/tropical";
 function seeded(count: number) {
@@ -62,5 +72,23 @@ describe("paso 3: exportar", () => {
     renderApp(<ExportScreen />, { initialProject: seeded(1), locks: heldLocks });
     expect((await screen.findAllByText(/solo lectura/)).length).toBeGreaterThan(0);
     expect((screen.getByTestId("download-pdf") as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("al terminar abre el cierre del flujo; con cambios sin descargar pide confirmar antes de empezar de nuevo", async () => {
+    const user = userEvent.setup();
+    const dirty = addRecord(seeded(2), draft({ mesa: "M9", menuUrl: `${MENU}?m=9` }), NOW, { id: "r9" }).state;
+    renderApp(<><ExportScreen /><FinishExport /></>, { initialProject: dirty });
+    await screen.findByTestId("export-summary");
+    expect(screen.queryByTestId("next-steps")).toBeNull();
+    await user.click(screen.getByText("fin"));
+    const dialog = await screen.findByRole("dialog", { name: "Exportación completada" });
+    expect(dialog.querySelector('[data-testid="next-editor"]')?.getAttribute("href")).toBe("/qr-produccion");
+    expect(dialog.querySelector('[data-testid="next-projects"]')?.getAttribute("href")).toBe("/qr-produccion/proyectos");
+    await user.click(screen.getByTestId("next-new"));
+    pressEscape(await screen.findByRole("dialog", { name: "¿Empezar un proyecto desde cero?" }));
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "¿Empezar un proyecto desde cero?" })).toBeNull());
+    pressEscape(screen.getByRole("dialog", { name: "Exportación completada" }));
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Exportación completada" })).toBeNull());
+    expect(screen.getByTestId("next-steps")).toBeTruthy();
   });
 });

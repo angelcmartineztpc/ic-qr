@@ -1,4 +1,4 @@
-import type { RecordId } from "@/types";
+import type { RecordId } from "@/types/index.ts";
 
 /**
  * Trabajos de QR en curso por registro (no serializable, por eso vive fuera

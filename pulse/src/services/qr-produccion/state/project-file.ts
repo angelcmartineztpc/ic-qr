@@ -3,14 +3,14 @@
  * abrirlo NUNCA regenera un QR. Al abrirlo se borran todos los acks (hay que
  * volver a confirmar) y los registros ilegibles van a cuarentena, no se pierden.
  */
-import { sanitizeFileName } from "@/services/qr-produccion/export/file-name";
-import { hydrateRecords, stripAcks } from "@/services/qr-produccion/records/hydrate";
-import { materializeOrder } from "@/services/qr-produccion/records/order";
-import { PROJECT_FILE_FORMAT, PROJECT_FILE_MAX_BYTES, PROJECT_SCHEMA_VERSION, ProjectFileSchema } from "@/services/qr-produccion/schemas/project";
-import { getTemplate } from "@/services/qr-produccion/templates";
-import type { ProjectFile, ProjectState } from "@/types";
+import { sanitizeFileName } from "@/services/qr-produccion/export/file-name.ts";
+import { hydrateRecords, stripAcks } from "@/services/qr-produccion/records/hydrate.ts";
+import { materializeOrder } from "@/services/qr-produccion/records/order.ts";
+import { PROJECT_FILE_FORMAT, PROJECT_FILE_MAX_BYTES, PROJECT_SCHEMA_VERSION, ProjectFileSchema } from "@/services/qr-produccion/schemas/project.ts";
+import { getTemplate } from "@/services/qr-produccion/templates/index.ts";
+import type { ProjectFile, ProjectState } from "@/types/index.ts";
 
-import { orderedRecords } from "./project";
+import { orderedRecords } from "./project.ts";
 
 export function buildProjectFile(state: ProjectState, now: string): ProjectFile {
   const records = materializeOrder(state.order, state.recordsById);

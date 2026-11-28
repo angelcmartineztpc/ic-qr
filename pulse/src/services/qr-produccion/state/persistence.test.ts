@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { PROJECT_KEY, createAutosaver, loadProject, saveProject, type KeyValueStore } from "./persistence";
-import { addRecord, createEmptyProject } from "./project";
-import { draft, generatedRecord, LATER, NOW } from "@/services/qr-produccion/test-helpers/records";
+import { PROJECT_KEY, createAutosaver, loadProject, saveProject, type KeyValueStore } from "./persistence.ts";
+import { addRecord, createEmptyProject } from "./project.ts";
+import { draft, generatedRecord, LATER, NOW } from "@/services/qr-produccion/test-helpers/records.ts";
 
 function memoryKv(initial: Record<string, unknown> = {}): KeyValueStore & { data: Map<string, unknown>; writes: number } {
   const data = new Map(Object.entries(initial));

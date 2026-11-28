@@ -4,11 +4,11 @@
  * lo que incumple reglas de negocio se carga con validationErrors.
  * Nunca se descarta un proyecto entero.
  */
-import { StoredRecordSchema } from "@/services/qr-produccion/schemas/record";
-import type { QRRecord, QuarantineEntry, RecordId } from "@/types";
+import { StoredRecordSchema } from "@/services/qr-produccion/schemas/record.ts";
+import type { QRRecord, QuarantineEntry, RecordId } from "@/types/index.ts";
 
-import { withDerived } from "./factory";
-import { repairOrder } from "./order";
+import { withDerived } from "./factory.ts";
+import { repairOrder } from "./order.ts";
 
 export interface HydratedRecords {
   recordsById: Record<RecordId, QRRecord>;

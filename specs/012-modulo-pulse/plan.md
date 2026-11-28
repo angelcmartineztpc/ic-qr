@@ -27,6 +27,10 @@ Un subárbol `pulse/` autocontenido: arnés Vite (solo para desarrollar y probar
 - **D4 · `sharp` → rasterizador propio** (TS puro) para verificar QR de terceros. **Límite:** la geometría saneada no conserva `stroke-linecap`/`linejoin`; un QR que solo se lee con remates redondos/cuadrados sale `undecodable` y la persona decide. Un servicio con `sharp` no lo arreglaría (la pieza se dibujaría igual sin remates). Arreglo completo = conservar `strokeLinecap` en schema, saneado, SVG y PDF (T-032).
 - **D5 · Roles.** `qr_roles_del_usuario()` lee `user_roles` o `profiles.roles` (ambas variantes probadas en local); lleva TODO + `COMMENT ON FUNCTION` hasta ajustarse al esquema real de PULSE. Sin `RAISE NOTICE` (se evalúa por fila en RLS).
 - **D6 · Decisión abierta.** La spec 011 decidió que las imágenes de los QR fueran accesibles solo con permisos. Aquí el SVG de un QR generado se sirve **público** (`qr-resolver/storage/…`) porque el `qrUrl` debe abrirse fuera de la app. Hay que decidir si se mantiene o se pasa a URLs firmadas / ruta autenticada (011 T-103).
+- **D7 · Manda la guía para agentes (decisión de la persona, 2026-11-28).** Entre `guia_integracion_nuevo_modulo_pulse` y `PULSE-guia-para-agentes.md` (2026-11-04) manda la segunda: páginas con export con nombre + `lazyNamed`, `publicEnv()` en vez de `import.meta.env`, `tsconfig.qr.json` estricto, imports con `.ts` en el código que corre en Deno, `verify_jwt = true` salvo `qr-resolver`/`qr-enlaces`/`qr-estable`, Vite 8 / Router 7 / TS 6 / Vitest 5 / ESLint 10, `zod` fijo en 4.6.7. Por qué: es la más reciente y describe el PULSE real.
+- **D8 · PULSE ya tiene QR Producción (dicho por la persona, 2026-11-28).** La entrega es una **actualización** sobre el módulo fusionado, no un alta: `PULSE_INTEGRATION.md` es ahora la guía paso a paso para subirlo (comparar `_shared/`, `runtime-config.ts` e `import_map.json` en vez de pisarlos). El global de `runtime-config` del arnés (`__PULSE_RUNTIME_CONFIG__`) es una suposición: en PULSE se conserva su archivo.
+- **D9 · Spec 014 entra en la entrega (decisión de la persona, 2026-11-28).** La biblioteca de proyectos (`/qr-produccion/proyectos` + migración `20261128000000`) se sube junto con esta alineación.
+- **D1 (revisada 2026-11-28).** Con los imports con extensión, las 7 funciones pasan `deno check` sin empaquetar (`bun run verify:edge`). El empaquetado con Bun se conserva solo para servirlas con el CLI local; PULSE las despliega tal cual con su `import_map`.
 
 ## Relación con otras specs (las vi)
 
@@ -50,4 +54,4 @@ pulse/
 ```
 
 ## Verificación (en `pulse/`)
-`bunx tsc --noEmit` · `bunx vitest run` · `bunx vite build` · `bun run build:functions` · `supabase start` + `supabase functions serve --env-file supabase/.env` + `bun run test:db`.
+`bun run lint` · `bun run test` · `bun run build` (tsc -b + tsconfig.qr.json + vite) · `bun run verify:edge` (deno check) · `bun run build:functions` · `supabase start` + `supabase functions serve --env-file supabase/.env` + `bun run test:db`.

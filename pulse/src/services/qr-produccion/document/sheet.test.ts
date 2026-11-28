@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { PDFOptionsSchema } from "@/services/qr-produccion/schemas/pdf";
-import { mmToPt } from "@/services/qr-produccion/units";
-import type { PDFOptions } from "@/types";
+import { PDFOptionsSchema } from "@/services/qr-produccion/schemas/pdf.ts";
+import { mmToPt } from "@/services/qr-produccion/units/index.ts";
+import type { PDFOptions } from "@/types/index.ts";
 
-import { describeSheet, packGrid, pageCount, paginate, SheetLayoutError } from "./sheet";
+import { describeSheet, packGrid, pageCount, paginate, SheetLayoutError } from "./sheet.ts";
 
 const TILE = { width: 50, height: 50 };
 const options = (overrides: Partial<PDFOptions> = {}): PDFOptions => ({ ...PDFOptionsSchema.parse({}), ...overrides });

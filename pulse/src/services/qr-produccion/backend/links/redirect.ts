@@ -1,7 +1,7 @@
-import { SHORT_CODE_PATTERN } from "@/services/qr-produccion/schemas/links";
+import { SHORT_CODE_PATTERN } from "@/services/qr-produccion/schemas/links.ts";
 
-import type { RedirectCache } from "./redirect-cache";
-import type { ShortLinkRepository } from "./repository";
+import type { RedirectCache } from "./redirect-cache.ts";
+import type { ShortLinkRepository } from "./repository.ts";
 
 export type RedirectOutcome = { status: 302; location: string } | { status: 404 } | { status: 503 };
 

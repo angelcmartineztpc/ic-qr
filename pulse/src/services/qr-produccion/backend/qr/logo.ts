@@ -1,6 +1,6 @@
 
-import { QrLogoGeometrySchema, type QrLogoGeometry } from "@/services/qr-produccion/schemas/qr-style";
-import { sanitizeExternalSvg, SvgRejectedError } from "./sanitize-svg";
+import { QrLogoGeometrySchema, type QrLogoGeometry } from "@/services/qr-produccion/schemas/qr-style.ts";
+import { sanitizeExternalSvg, SvgRejectedError } from "./sanitize-svg.ts";
 
 export type LogoOutcome = { ok: true; geometry: QrLogoGeometry } | { ok: false; message: string };
 

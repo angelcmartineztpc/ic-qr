@@ -1,6 +1,6 @@
 import encodeQR from "qr";
 
-import type { QrMatrix } from "@/types";
+import type { QrMatrix } from "@/types/index.ts";
 
 /** Máximo de caracteres que admite la versión 40 con corrección H (bytes). */
 export const MAX_PAYLOAD_LENGTH = 1273;

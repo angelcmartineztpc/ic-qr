@@ -1,4 +1,4 @@
-import type { ImportIssue, ImportIssueCode } from "@/types";
+import type { ImportIssue, ImportIssueCode } from "@/types/index.ts";
 
 /** Mensajes de rechazo del archivo entero (§S1.2-3). `label` es lo corto; `message` lo que se muestra con detalle. */
 const FILE_TEXT: Partial<Record<ImportIssueCode, { label: string; message: string }>> = {

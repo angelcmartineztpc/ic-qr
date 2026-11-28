@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { acknowledgeQr } from "@/services/qr-produccion/records/factory";
-import { PROJECT_FILE_MAX_BYTES } from "@/services/qr-produccion/schemas/project";
-import type { QRRecord } from "@/types";
+import { acknowledgeQr } from "@/services/qr-produccion/records/factory.ts";
+import { PROJECT_FILE_MAX_BYTES } from "@/services/qr-produccion/schemas/project.ts";
+import type { QRRecord } from "@/types/index.ts";
 
-import { draft, generatedSource, LATER, MENU, NOW } from "@/services/qr-produccion/test-helpers/records";
-import { addRecord, applyResolutions, createEmptyProject, setProjectName, updateRecord } from "./project";
-import { buildProjectFile, parseProjectFile, projectFileName, serializeProjectFile } from "./project-file";
+import { draft, generatedSource, LATER, MENU, NOW } from "@/services/qr-produccion/test-helpers/records.ts";
+import { addRecord, applyResolutions, createEmptyProject, setProjectName, updateRecord } from "./project.ts";
+import { buildProjectFile, parseProjectFile, projectFileName, serializeProjectFile } from "./project-file.ts";
 
 function sampleProject() {
   let s = createEmptyProject(NOW, { id: "p1" });

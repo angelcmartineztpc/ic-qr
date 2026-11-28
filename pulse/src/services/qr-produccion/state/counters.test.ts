@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { acknowledgeQr } from "@/services/qr-produccion/records/factory";
+import { acknowledgeQr } from "@/services/qr-produccion/records/factory.ts";
 
-import { existingRecord, generatedRecord, MENU, pendingRecord } from "@/services/qr-produccion/test-helpers/records";
-import { countRecords, matchesFilter, matchesQuery, paginate } from "./counters";
+import { existingRecord, generatedRecord, MENU, pendingRecord } from "@/services/qr-produccion/test-helpers/records.ts";
+import { countRecords, matchesFilter, matchesQuery, paginate } from "./counters.ts";
 
 const records = () => [
   generatedRecord({ id: "g1" }),

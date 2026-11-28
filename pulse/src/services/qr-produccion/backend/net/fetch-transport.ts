@@ -1,4 +1,4 @@
-import { SafeFetchError, type SafeFetchDeps } from "./safe-fetch";
+import { SafeFetchError, type SafeFetchDeps } from "./safe-fetch.ts";
 
 /**
  * Transporte de `safeFetch` sobre `fetch` (Deno / Edge Functions). Sin redirecciones automáticas (las sigue

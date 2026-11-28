@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
-import type { ShortenItem } from "@/services/qr-produccion/schemas/links";
+import type { ShortenItem } from "@/services/qr-produccion/schemas/links.ts";
 
-import { shortenMany, type ShortenFetcher } from "./shorten-many";
+import { shortenMany, type ShortenFetcher } from "./shorten-many.ts";
 
 const fake: ShortenFetcher = async (urls) =>
   urls.map((url): ShortenItem => (url.startsWith("https://") ? { url, status: url.includes("viejo") ? "reused" : "created", shortUrl: `https://qr.example.com/s/${url.length.toString().padStart(8, "a")}`, code: "x" } : { url, status: "invalid", message: "no" }));

@@ -1,5 +1,5 @@
 import { ApiError } from "@/lib/app/api-client";
-import { checkFileBeforeUpload, ImportRejectedError, uploadExcel, type UploadOptions } from "@/lib/app/import-client";
+import { checkFileBeforeUpload, fetchImportTemplate, IMPORT_TEMPLATE_FILE_NAME, ImportRejectedError, uploadExcel, type UploadOptions } from "@/lib/app/import-client";
 import { buildErrorReport } from "@/lib/excel/error-report";
 import { resultNeedsMapping } from "@/lib/excel/import-pipeline";
 import { planImport, planSize, reviewImport, validRows, type ImportPlan, type ReviewModel } from "@/lib/excel/review";
@@ -22,6 +22,8 @@ export interface ImportDeps {
   /** Resolución de QR en lote (con progreso y cancelación) de las acciones del builder. */
   resolve(ids: readonly RecordId[]): Promise<unknown>;
   upload?: typeof uploadExcel;
+  /** La plantilla de Excel (por defecto, la del servidor). */
+  fetchTemplate?: typeof fetchImportTemplate;
   /** «Descargar Excel actualizado» (el del builder). */
   downloadExcel?: () => Promise<boolean>;
   /** Navega a la lista de piezas tras confirmar. */
@@ -254,6 +256,17 @@ export function createImportActions(deps: ImportDeps) {
       patchSession(runtime.session, { import: initialImport() });
       await runtime.lastImport.clear();
       return true;
+    },
+
+    /** «Descargar plantilla»: un .xlsx con las columnas que hacen falta, ejemplos e instrucciones. */
+    async downloadTemplate(): Promise<boolean> {
+      try {
+        deps.download(IMPORT_TEMPLATE_FILE_NAME, await (deps.fetchTemplate ?? fetchImportTemplate)());
+        return true;
+      } catch {
+        notify({ message: "No se pudo descargar la plantilla. Revisa tu conexión e inténtalo de nuevo.", severity: "error", group: "import" });
+        return false;
+      }
     },
 
     /** Informe CSV de las filas rechazadas y de los duplicados que no se importan. */

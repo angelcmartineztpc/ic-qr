@@ -3,11 +3,11 @@
  * informa de las fases reales y devuelve los archivos como Blob. Sin DOM ni React:
  * se prueba con un `fetch` falso. Una exportación grande se parte en lotes (ver `batch.ts`).
  */
-import { authedFetch, describeHttpFailure, functionUrl } from "@/services/qr-produccion/app/api-client";
+import { authedFetch, describeHttpFailure, functionUrl } from "@/services/qr-produccion/app/api-client.ts";
 
-import { EXPORT_BATCH_RECORDS, runBatchedExport } from "./batch";
-import { FrameDecodeError, readFrames, type DonePayload, type FileName, type WarningPayload } from "./frames";
-import type { ExportRequestInput } from "@/services/qr-produccion/schemas/export";
+import { EXPORT_BATCH_RECORDS, runBatchedExport } from "./batch.ts";
+import { FrameDecodeError, readFrames, type DonePayload, type FileName, type WarningPayload } from "./frames.ts";
+import type { ExportRequestInput } from "@/services/qr-produccion/schemas/export.ts";
 
 export type ExportClientErrorCode =
   | "STREAM_TRUNCATED"

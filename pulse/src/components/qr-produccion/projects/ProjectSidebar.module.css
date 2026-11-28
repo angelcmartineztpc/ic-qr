@@ -1,0 +1,23 @@
+.sidebar { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-6); }
+.actions { display: flex; flex-direction: column; gap: var(--space-3); }
+/* «Nuevo proyecto» como botón flotante extendido: cuadrado redondeado (16 px), grande y con peso visual. */
+.actions .primary { justify-content: flex-start; min-height: 64px; padding-inline: var(--space-6); border-radius: 16px; font-size: 1.0625rem; box-shadow: var(--shadow-md); }
+.actions .secondary { justify-content: flex-start; border-radius: var(--radius-full); padding-inline: var(--space-4); white-space: nowrap; }
+.locations { display: flex; flex-direction: column; gap: var(--space-1); margin: 0; padding: 0; list-style: none; }
+.location { display: flex; width: 100%; align-items: center; gap: var(--space-3); min-height: 52px; padding: 0 var(--space-4); border: 0; border-radius: var(--radius-full); background: none; font: inherit; font-weight: 500; color: var(--text-secondary); text-align: left; cursor: pointer; transition: background-color 0.15s linear, color 0.15s linear; -webkit-tap-highlight-color: transparent; }
+.location:hover { background: var(--subtle-hover); color: var(--text-primary); }
+.location:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
+/* Indicador tonal del destino activo, como el de un riel de navegación de Material 3. */
+.location[aria-pressed="true"] { background: color-mix(in srgb, var(--primary) 16%, transparent); color: var(--text-primary); font-weight: 600; }
+.location[aria-pressed="true"] svg { color: var(--primary); }
+.label { flex: 1; min-width: 0; }
+.count { font-size: 0.8125rem; font-variant-numeric: tabular-nums; color: var(--text-secondary); }
+
+@media (min-width: 900px) { .sidebar { position: sticky; top: var(--space-4); } }
+@media (max-width: 899.95px) {
+  .sidebar { gap: var(--space-4); }
+  .actions > * { flex: 1 1 100%; }
+  .locations { flex-direction: row; flex-wrap: wrap; }
+  .location { width: auto; white-space: nowrap; }
+}
+@media (prefers-reduced-motion: reduce) { .location { transition: none; } }

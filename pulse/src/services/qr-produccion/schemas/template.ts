@@ -1,8 +1,8 @@
 import { z } from "zod";
 
-import { BoxSchema, ColorSchema, LayoutSchema, MmSchema, PtSchema, TemplateIdSchema } from "./geometry";
-import { DEFAULT_QR_STYLE, QrStyleSchema } from "./qr-style";
-import { BindableFieldSchema } from "./record";
+import { BoxSchema, ColorSchema, LayoutSchema, MmSchema, PtSchema, TemplateIdSchema } from "./geometry.ts";
+import { DEFAULT_QR_STYLE, QrStyleSchema } from "./qr-style.ts";
+import { BindableFieldSchema } from "./record.ts";
 
 /**
  * Plantillas como datos (§16): la estructura vive en src/templates/* y el

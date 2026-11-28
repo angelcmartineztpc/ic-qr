@@ -1,7 +1,7 @@
-import { COLUMN_MAPPING_HEADER_MAX_BYTES, ColumnMappingHeaderSchema } from "@/services/qr-produccion/schemas/import";
-import type { FieldKey } from "@/types";
+import { COLUMN_MAPPING_HEADER_MAX_BYTES, ColumnMappingHeaderSchema } from "@/services/qr-produccion/schemas/import.ts";
+import type { FieldKey } from "@/types/index.ts";
 
-import { HttpError } from "../http/errors";
+import { HttpError } from "../http/errors.ts";
 
 export interface ImportHeaderOptions {
   columns: Record<string, FieldKey | null> | undefined;

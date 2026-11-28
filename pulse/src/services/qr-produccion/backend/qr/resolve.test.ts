@@ -1,18 +1,18 @@
 import { describe, expect, it } from "vitest";
 
-import { applyQrResolution, createRecord } from "@/services/qr-produccion/records/factory";
-import { encodeMatrix } from "@/services/qr-produccion/qr/encode";
-import { renderQrSvg } from "@/services/qr-produccion/qr/render-svg";
-import { QR_RENDERER_VERSION } from "@/services/qr-produccion/qr/version";
-import { StoredRecordSchema } from "@/services/qr-produccion/schemas/record";
-import type { StorageProvider } from "@/types";
+import { applyQrResolution, createRecord } from "@/services/qr-produccion/records/factory.ts";
+import { encodeMatrix } from "@/services/qr-produccion/qr/encode.ts";
+import { renderQrSvg } from "@/services/qr-produccion/qr/render-svg.ts";
+import { QR_RENDERER_VERSION } from "@/services/qr-produccion/qr/version.ts";
+import { StoredRecordSchema } from "@/services/qr-produccion/schemas/record.ts";
+import type { StorageProvider } from "@/types/index.ts";
 
-import { draft, NOW } from "@/services/qr-produccion/test-helpers/records";
-import { MemoryStorage } from "../test-helpers/memory-storage";
-import { StorageError } from "../storage/keys";
-import { contentHashOf, sha256Hex } from "./hash";
-import { HourlyQuota } from "./quota";
-import { resolveGenerate, type ResolveDeps } from "./resolve";
+import { draft, NOW } from "@/services/qr-produccion/test-helpers/records.ts";
+import { MemoryStorage } from "../test-helpers/memory-storage.ts";
+import { StorageError } from "../storage/keys.ts";
+import { contentHashOf, sha256Hex } from "./hash.ts";
+import { HourlyQuota } from "./quota.ts";
+import { resolveGenerate, type ResolveDeps } from "./resolve.ts";
 
 const MENU = "https://menu.example.com/tropical";
 const item = (recordId: string, menuUrl = MENU) => ({ recordId, menuUrl, expectedRevision: 0 });

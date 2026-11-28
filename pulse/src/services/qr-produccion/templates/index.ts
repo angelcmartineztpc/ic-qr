@@ -1,9 +1,9 @@
-import { TemplateSchema } from "@/services/qr-produccion/schemas/template";
-import type { Template } from "@/types";
+import { TemplateSchema } from "@/services/qr-produccion/schemas/template.ts";
+import type { Template } from "@/types/index.ts";
 
-import { customTemplate } from "./custom-template/template";
-import { restaurantDefault } from "./restaurant-default/template";
-import { tropicalTable } from "./tropical-table/template";
+import { customTemplate } from "./custom-template/template.ts";
+import { restaurantDefault } from "./restaurant-default/template.ts";
+import { tropicalTable } from "./tropical-table/template.ts";
 
 /** Registro de plantillas: se validan al cargar el módulo (una plantilla inválida rompe el build y los tests). */
 const DEFINITIONS = [tropicalTable, restaurantDefault, customTemplate];

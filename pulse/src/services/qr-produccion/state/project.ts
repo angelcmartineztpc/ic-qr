@@ -3,18 +3,18 @@
  * (estado → estado): se prueban sin Zustand, sin React y sin navegador, y el
  * store solo las aplica y sube `revision`.
  */
-import { applyQrResolution, acknowledgeQr, createRecord, duplicateRecord, regenerateQr, updateRecordData, withDerived } from "@/services/qr-produccion/records/factory";
-import { applyLayoutChange, resetOverride } from "@/services/qr-produccion/layout/resolve-layout";
-import { canApplyResolution } from "@/services/qr-produccion/records/qr-state";
-import { insertAfter, moveTo, removeIds, sortOrder, type SortKey } from "@/services/qr-produccion/records/order";
-import { switchTemplate } from "@/services/qr-produccion/template/resolve";
-import { newRecordId } from "@/services/qr-produccion/ids";
-import { DEFAULT_DUPLICATE_KEY } from "@/services/qr-produccion/schemas/import";
-import { PDF_DEFAULTS } from "@/services/qr-produccion/schemas/pdf";
-import { PROJECT_SCHEMA_VERSION } from "@/services/qr-produccion/schemas/project";
-import { EMPTY_TEMPLATE_OVERRIDES } from "@/services/qr-produccion/schemas/template";
-import { getTemplate, DEFAULT_TEMPLATE_ID } from "@/services/qr-produccion/templates";
-import type { Layout, PDFOptions, PersistedProject, ProjectState, QrAck, QRRecord, QrResolution, RecordDraft, RecordId, Template, TemplateOverrides } from "@/types";
+import { applyQrResolution, acknowledgeQr, createRecord, duplicateRecord, regenerateQr, updateRecordData, withDerived } from "@/services/qr-produccion/records/factory.ts";
+import { applyLayoutChange, resetOverride } from "@/services/qr-produccion/layout/resolve-layout.ts";
+import { canApplyResolution } from "@/services/qr-produccion/records/qr-state.ts";
+import { insertAfter, moveTo, removeIds, sortOrder, type SortKey } from "@/services/qr-produccion/records/order.ts";
+import { switchTemplate } from "@/services/qr-produccion/template/resolve.ts";
+import { newRecordId } from "@/services/qr-produccion/ids.ts";
+import { DEFAULT_DUPLICATE_KEY } from "@/services/qr-produccion/schemas/import.ts";
+import { PDF_DEFAULTS } from "@/services/qr-produccion/schemas/pdf.ts";
+import { PROJECT_SCHEMA_VERSION } from "@/services/qr-produccion/schemas/project.ts";
+import { EMPTY_TEMPLATE_OVERRIDES } from "@/services/qr-produccion/schemas/template.ts";
+import { getTemplate, DEFAULT_TEMPLATE_ID } from "@/services/qr-produccion/templates/index.ts";
+import type { Layout, PDFOptions, PersistedProject, ProjectState, QrAck, QRRecord, QrResolution, RecordDraft, RecordId, Template, TemplateOverrides } from "@/types/index.ts";
 
 export type { ProjectState };
 

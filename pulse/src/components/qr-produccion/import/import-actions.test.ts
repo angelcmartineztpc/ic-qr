@@ -32,7 +32,7 @@ function excel(rows: Array<Array<RawCell | null>>, maxRows = 5000): ImportResult
 
 const file = (name = "mesas.xlsx", size = 1000) => new File([new Uint8Array(size)], name);
 
-function setup(options: { fetchShorten?: ShortenFetcher; upload?: (file: File, options?: unknown) => Promise<ImportResult>; confirm?: (o: ConfirmOptions) => ConfirmResult; seed?: Parameters<typeof createEmptyProject>[1] & { dirtyRecords?: number } } = {}) {
+function setup(options: { fetchShorten?: ShortenFetcher; upload?: (file: File, options?: unknown) => Promise<ImportResult>; confirm?: (o: ConfirmOptions) => ConfirmResult; fetchTemplate?: () => Promise<Blob>; seed?: Parameters<typeof createEmptyProject>[1] & { dirtyRecords?: number } } = {}) {
   let initial = createEmptyProject(NOW, { id: "p" });
   for (let i = 0; i < (options.seed?.dirtyRecords ?? 0); i++) initial = addRecord(initial, draft({ mesa: `X${i}`, menuUrl: `${MENU}?x=${i}` }), NOW).state;
   const project = createProjectStore(initial);
@@ -61,6 +61,7 @@ function setup(options: { fetchShorten?: ShortenFetcher; upload?: (file: File, o
     download: (name, blob) => downloads.push({ name, blob }),
     resolve: async (ids) => void resolved.push([...ids]),
     ...(options.upload ? { upload: ((f: File, o?: unknown) => options.upload!(f, o)) as never } : {}),
+    ...(options.fetchTemplate ? { fetchTemplate: options.fetchTemplate } : {}),
     goToPieces: () => void navigated++,
     downloadExcel: async () => (excelDownloads++, true),
   });
@@ -272,5 +273,19 @@ describe("descartar", () => {
     await t.actions.start(file());
     expect(await t.actions.discardResult()).toBe(false);
     expect(t.imp().status).toBe("review");
+  });
+
+  it("«Descargar plantilla» entrega el .xlsx con su nombre", async () => {
+    const t = setup({ fetchTemplate: async () => new Blob(["xlsx"], { type: "application/octet-stream" }) });
+    expect(await t.actions.downloadTemplate()).toBe(true);
+    expect(t.downloads.map((d) => d.name)).toEqual(["plantilla-importacion-piezas.xlsx"]);
+    expect(t.notifications).toEqual([]);
+  });
+
+  it("si la plantilla no se puede descargar, avisa y no entrega nada", async () => {
+    const t = setup({ fetchTemplate: async () => Promise.reject(new Error("sin red")) });
+    expect(await t.actions.downloadTemplate()).toBe(false);
+    expect(t.downloads).toEqual([]);
+    expect(t.notifications[0]).toMatchObject({ severity: "error", message: expect.stringContaining("plantilla") });
   });
 });

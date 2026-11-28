@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { csvToSheet, CsvRejection, decodeText, detectDelimiter, looksBinary, parseCsv } from "./csv";
+import { csvToSheet, CsvRejection, decodeText, detectDelimiter, looksBinary, parseCsv } from "./csv.ts";
 
 const limits = { maxRows: 100, maxCells: 1000, maxColumns: 50 };
 const bytes = (s: string) => new TextEncoder().encode(s);

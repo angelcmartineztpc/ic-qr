@@ -1,8 +1,8 @@
 # Fragmento para fusionar en supabase/config.toml de PULSE (no sustituye al archivo existente).
 #
-# verify_jwt = false en TODAS: el JWT se valida en el código (`_shared/auth.ts`: Auth `getUser` + rol con
-# `qr_tiene_acceso()`), y tres rutas son públicas a propósito (redirect de links cortos, links estables y el SVG de cada QR:
-# los abre quien escanea, sin sesión). Con verify_jwt = true el gateway las rechazaría.
+# verify_jwt = true por defecto (guía PULSE §7.4). Solo qr-resolver, qr-enlaces y qr-estable lo tienen en false: las abre
+# quien escanea un QR impreso, sin sesión. Sus rutas privadas (p. ej. `/shorten`) autentican dentro (`_shared/auth.ts`:
+# Auth `getUser` + rol con `qr_tiene_acceso()`). Las otras cuatro validan el JWT en el gateway Y además en el código.
 #
 # import_map: resuelve `@/services/qr-produccion/` hacia ../../src/services/qr-produccion/ (la lógica pura se comparte, no se copia).
 
@@ -13,12 +13,12 @@ import_map = "./functions/import_map.json"
 
 [functions.qr-exportar]
 enabled = true
-verify_jwt = false
+verify_jwt = true
 import_map = "./functions/import_map.json"
 
 [functions.qr-importar-excel]
 enabled = true
-verify_jwt = false
+verify_jwt = true
 import_map = "./functions/import_map.json"
 
 [functions.qr-enlaces]
@@ -33,10 +33,10 @@ import_map = "./functions/import_map.json"
 
 [functions.qr-vista-previa]
 enabled = true
-verify_jwt = false
+verify_jwt = true
 import_map = "./functions/import_map.json"
 
 [functions.qr-logo]
 enabled = true
-verify_jwt = false
+verify_jwt = true
 import_map = "./functions/import_map.json"

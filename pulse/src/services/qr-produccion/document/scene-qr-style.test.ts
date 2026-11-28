@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { encodeMatrix } from "@/services/qr-produccion/qr/encode";
-import { renderSceneSvg } from "@/services/qr-produccion/svg/render-scene";
-import { DEFAULT_QR_STYLE, type QrStyle } from "@/services/qr-produccion/schemas/qr-style";
-import type { QrGeometry } from "@/types";
+import { encodeMatrix } from "@/services/qr-produccion/qr/encode.ts";
+import { renderSceneSvg } from "@/services/qr-produccion/svg/render-scene.ts";
+import { DEFAULT_QR_STYLE, type QrStyle } from "@/services/qr-produccion/schemas/qr-style.ts";
+import type { QrGeometry } from "@/types/index.ts";
 
-import { fakeFonts } from "@/services/qr-produccion/test-helpers/fake-font";
-import { legacyTile } from "@/services/qr-produccion/test-helpers/legacy-tile";
-import { buildScene } from "./scene";
+import { fakeFonts } from "@/services/qr-produccion/test-helpers/fake-font.ts";
+import { legacyTile } from "@/services/qr-produccion/test-helpers/legacy-tile.ts";
+import { buildScene } from "./scene.ts";
 
 const matrix = encodeMatrix("https://menu.example.com/tropical");
 const qr: QrGeometry = { kind: "matrix", matrix, modules: matrix.length };

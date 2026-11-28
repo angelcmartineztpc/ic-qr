@@ -6,11 +6,16 @@
 .logo { display: flex; min-height: 40px; min-width: 40px; flex-shrink: 0; align-items: center; gap: var(--space-2); color: inherit; text-decoration: none; }
 .logoIcon { color: var(--primary); }
 .logoText { font-size: 1rem; font-weight: 700; }
+.right { display: flex; min-width: 0; align-items: center; gap: var(--space-4); }
+.projectsLink { display: inline-flex; min-height: 40px; flex-shrink: 0; align-items: center; gap: var(--space-2); padding: 0 var(--space-2); border-radius: var(--radius-md); color: var(--primary); font-size: 0.875rem; font-weight: 600; text-decoration: none; }
+.projectsLink:hover { background: var(--bg-hover); }
+.projectsLink:focus-visible { outline: 2px solid var(--border-focus); outline-offset: 2px; }
 .badge { margin: 0; display: flex; min-width: 0; align-items: center; gap: var(--space-2); font-size: 0.875rem; }
 .badgeName { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
 .badgeCount, .badgeStatus { flex-shrink: 0; color: var(--text-secondary); }
 .steps { margin: 0 auto; width: 100%; max-width: 1280px; padding: 0 var(--space-4) var(--space-3); }
 .main { margin: 0 auto; display: flex; width: 100%; max-width: 1280px; flex: 1; flex-direction: column; gap: var(--space-6); padding: var(--space-6) var(--space-4) 0; }
+.wide .bar, .wide .steps, .wide .main { max-width: 1680px; }
 @media (max-width: 599.95px) { .logoText, .badgeCount { display: none; } }
 @media (max-width: 899.95px) { .badgeStatus { display: none; } }
 @media (min-width: 600px) { .bar, .steps, .main { padding-left: var(--space-6); padding-right: var(--space-6); } }

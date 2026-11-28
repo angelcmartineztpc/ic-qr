@@ -1,6 +1,6 @@
-import type { TemplateInput } from "@/types";
+import type { TemplateInput } from "@/types/index.ts";
 
-import { PIECE_FONT_DIR, PIECE_FONT_FILES, pieceFont } from "../address-sans";
+import { PIECE_FONT_DIR, PIECE_FONT_FILES, pieceFont } from "../address-sans.ts";
 
 /** Variante que también imprime Estación, Sub-grupo y Concepto (muestra de plantilla alternativa). */
 export const restaurantDefault = {
