@@ -1,6 +1,8 @@
 # QR Production Generator
 
-Herramienta interna para crear piezas físicas de metal de **70 × 70 mm** con datos de restaurante, mesa y un **QR vectorial**, y exportarlas como **PDF vectorial compatible con Adobe Illustrator** (y SVG por pieza).
+Herramienta interna para crear piezas físicas de metal de **70 × 70 mm** con datos de restaurante, mesa y un **QR vectorial**, y exportarlas como **PDF vectorial compatible con Adobe Illustrator** (y SVG por pieza). Incluye además un **generador rápido de QR sueltos**, una **auditoría de QR desde PDF** y una **biblioteca de proyectos compartida** por el equipo.
+
+**Versión publicada:** https://qr-production-generator.angelcmartinez.workers.dev (Cloudflare Workers, sin contraseña: `ALLOW_UNAUTHENTICATED=true`; ver «Cloudflare Workers»).
 
 El **charter del proyecto** (objetivos, alcance, requisitos, tecnologías, riesgos y pendientes) está en [`docs/CHARTER.md`](docs/CHARTER.md). La arquitectura completa, las decisiones y el plan por fases están en [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Ese documento es normativo; su sección final, «Registro de decisiones», prevalece sobre el resto.
 
@@ -19,6 +21,11 @@ El **charter del proyecto** (objetivos, alcance, requisitos, tecnologías, riesg
 | 9 | Exportación en el servidor (`POST /api/export`) | ✓ |
 | 10 | Descarga con progreso y cancelación | ✓ |
 | — | Link estable del QR por resort y servicio (`/api/qr/{resort}/{servicio}`) | ✓ (integrado desde `qr-api-created`; ver «Link estable del QR») |
+| — | Acortador de links del menú (`/s/{código}`) y Excel actualizado | ✓ Fase A (spec 011; Fase B en Supabase solo diseñada) |
+| — | Rediseño UX/UI (`#274C69`, modo oscuro tonal) y despliegue en Cloudflare Workers con KV | ✓ publicado (spec 013) |
+| — | Inicio unificado, proyecto en curso por pestaña y biblioteca de proyectos (`/projects`) | ✓ (spec 014) |
+| — | Generador rápido de QR (`/generator`) y auditoría de QR desde PDF (`/audit`) | ✓ (en la app Next; llevados a PULSE en la spec 015) |
+| — | Módulo PULSE «QR Producción» (`pulse/`) | en curso (specs 012 y 015; falta Supabase remoto) |
 | 11–12 | Testing integral, pulido | pendiente (siguiente: **Fase 11, testing integral y endurecimiento**) |
 
 ## Requisitos
@@ -73,7 +80,7 @@ Todas están documentadas en [`.env.example`](.env.example). Las más importante
 | `AUTH_MODE` | `none` | `basic` o `proxy` (con `none` el servidor **no arranca**) |
 | `BASIC_AUTH_USER`, `BASIC_AUTH_PASSWORD_SHA256` | — | usuario y SHA-256 de la contraseña (`bun run hash-password`) |
 | `APP_ORIGINS`, `APP_ALLOWED_HOSTS` | localhost por defecto | **obligatorias** (CSRF y anti DNS-rebinding) |
-| `STORAGE_PROVIDER` | `local` | `s3` (AWS S3, Cloudflare R2, Supabase, MinIO) |
+| `STORAGE_PROVIDER` | `local` | `s3` (AWS S3, Cloudflare R2, Supabase, MinIO) o `r2` (binding de Workers) |
 | `STORAGE_PUBLIC_BASE_URL` | `http://localhost:3000/api/storage` | dominio público del bucket |
 | `NEXT_PUBLIC_QR_DOMAIN` | vacío (usa el origen de la app) | **dominio permanente** que se graba en los QR; se fija al compilar |
 
@@ -103,12 +110,14 @@ src/
   server/       solo Node: entorno, guardas HTTP, storage, Excel, PDF
   lib/resorts/  resorts, servicios y destinos del link estable del QR
   schemas/      Zod      types/  tipos de dominio      templates/  plantillas de pieza
-assets/fonts/   Gotham (no versionada) + manifest
-scripts/        utilidades (fuentes, contraseña, SheetJS)
+assets/fonts/   Gotham y Address Sans (no versionadas) + manifest
+scripts/        utilidades (fuentes, contraseña, SheetJS, fuentes embebidas para Workers)
 tests/          integración, e2e, helpers
-docs/           ARCHITECTURE.md, ILLUSTRATOR.md
-specs/          features F001–F004 (ver specs/README.md)
+docs/           CHARTER.md, ARCHITECTURE.md, ILLUSTRATOR.md
+specs/          features 001–015 y F001–F004 (ver specs/README.md)
+pulse/          módulo «QR Producción» para PULSE: Vite + CSS Modules + Supabase (ver pulse/PULSE_INTEGRATION.md)
 .specify/       Spec Kit: constitución (memory/constitution.md), plantillas y scripts
+CHANGELOG.md    bitácora de cada cambio (obligatoria, ver AGENTS.md)
 ```
 
 Las reglas de capas (por ejemplo, que `components` y `lib` no puedan importar `server`) se imponen con ESLint.
@@ -137,28 +146,32 @@ Un «Link del menú» largo produce un QR denso con módulos diminutos (a partir
 
 ## Cloudflare Workers
 
-La app también corre como Worker de Cloudflare con el adaptador [OpenNext](https://opennext.js.org/cloudflare) (`open-next.config.ts`, `wrangler.jsonc`). **Docker/Node sigue siendo la referencia**; el Worker es una segunda forma de desplegarla. Qué cambia allí:
+La app también corre como Worker de Cloudflare con el adaptador [OpenNext](https://opennext.js.org/cloudflare) (`open-next.config.ts`, `wrangler.jsonc`). **Docker/Node sigue siendo la referencia**; el Worker es una segunda forma de desplegarla.
 
-- **Almacenamiento:** `STORAGE_PROVIDER=r2` guarda los QR en el bucket R2 `QR_BUCKET` (binding, sin claves). Los archivos se sirven por `/api/storage/**`, que solo entrega claves de QR.
-- **Fuentes de las piezas:** no hay disco. Se suben una vez al prefijo privado `fonts/` del mismo bucket con `bun run cf:fonts` y el servidor las carga en memoria. Nunca son públicas. Gotham (interfaz) va dentro del build.
+**Publicada en** https://qr-production-generator.angelcmartinez.workers.dev. Tal como está `wrangler.jsonc`, **no pide contraseña** (`ALLOW_UNAUTHENTICATED=true`): sirve para enseñar el diseño, no para datos reales. Para cerrarla, quita esa variable y configura `AUTH_MODE=basic` con sus secretos (ver abajo).
+
+Qué cambia en el Worker:
+
+- **Almacenamiento:** `STORAGE_PROVIDER=r2` usa el binding `QR_BUCKET` (R2) si existe; si no, el KV `QR_KV`, que es el que usa hoy la versión publicada (el bucket R2 está comentado en `wrangler.jsonc`). Ahí viven los SVG de QR (`qr/v1/*.svg`), los links cortos (`s/v1/*.json`) y los proyectos compartidos. Los archivos se sirven por `/api/storage/**`, que solo entrega claves de QR.
+- **Fuentes de las piezas:** no hay disco. `bun run build` incrusta Address Sans en el bundle (`scripts/embed-server-fonts.mjs` → `src/server/fonts/embedded-fonts.generated.ts`, fuera de git), así que basta con haber hecho `bun run fonts:setup` antes. Con R2 también se pueden subir al prefijo privado `fonts/` con `bun run cf:fonts`. Nunca son públicas. Gotham (interfaz) va dentro del build.
 - **Importación de Excel:** sin hilos, se lee dentro de la petición; el aislamiento lo da la plataforma.
 - **Verificar un QR existente (Link del QR) no está disponible:** necesita `sharp`, que no existe en Workers. La pieza muestra un error visible y no se genera nada. Los QR nuevos, la exportación y la vista previa funcionan igual.
-- **Requisitos:** plan de pago de Workers (el paquete pesa ≈ 4.3 MB comprimido; el gratuito admite 3 MB) y las licencias de las fuentes revisadas para subirlas a Cloudflare.
+- **Licencias:** las de las fuentes deben cubrir subirlas a Cloudflare (van dentro del Worker).
 
 ```bash
 cp .dev.vars.example .dev.vars   # y pon el sha256 de tu clave
-bun run fonts:setup && bun run cf:fonts      # fuente de las piezas → R2 local simulado
+bun run fonts:setup                          # fuentes (se incrustan al compilar)
 bun run cf:build && bun run cf:preview       # http://localhost:8787 (Workers en local)
 
 # Publicar (requiere tu cuenta; no se hace desde el repositorio sin tu permiso)
 bunx wrangler login
-bunx wrangler r2 bucket create qr-production-generator-qr
-bun run cf:fonts -- --remote
-bunx wrangler secret put BASIC_AUTH_PASSWORD_SHA256   # y AUTH_MODE, BASIC_AUTH_USER, APP_ORIGINS, APP_ALLOWED_HOSTS, STORAGE_PUBLIC_BASE_URL
-bun run cf:deploy
+bun run cf:deploy                            # build + subida; imprime la URL *.workers.dev
+
+# Opcional: cerrar con contraseña
+bunx wrangler secret put BASIC_AUTH_PASSWORD_SHA256   # y AUTH_MODE, BASIC_AUTH_USER
 ```
 
-Detalle y decisiones en [`specs/009-cloudflare-workers/`](specs/009-cloudflare-workers/spec.md).
+Detalle y decisiones en [`specs/009-cloudflare-workers/`](specs/009-cloudflare-workers/spec.md) y [`specs/013-rediseno-ux-ui-y-despliegue-cloudflare/`](specs/013-rediseno-ux-ui-y-despliegue-cloudflare/spec.md) (KV y fuentes embebidas).
 
 ## Seguridad (resumen)
 
@@ -280,16 +293,28 @@ Archivos reales: copia libros de Excel 365, Google Sheets o LibreOffice en `test
 
 ## El flujo: cuatro pasos
 
-La interfaz es un **stepper**: **1 Piezas → 2 Estilo del QR → 3 Diseño → 4 Exportar**. El logotipo vuelve al Inicio, que solo sirve para retomar el proyecto abierto o empezar uno (crear, importar o abrir un `.qrproj.json`).
+La interfaz es un **stepper**: **1 Piezas → 2 Estilo del QR → 3 Diseño → 4 Exportar**. El logotipo vuelve al Inicio, que tiene siempre la misma forma: sin proyecto ofrece **+ Nueva pieza**, importar o abrir un `.qrproj.json`; con proyecto muestra su nombre, los conteos, **Continuar →** y atajos a cada paso.
+
+El proyecto en curso se guarda en el navegador (IndexedDB) y **es de cada pestaña**: recargar no lo pierde y dos pestañas no se pisan.
 
 | Paso | Ruta | Qué se hace |
 |---|---|---|
 | 1 · Piezas | `/editor` (e `/import`) | Crear o importar piezas, buscar, editar y comprobar el QR. |
 | 2 · Estilo del QR | `/style` | Forma del QR y de sus módulos, esquinas, colores y logo SVG, con vista previa en vivo. |
 | 3 · Diseño | `/preview` | Mover y redimensionar el QR y el texto, plantilla, deshacer. |
-| 4 · Exportar | `/export` | Nombre, hoja, formato (PDF y ZIP de SVG), vista de hojas y **Descargar**. |
+| 4 · Exportar | `/export` | Nombre, hoja, formato (PDF, ZIP de SVG u «Un PDF por Estación» en un ZIP), vista de hojas y **Descargar**. Al terminar, «Exportación completada» y los siguientes pasos (guardar `.qrproj`, empezar otro, volver al editor). |
 
 Cada paso termina en una barra fija con **Atrás** y **Siguiente**; los pasos 2 a 4 esperan a que haya piezas. En el móvil el Stepper se resume en «Paso N de 4».
+
+En la importación, **«Descargar plantilla»** entrega `plantilla-importacion-piezas.xlsx` con las cabeceras exactas y dos filas de ejemplo; esas filas de ejemplo se rechazan al importar («Fila de ejemplo») para que no acaben grabadas en metal.
+
+### Otras herramientas (fuera del stepper)
+
+| Ruta | Qué hace |
+|---|---|
+| `/projects` | **Biblioteca de proyectos compartida por todo el equipo** (sin dueños: la app no tiene usuarios). Gestor tipo administrador de archivos: guardar con control de revisión (409 si otra persona guardó antes), abrir, renombrar, descargar, eliminar con «Deshacer», tres vistas, búsqueda y selección múltiple. API: `/api/projects`, `/api/projects/{id}`. |
+| `/generator` | **Crear QR rápido:** un QR suelto de URL, WiFi, contacto (vCard), WhatsApp, correo o texto, con el mismo estilo del paso 2. Se descarga el SVG, que el servidor sanea y guarda por contenido (`POST /api/qr/universal`; repetir no duplica). |
+| `/audit` | **Auditar QRs desde PDF:** cada QR del PDF se lee **en el navegador** (el PDF no se sube) y el servidor solo comprueba que cada dirección abra (`POST /api/audit/validate`, con protección SSRF). Informe por página y CSV. |
 
 ### Estilo del QR (paso 2)
 
@@ -348,9 +373,17 @@ En `/preview`, **Descargar PDF**:
 
 Mientras se genera, cerrar o recargar la pestaña pide confirmación al navegador.
 
+## Módulo PULSE (`pulse/`)
+
+La misma herramienta reescrita como módulo «QR Producción» de PULSE: Vite + React 19 + CSS Modules, con el servidor en **Supabase** (Edge Functions, Storage y Postgres con RLS) en lugar de Node. Ruta `/qr-produccion`, rol «QR Producción», tres temas (Dark/Light/Sepia). Tiene su propio `package.json`; desde `pulse/`: `bun install`, `bun run test`, `bun run build`.
+
+Estado: validado contra Supabase **local**; falta Supabase remoto. Cómo llevarlo al repositorio de PULSE: [`pulse/PULSE_INTEGRATION.md`](pulse/PULSE_INTEGRATION.md). Specs: [012](specs/012-modulo-pulse/spec.md) (migración) y [015](specs/015-paridad-modulo-pulse/spec.md) (paridad con esta app: generador, auditoría y siguientes pasos).
+
 ## Spec Kit (desarrollo guiado por especificaciones)
 
-[Spec Kit](https://github.com/github/spec-kit) 1.1.1 está instalado en el repositorio para **Claude Code** (`.claude/skills/speckit-*`) y para **GitHub Copilot** (`.github/skills/speckit-*`); el default de la CLI sigue siendo Copilot (`specify integration use claude` lo cambia). La constitución del proyecto (`.specify/memory/constitution.md`) todavía es la plantilla: las reglas vigentes están en `docs/ARCHITECTURE.md`, que sigue siendo la fuente de verdad.
+[Spec Kit](https://github.com/github/spec-kit) 1.1.1 está instalado en el repositorio para **Claude Code** (`.claude/skills/speckit-*`) y para **GitHub Copilot** (`.github/skills/speckit-*`); el default de la CLI sigue siendo Copilot (`specify integration use claude` lo cambia). La constitución del proyecto está en `.specify/memory/constitution.md` (v1.3.0) y se enmienda solo con `/speckit-constitution`.
+
+**Regla permanente (ver [`AGENTS.md`](AGENTS.md)):** todo cambio, por pequeño que sea, se documenta en la spec de su feature (`specs/NNN-*/tasks.md`, y `spec.md`/`plan.md` si cambia una decisión) y con una línea en [`CHANGELOG.md`](CHANGELOG.md), en el mismo cambio que el código. Vale para personas y para cualquier agente de IA.
 
 En Claude Code, los skills son `/speckit-specify`, `/speckit-clarify`, `/speckit-plan`, `/speckit-tasks`, `/speckit-implement`, `/speckit-analyze`, `/speckit-checklist`, `/speckit-constitution`, `/speckit-converge` y `/speckit-taskstoissues`. Estado de la instalación: `specify integration status` (el aviso `unsafe-multi-install` es esperado: Copilot no está declarado compatible con otras integraciones).
 

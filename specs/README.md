@@ -15,9 +15,12 @@ Las carpetas `001`–`008` son **retrospectivas**: se escribieron el 2026-10-09 
 | [007](007-link-estable-del-qr/spec.md) | Link estable del QR por resort y servicio | — (venía de `qr-api-created`) | Implemented |
 | [008](008-plataforma-seguridad-y-despliegue/spec.md) | Entorno, guardas HTTP, autenticación, Docker, fuentes, tests | 2, 11 | Implemented |
 | [009](009-cloudflare-workers/spec.md) | Despliegue como Worker de Cloudflare (R2/KV, fuentes, Excel sin hilos) | — | Implemented & Deployed (`qr-production-generator.angelcmartinez.workers.dev`) |
+| [010](010-correcciones-revision-ux/spec.md) | Correcciones de la revisión de UX (R1–R10) | — | In progress |
 | [011](011-acortador-de-links/spec.md) | Acortador de links del menú (`/s/{código}`), Excel actualizado y diseño para Supabase | — | Fase A implementada; Fase B (Supabase) diseñada |
 | [012](012-modulo-pulse/spec.md) | Módulo PULSE «QR Producción» (`pulse/`): Vite + CSS Modules + Supabase (Edge Functions), retrospectiva | — | In progress (validado contra Supabase local; falta remoto e integración en PULSE) |
 | [013](013-rediseno-ux-ui-y-despliegue-cloudflare/spec.md) | Rediseño UX/UI unificado (4 fases, `#274C69`, modo oscuro tonal M3) y persistencia en Cloudflare Workers (`QR_KV` + fuentes embebidas) | — | Implemented & Deployed |
+| [014](014-inicio-unificado-y-proyectos-compartidos/spec.md) | Inicio unificado, proyecto en curso por pestaña y biblioteca de proyectos compartida (`/projects`) | — | Implemented |
+| [015](015-paridad-modulo-pulse/spec.md) | Paridad del módulo PULSE con la app: siguientes pasos al exportar, generador universal y auditoría desde PDF | — | In progress |
 
 ## Especificaciones anteriores (F001–F004)
 
@@ -38,4 +41,4 @@ Diferencias respecto al texto de las F00x:
 
 ## Cómo seguir
 
-Las features nuevas se crean con Spec Kit (`/speckit-specify` → `clarify` → `plan` → `tasks` → `implement`). Estas carpetas son el modelo de formato; los números continúan en `010`.
+Las features nuevas se crean con Spec Kit (`/speckit-specify` → `clarify` → `plan` → `tasks` → `implement`). Estas carpetas son el modelo de formato; los números continúan en `016`.

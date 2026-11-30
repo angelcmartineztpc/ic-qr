@@ -29,3 +29,8 @@
 - [x] T010 Actualizar `specs/README.md`, `specs/009-cloudflare-workers/spec.md` y `CHANGELOG.md`
 - [x] T011 Rediseñar flujo «Empezar de nuevo / Nuevo proyecto» con `src/components/records/StartOverDialog.tsx`, botón visible `+ Nuevo proyecto` / `Empezar de cero` en `DashboardPanel.tsx` y acción explícita en `BuilderToolbar.tsx`
 
+
+## Ajustes
+
+- [x] T012 (2026-11-30) Redespliegue de la rama `feat/generador-universal-qr` en `https://qr-production-generator.angelcmartinez.workers.dev` (versión `75b057b9`) para enseñar el diseño, sin cambios de configuración (`ALLOW_UNAUTHENTICATED=true`, KV `QR_KV`, sin R2). Verificado: `/` y `/api/health` responden 200; no se probaron generación ni storage en la versión publicada.
+- [x] T013 (2026-11-30) README actualizado: URL publicada y su acceso sin contraseña, estado de las specs 011–015, Inicio y proyecto por pestaña, `/projects`, `/generator`, `/audit`, plantilla de importación, «Un PDF por Estación», módulo `pulse/`, sección de Workers corregida (KV en vez de R2 obligatorio, fuentes incrustadas al compilar, sin la nota del plan de pago) y regla de documentación de AGENTS.md. `specs/README.md`: añadidas 010, 014 y 015.
