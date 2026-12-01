@@ -17,20 +17,25 @@ import Checkbox from "@mui/material/Checkbox";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import MenuItem from "@mui/material/MenuItem";
 import TextField from "@mui/material/TextField";
-import { useId, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useId, useMemo, useState } from "react";
 
 import { ColorField } from "@/components/qr-style/ColorField";
 import { LogoControls } from "@/components/qr-style/LogoControls";
 import { ShapePicker, type ShapeOption } from "@/components/qr-style/ShapePicker";
 import { EyeBallSwatch, EyeFrameSwatch, ModuleSwatch, OutlineSwatch } from "@/components/qr-style/swatches";
 import { Panel } from "@/components/ui/Panel";
+import { useNotify } from "@/components/ui/NotificationsProvider";
 import { postJson } from "@/lib/app/api-client";
+import { fetchProject } from "@/lib/projects/client";
+import { parseQuickFile } from "@/lib/projects/quick";
 import { describeLayoutWarning } from "@/lib/errors/messages.es";
 import { qrStyleWarnings, resolveStyleColors, styledQrNodes } from "@/lib/qr-style";
 import { renderSceneSvg } from "@/lib/svg/render-scene";
 import { DEFAULT_QR_STYLE, type QrStyle } from "@/schemas/qr-style";
 import type { HexColor } from "@/types";
 
+import { QuickSave, type QuickSaved } from "./QuickSave";
 import {
   buildPayloadString,
   DEFAULT_UNIVERSAL_DATA,
@@ -82,6 +87,30 @@ export function UniversalGeneratorScreen() {
   const [data, setData] = useState<UniversalQrData>(DEFAULT_UNIVERSAL_DATA);
   const [style, setStyle] = useState<QrStyle>(DEFAULT_QR_STYLE);
   const [showGuide, setShowGuide] = useState(true);
+  const notify = useNotify();
+  const openId = useSearchParams().get("proyecto");
+  const [saved, setSaved] = useState<QuickSaved | null>(null);
+
+  // «Proyectos → abrir» trae `?proyecto=<id>`: se carga el QR guardado (datos y estilo) para seguir editándolo.
+  useEffect(() => {
+    if (!openId) return;
+    let cancelled = false;
+    void fetchProject(openId)
+      .then(({ text, revision }) => {
+        if (cancelled) return;
+        const file = parseQuickFile(text);
+        if (!file) throw new Error("not-quick");
+        setData(file.quick.data);
+        setStyle(file.quick.style);
+        setSaved({ id: file.project.projectId, revision, name: file.project.name });
+      })
+      .catch(() => {
+        if (!cancelled) notify({ message: "No se pudo abrir ese QR guardado. Puede que ya no exista.", severity: "error", group: "persistence" });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [openId, notify]);
 
   const payload = useMemo(() => buildPayloadString(data), [data]);
   const matrix = useMemo(() => safeMatrixOf(payload), [payload]);
@@ -148,7 +177,7 @@ export function UniversalGeneratorScreen() {
               {[
                 { n: "1", title: "Qué abrirá", tip: "Elige web, Wi-Fi, WhatsApp, contacto, correo o texto libre.", shape: "rounded-l-full rounded-r-md" },
                 { n: "2", title: "Estilo y logo", tip: "Ajusta esquinas, colores con buen contraste e isotipo central.", shape: "rounded-md" },
-                { n: "3", title: "Vector (SVG)", tip: "Descárgalo al instante listo para imprenta o Illustrator.", shape: "rounded-r-full rounded-l-md" },
+                { n: "3", title: "Vector (SVG)", tip: "Descárgalo listo para imprenta o Illustrator, o guárdalo en Proyectos para reabrirlo.", shape: "rounded-r-full rounded-l-md" },
               ].map((step) => (
                 <span key={step.n} className="group relative inline-flex">
                   <button
@@ -648,6 +677,7 @@ export function UniversalGeneratorScreen() {
                   Descargar vector (SVG)
                 </Button>
               </div>
+              <QuickSave data={data} style={style} saved={saved} onSaved={setSaved} />
             </div>
 
             <div aria-live="polite" className="flex flex-col gap-2">
