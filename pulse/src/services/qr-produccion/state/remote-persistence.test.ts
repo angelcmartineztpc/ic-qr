@@ -295,7 +295,7 @@ describe("supabaseProjectTable (consultas)", () => {
   function fakeClient(result: { data: unknown; error: { code?: string; message: string } | null }, userId: string | null = "u1") {
     const calls: Array<[string, unknown[]]> = [];
     const chain: Record<string, unknown> = {};
-    for (const name of ["select", "insert", "update", "eq", "order", "limit"]) {
+    for (const name of ["select", "insert", "update", "eq", "is", "order", "limit"]) {
       chain[name] = (...args: unknown[]) => {
         calls.push([name, args]);
         return chain;
@@ -324,6 +324,7 @@ describe("supabaseProjectTable (consultas)", () => {
     const { calls, client } = fakeClient({ data: null, error: null });
     await supabaseProjectTable(client).latestMine();
     expect(calls).toContainEqual(["eq", ["owner_id", "u1"]]);
+    expect(calls).toContainEqual(["is", ["datos->>format", null]]); // un QR rápido guardado nunca se carga en el editor de placas
     expect(calls).toContainEqual(["order", ["updated_at", { ascending: false }]]);
     expect(await supabaseProjectTable(fakeClient({ data: null, error: null }, null).client).latestMine()).toBeNull();
   });

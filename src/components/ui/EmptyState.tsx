@@ -51,23 +51,6 @@ function Description({ children }: { children: ReactNode }) {
   return <p className="m-0 max-w-lg text-sm leading-relaxed text-muted sm:text-base">{children}</p>;
 }
 
-function Benefits({ children, label = "Qué incluye cada proyecto" }: { children: ReactNode; label?: string }) {
-  return (
-    <ul aria-label={label} className="m-0 flex list-none flex-wrap items-center justify-center gap-2 p-0">
-      {children}
-    </ul>
-  );
-}
-
-function BenefitItem({ children }: { children: ReactNode }) {
-  return (
-    <li className="inline-flex items-center gap-1.5 rounded-full border border-divider bg-surface-subtle px-3 py-1 text-xs font-medium text-muted">
-      <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-primary" />
-      {children}
-    </li>
-  );
-}
-
 function PrimaryAction({ children }: { children: ReactNode }) {
   return <div className="flex flex-wrap items-center justify-center gap-3 pt-1">{children}</div>;
 }
@@ -83,7 +66,7 @@ function SecondaryActions({ label, children }: { label?: string; children: React
 
 /**
  * Componente compuesto de estado vacío (First-Use Empty State) siguiendo Material Design 3 y `vercel-composition-patterns`.
- * Evita props booleanas: cada pantalla compone exactamente las piezas que necesita (Visual, Header, Benefits, PrimaryAction, SecondaryActions).
+ * Evita props booleanas: cada pantalla compone exactamente las piezas que necesita (Visual, Header, PrimaryAction, SecondaryActions).
  */
 export const EmptyState = {
   Root,
@@ -91,8 +74,6 @@ export const EmptyState = {
   Header,
   Title,
   Description,
-  Benefits,
-  BenefitItem,
   PrimaryAction,
   SecondaryActions,
 };

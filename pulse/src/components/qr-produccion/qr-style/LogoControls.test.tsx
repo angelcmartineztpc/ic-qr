@@ -30,4 +30,18 @@ describe("controles del logo", () => {
     await waitFor(() => expect(onChange).toHaveBeenCalledTimes(1));
     expect(onChange.mock.calls[0]?.[0]).toMatchObject({ sizePct: 12, fileName: "nuevo.svg" });
   });
+
+  it("ofrece los seis logos predeterminados, incluidos Fundación y Palace Contigo, y sube el elegido con su nombre", async () => {
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10"/></svg>';
+    const fetchMock = vi.fn((url: string) => Promise.resolve(url.endsWith(".svg") ? new Response(svg, { status: 200 }) : new Response(JSON.stringify({ geometry }), { status: 200, headers: { "Content-Type": "application/json" } })));
+    vi.stubGlobal("fetch", fetchMock);
+    const onChange = vi.fn();
+    render(<LogoControls logo={null} disabled={false} onChange={onChange} />);
+    const group = screen.getByRole("group", { name: "Iconos predeterminados" });
+    expect(Array.from(group.querySelectorAll("button")).map((b) => b.getAttribute("aria-label"))).toEqual(["Baglioni", "Corona Palace", "Le Blanc", "Palace Elite", "Fundación", "Palace Contigo"]);
+
+    await userEvent.setup().click(screen.getByRole("button", { name: "Fundación" }));
+    await waitFor(() => expect(onChange).toHaveBeenCalledTimes(1));
+    expect(onChange.mock.calls[0]?.[0]).toMatchObject({ fileName: "Fundacion.svg" });
+  });
 });

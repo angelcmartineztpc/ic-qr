@@ -93,7 +93,7 @@ export function StartOverDialog({
             className="!rounded-full !border-divider !px-4"
             autoFocus
           >
-            Cancelar
+            Mantener proyecto
           </Button>
         }
       >
@@ -103,7 +103,7 @@ export function StartOverDialog({
           color="primary"
           className="!rounded-full !px-5"
         >
-          Sí, empezar de nuevo
+          Empezar desde cero
         </Button>
       </ModalLayout.Footer>
     </Dialog>

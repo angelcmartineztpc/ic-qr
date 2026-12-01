@@ -20,7 +20,7 @@ Salida de producción exacta: piezas vectoriales idénticas al formato de refere
 
 ## Operating Context
 
-Flujo en tres pasos: Piezas → Diseño → Exportar. Importación de Excel/CSV (rechaza archivos incompatibles), editor visual de posición, exportación en servidor con progreso y cancelación.
+Flujo en cuatro pasos: Piezas → Estilo del QR → Diseño → Exportar. Importación de Excel/CSV (rechaza archivos incompatibles), editor visual de posición, exportación en servidor con progreso y cancelación.
 
 ## Capabilities and Constraints
 

@@ -37,6 +37,8 @@ export interface ProjectSummary {
   id: string;
   nombre: string;
   piezas: number;
+  /** «rapido» = QR rápido guardado (cuenta como 1 pieza); ausente = proyecto de placas. */
+  tipo?: "rapido";
   /** Del propietario es la persona que llama; si no, es del equipo. */
   esMio: boolean;
   updatedAt: string;
@@ -282,7 +284,7 @@ export function supabaseProjectTable(client: Pick<SupabaseClient, "from" | "auth
     async list() {
       const { data, error } = await client.rpc("qr_proyectos_resumen");
       if (error) throw new Error(error.message);
-      return ((data ?? []) as Array<{ id: string; nombre: string; piezas: number; es_mio: boolean; updated_at: string }>).map((r) => ({ id: r.id, nombre: r.nombre, piezas: r.piezas, esMio: r.es_mio, updatedAt: r.updated_at }));
+      return ((data ?? []) as Array<{ id: string; nombre: string; piezas: number; tipo?: string; es_mio: boolean; updated_at: string }>).map((r) => ({ id: r.id, nombre: r.nombre, piezas: r.piezas, ...(r.tipo === "rapido" ? { tipo: "rapido" as const } : {}), esMio: r.es_mio, updatedAt: r.updated_at }));
     },
     async rename(id, nombre) {
       const { error } = await client.rpc("qr_proyecto_renombrar", { p_id: id, p_nombre: nombre });
@@ -304,7 +306,8 @@ export function supabaseProjectTable(client: Pick<SupabaseClient, "from" | "auth
       const { data: session } = await client.auth.getSession();
       const userId = session.session?.user.id;
       if (!userId) return null;
-      const { data, error } = await table().select(COLUMNS).eq("owner_id", userId).order("updated_at", { ascending: false }).limit(1).maybeSingle();
+      // El editor de placas no puede abrir un QR rápido: se excluyen las filas con `datos.format` (las de placas no lo tienen).
+      const { data, error } = await table().select(COLUMNS).eq("owner_id", userId).is("datos->>format", null).order("updated_at", { ascending: false }).limit(1).maybeSingle();
       if (error) throw new Error(error.message);
       return data as ProjectRow | null;
     },

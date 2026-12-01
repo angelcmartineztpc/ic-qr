@@ -1,6 +1,7 @@
 "use client";
 
 import AutoAwesomeOutlinedIcon from "@mui/icons-material/AutoAwesomeOutlined";
+import FactCheckOutlinedIcon from "@mui/icons-material/FactCheckOutlined";
 import FolderOpenIcon from "@mui/icons-material/FolderOpen";
 import HomeOutlinedIcon from "@mui/icons-material/HomeOutlined";
 import QrCode2Icon from "@mui/icons-material/QrCode2";
@@ -54,7 +55,8 @@ function ProjectBadge() {
   return (
     <Tooltip title={tooltipText} arrow>
       <p
-        className="m-0 inline-flex min-w-0 items-center gap-2 rounded-lg border border-divider bg-surface-subtle px-2.5 py-1 text-xs"
+        tabIndex={0}
+        className="m-0 inline-flex min-w-0 max-w-full items-center gap-2 rounded-lg border border-divider bg-surface-subtle px-2.5 py-1 text-xs focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         data-testid="project-badge"
       >
         <span className="truncate font-semibold text-foreground">{name || "Proyecto sin nombre"}</span>
@@ -89,8 +91,9 @@ export function AppShell({ children, step }: { children: ReactNode; step?: StepI
   const isHome = pathname === "/";
   const isGenerator = pathname === "/generator";
   const isProjects = pathname === "/projects";
-  /** El gestor de proyectos aprovecha pantallas anchas (como la ventana de un gestor de archivos); el resto de pantallas conserva su ancho. */
-  const maxW = isProjects ? "max-w-[1680px]" : "max-w-screen-xl";
+  const isAudit = pathname === "/audit";
+  /** Mismo ancho y márgenes en todas las pantallas (Proyectos incluida). */
+  const maxW = "max-w-screen-xl";
 
   return (
     <div className="flex min-h-dvh flex-col bg-background text-foreground">
@@ -98,8 +101,8 @@ export function AppShell({ children, step }: { children: ReactNode; step?: StepI
         Saltar al contenido
       </a>
       <header className="sticky top-0 z-20 border-b border-divider bg-surface/95 backdrop-blur">
-        <div className={`mx-auto flex w-full ${maxW} items-center justify-between gap-4 px-4 py-2 sm:px-6`}>
-          <div className="flex items-center gap-2 sm:gap-3">
+        <div className={`mx-auto flex w-full ${maxW} flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2 sm:px-6`}>
+          <div className="flex min-w-0 flex-wrap items-center gap-2 sm:gap-3">
             <Link
               href="/"
               className="flex min-h-9 min-w-9 shrink-0 items-center gap-2 rounded-lg text-inherit no-underline transition-opacity hover:opacity-85"
@@ -108,43 +111,57 @@ export function AppShell({ children, step }: { children: ReactNode; step?: StepI
               <QrCode2Icon color="primary" fontSize="small" />
               <span className="text-sm font-bold tracking-tight max-sm:hidden">QR Production Generator</span>
             </Link>
-            <span className="h-4 w-px bg-divider" aria-hidden="true" />
-            <Link
-              href="/"
-              aria-current={isHome ? "page" : undefined}
-              className={`inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold no-underline transition-colors ${
-                isHome
-                  ? "bg-primary/12 text-primary ring-1 ring-primary/25"
-                  : "text-muted hover:bg-surface-subtle hover:text-foreground"
-              }`}
-            >
-              <HomeOutlinedIcon sx={{ fontSize: 16 }} />
-              <span>Inicio</span>
-            </Link>
-            <Link
-              href={"/generator" as Route}
-              aria-current={isGenerator ? "page" : undefined}
-              className={`inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold no-underline transition-colors ${
-                isGenerator
-                  ? "bg-primary/12 text-primary ring-1 ring-primary/25"
-                  : "text-muted hover:bg-surface-subtle hover:text-foreground"
-              }`}
-            >
-              <AutoAwesomeOutlinedIcon sx={{ fontSize: 16 }} />
-              <span>Crear QR Rápido</span>
-            </Link>
-            <Link
-              href={"/projects" as Route}
-              aria-current={isProjects ? "page" : undefined}
-              className={`inline-flex min-h-8 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold no-underline transition-colors ${
-                isProjects
-                  ? "bg-primary/12 text-primary ring-1 ring-primary/25"
-                  : "text-muted hover:bg-surface-subtle hover:text-foreground"
-              }`}
-            >
-              <FolderOpenIcon sx={{ fontSize: 16 }} />
-              <span>Proyectos</span>
-            </Link>
+            <span className="h-4 w-px shrink-0 bg-divider max-sm:hidden" aria-hidden="true" />
+            <nav aria-label="Navegación principal" className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+              <Link
+                href="/"
+                aria-current={isHome ? "page" : undefined}
+                className={`inline-flex min-h-8 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold no-underline transition-colors ${
+                  isHome
+                    ? "bg-primary/12 text-primary ring-1 ring-primary/25"
+                    : "text-muted hover:bg-surface-subtle hover:text-foreground"
+                }`}
+              >
+                <HomeOutlinedIcon sx={{ fontSize: 16 }} />
+                <span>Inicio</span>
+              </Link>
+              <Link
+                href={"/generator" as Route}
+                aria-current={isGenerator ? "page" : undefined}
+                className={`inline-flex min-h-8 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold no-underline transition-colors ${
+                  isGenerator
+                    ? "bg-primary/12 text-primary ring-1 ring-primary/25"
+                    : "text-muted hover:bg-surface-subtle hover:text-foreground"
+                }`}
+              >
+                <AutoAwesomeOutlinedIcon sx={{ fontSize: 16 }} />
+                <span>Crear QR rápido</span>
+              </Link>
+              <Link
+                href={"/projects" as Route}
+                aria-current={isProjects ? "page" : undefined}
+                className={`inline-flex min-h-8 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold no-underline transition-colors ${
+                  isProjects
+                    ? "bg-primary/12 text-primary ring-1 ring-primary/25"
+                    : "text-muted hover:bg-surface-subtle hover:text-foreground"
+                }`}
+              >
+                <FolderOpenIcon sx={{ fontSize: 16 }} />
+                <span>Proyectos</span>
+              </Link>
+              <Link
+                href={"/audit" as Route}
+                aria-current={isAudit ? "page" : undefined}
+                className={`inline-flex min-h-8 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold no-underline transition-colors ${
+                  isAudit
+                    ? "bg-primary/12 text-primary ring-1 ring-primary/25"
+                    : "text-muted hover:bg-surface-subtle hover:text-foreground"
+                }`}
+              >
+                <FactCheckOutlinedIcon sx={{ fontSize: 16 }} />
+                <span>Auditar QRs</span>
+              </Link>
+            </nav>
           </div>
           <ProjectBadge />
         </div>

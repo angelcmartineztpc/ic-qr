@@ -1,0 +1,11 @@
+{
+  "id": "8240fccc",
+  "operation": "discard",
+  "variantId": null,
+  "result": {
+    "handled": true,
+    "file": "src/components/universal-qr/UniversalGeneratorScreen.tsx",
+    "carbonize": false
+  },
+  "completedAt": "2026-12-01T20:16:50.462Z"
+}

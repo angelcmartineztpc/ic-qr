@@ -5,7 +5,7 @@ import type { PageRead } from "./models";
 
 const ZOOM = 3; // 216 dpi: suficiente para QR impresos
 const RETRY_ZOOM = 5; // segundo intento para QR difíciles
-const MAX_SIDE_PX = 6000; // piezas de gran formato
+export const MAX_SIDE_PX = 6000; // piezas de gran formato
 const QUIET_ZONE_PX = 120;
 
 const READER_OPTIONS: ReaderOptions = { formats: ["QRCode"], tryHarder: true, tryInvert: true, tryRotate: true, tryDownscale: true, maxNumberOfSymbols: 32, returnErrors: true };
@@ -42,7 +42,7 @@ function withQuietZone(src: Raster): Raster {
 }
 
 /** (contenidos decodificados, QR detectados sin decodificar) con la imagen tal cual y con zona silenciosa. */
-async function decode(raster: Raster): Promise<{ found: string[]; undecoded: number }> {
+export async function decode(raster: Raster): Promise<{ found: string[]; undecoded: number }> {
   const found = new Set<string>();
   let undecoded = 0;
   for (const image of [raster, withQuietZone(raster)]) {

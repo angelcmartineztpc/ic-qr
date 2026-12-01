@@ -6,7 +6,11 @@ export interface LibraryProject {
   name: string;
   pieces: number;
   updatedAt: string;
+  /** Quién guardó por última vez; ausente mientras la app no tenga identidad (ver `ProjectSummary`). */
+  updatedBy?: string;
   revision: number;
+  /** «quick» = QR rápido guardado; ausente = proyecto de placas. */
+  kind?: "quick";
 }
 
 async function call(url: string, init?: RequestInit): Promise<Response> {

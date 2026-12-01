@@ -7,6 +7,21 @@ const VIEWS: readonly ViewMode[] = ["grid", "list", "table"];
 /** Lo que viene del almacenamiento no es de fiar: cualquier valor desconocido cae a la cuadrícula. */
 export const parseView = (value: string | null | undefined): ViewMode => VIEWS.find((v) => v === value) ?? "grid";
 
+/** «12 piezas» para placas; «QR rápido» para un QR guardado desde Crear QR rápido. */
+export const sizeLabel = (p: { pieces: number; kind?: string }) => (p.kind === "quick" ? "QR rápido" : `${p.pieces.toLocaleString("es-MX")} ${p.pieces === 1 ? "pieza" : "piezas"}`);
+
+/** Tipo en palabras, para la columna «Tipo» de la vista de detalles. */
+export const typeLabel = (p: { kind?: string }) => (p.kind === "quick" ? "QR rápido" : "Proyecto de placas");
+
+/** Contenido de la entrada: «12 piezas» o «1 QR». */
+export const contentLabel = (p: { pieces: number; kind?: string }) => (p.kind === "quick" ? "1 QR" : `${p.pieces.toLocaleString("es-MX")} ${p.pieces === 1 ? "pieza" : "piezas"}`);
+
+/** Fecha y hora del último cambio, como en un gestor de archivos; "" si la fecha no es válida. */
+export function lastChangeLabel(iso: string): string {
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime()) ? "" : date.toLocaleString("es-MX", { dateStyle: "medium", timeStyle: "short" });
+}
+
 export const projectLabel = (project: { name: string }) => project.name || "Proyecto sin nombre";
 
 export type RecencyKey = "today" | "week" | "month" | "older";

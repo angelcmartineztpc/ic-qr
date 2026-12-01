@@ -1,0 +1,11 @@
+{
+  "id": "bad4c64a",
+  "operation": "accept",
+  "variantId": "1",
+  "result": {
+    "handled": true,
+    "file": "src/components/universal-qr/UniversalGeneratorScreen.tsx",
+    "carbonize": false
+  },
+  "completedAt": "2026-12-01T20:30:54.526Z"
+}

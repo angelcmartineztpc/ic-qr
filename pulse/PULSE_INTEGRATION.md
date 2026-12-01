@@ -16,8 +16,8 @@ Desde `pulse/` en este repo:
 
 ```bash
 bun install
-bun run lint          # 0 errores (hoy quedan 16 advertencias de fast-refresh/deps, no bloquean)
-bun run test          # 106 archivos, 1159 pruebas
+bun run lint          # 0 errores (hoy quedan 15 advertencias de fast-refresh/deps, no bloquean)
+bun run test          # 107 archivos, 1182 pruebas
 bun run build         # tsc -b + tsc -p tsconfig.qr.json + vite build
 bun run verify:edge   # deno check de las 7 Edge Functions, sin empaquetar
 bun run test:db       # requiere Docker + `supabase start` (SQL/RLS y funciones contra Supabase local)
@@ -45,10 +45,12 @@ Nunca trabajes en `main`. Nada de `git push --force`.
 | `src/pages/qr-produccion/` | `src/pages/qr-produccion/` |
 | `src/components/qr-produccion/` | `src/components/qr-produccion/` |
 | `src/services/qr-produccion/` | `src/services/qr-produccion/` |
+| `src/assets/qr-logos/` | `src/assets/qr-logos/` (los seis logos predeterminados del QR; Vite los emite como archivos del propio origen, sin tocar la CSP) |
 | `supabase/functions/qr-*/` | `supabase/functions/qr-*/` |
 | `supabase/functions/_shared/*.ts` | `supabase/functions/_shared/` (**ver Paso 3: no sobrescribas a ciegas**) |
 | `supabase/functions/import_map.json` | se **fusiona** con el de PULSE (Paso 3) |
 | `supabase/migrations/20261128000000_qr_proyectos_biblioteca.sql` | `supabase/migrations/` (nueva) |
+| `supabase/migrations/20261201000000_qr_proyectos_tipo_rapido.sql` | `supabase/migrations/` (nueva; guardar «QR rápido» en Proyectos) |
 | Bloque «Tipos del módulo QR Producción» de `src/types/index.ts` | se **reemplaza** el bloque equivalente en `src/types/index.ts` de PULSE |
 
 **No se copia (arnés, PULSE ya tiene el suyo):**
@@ -62,7 +64,7 @@ Copia con `rsync` en modo prueba primero y **revisa la lista** antes de quitar `
 
 ```bash
 A=../ic-qr-integracion/pulse   # ajusta la ruta
-for d in src/pages/qr-produccion src/components/qr-produccion src/services/qr-produccion; do
+for d in src/pages/qr-produccion src/components/qr-produccion src/services/qr-produccion src/assets/qr-logos; do
   rsync -av --delete --dry-run "$A/$d/" "$d/"
 done
 ```
@@ -149,7 +151,10 @@ A mano, con `npm run dev` y Supabase **local** (nunca producción):
 - [ ] Temas **dark**, **light** y **sepia**; ancho de **320 px**; navegación con teclado.
 - [ ] Exportar un PDF y leer el QR con un teléfono; al terminar aparece «Exportación completada» con los siguientes pasos.
 - [ ] **QR rápido** (`/qr-produccion/generador`): crear uno de WiFi y uno de link, descargar el SVG y leerlo con un teléfono.
-- [ ] **Auditar** (`/qr-produccion/auditar`): subir un PDF exportado; todas las páginas salen «OK» y el CSV se descarga.
+- [ ] **QR rápido guardado**: en el generador, escribe un nombre y «Guardar en Proyectos»; aparece en Proyectos como «QR rápido» (en detalles: Tipo «QR rápido», Contenido «1 QR»); ábrelo desde ahí (carga datos y estilo en el generador), cambia algo y «Actualizar en Proyectos». Con la migración `…tipo_rapido` sin aplicar saldría «0 piezas». El editor de placas no debe cargarlo como «proyecto más reciente».
+- [ ] **Logos predeterminados** (estilo del QR y generador): los seis (Baglioni, Corona Palace, Le Blanc, Palace Elite, Fundación, Palace Contigo) se suben y se dibujan al centro; confirma que la Edge Function `qr-logo` acepta `Fundacion.svg` y `Palace Contigo.svg`.
+- [ ] **Barra superior**: «Auditar QRs» abre la auditoría; el Inicio (tarjetas) aún no tiene ruta en el arnés.
+- [ ] **Auditar** (`/qr-produccion/auditar`): sube un PDF exportado **y también una imagen PNG/JPG con un QR**; en el PDF todas las páginas salen «OK» y el CSV se descarga.
       Con un PDF sin QR, la página sale «Sin QR». En la pestaña de red, el PDF **no** se sube (solo viajan las URL).
 
 ## Paso 6 · PR
@@ -160,6 +165,9 @@ A mano, con `npm run dev` y Supabase **local** (nunca producción):
 - Descripción del PR: contexto, qué cambió, cómo se probó, **qué no se pudo probar**, riesgos y **orden de despliegue**:
   1. Persona autorizada aplica `20261128000000_qr_proyectos_biblioteca.sql` en el SQL Editor (trae `ROLLBACK`
      comentado) y verifica con `SELECT * FROM public.qr_proyectos_resumen() LIMIT 1;` como usuario con rol.
+     Después, `20261201000000_qr_proyectos_tipo_rapido.sql` (añade `tipo` a esa función; también con `ROLLBACK`
+     comentado) y verifica que `SELECT tipo FROM public.qr_proyectos_resumen() LIMIT 1;` devuelve `placas` o `rapido`.
+     Sin esta segunda, un QR rápido guardado aparece en Proyectos como «0 piezas».
   2. Desplegar las Edge Functions `qr-*` (con el cambio de `verify_jwt`).
   3. Desplegar el frontend (CI → `gh-cd.yml` con aprobación humana). **Un agente no despliega.**
 

@@ -56,6 +56,21 @@ export const projectName = (project: ProjectSummary) => project.nombre || "Proye
 
 export const piecesLabel = (n: number) => `${n.toLocaleString("es-MX")} ${n === 1 ? "pieza" : "piezas"}`;
 
+/** Lo que cuenta un proyecto en la lista: «N piezas», o «QR rápido» si es un QR suelto guardado. */
+/** Tipo en palabras, para la columna «Tipo» de la vista de detalles. */
+export const typeLabel = (project: Pick<ProjectSummary, "tipo">) => (project.tipo === "rapido" ? "QR rápido" : "Proyecto de placas");
+
+/** Contenido de la entrada: «12 piezas» o «1 QR». */
+export const contentLabel = (project: Pick<ProjectSummary, "piezas" | "tipo">) => (project.tipo === "rapido" ? "1 QR" : piecesLabel(project.piezas));
+
+/** Fecha y hora del último cambio, como en un gestor de archivos; "" si la fecha no es válida. */
+export function lastChangeLabel(iso: string): string {
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime()) ? "" : date.toLocaleString("es-MX", { dateStyle: "medium", timeStyle: "short" });
+}
+
+export const sizeLabel = (project: Pick<ProjectSummary, "piezas" | "tipo">) => (project.tipo === "rapido" ? "QR rápido" : piecesLabel(project.piezas));
+
 // ---------- vistas, URL y agrupación (gestor de proyectos) ----------
 
 export type ViewMode = "grid" | "list" | "table";

@@ -17,20 +17,25 @@ import Checkbox from "@mui/material/Checkbox";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import MenuItem from "@mui/material/MenuItem";
 import TextField from "@mui/material/TextField";
-import { useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { useEffect, useId, useMemo, useState } from "react";
 
 import { ColorField } from "@/components/qr-style/ColorField";
 import { LogoControls } from "@/components/qr-style/LogoControls";
 import { ShapePicker, type ShapeOption } from "@/components/qr-style/ShapePicker";
 import { EyeBallSwatch, EyeFrameSwatch, ModuleSwatch, OutlineSwatch } from "@/components/qr-style/swatches";
 import { Panel } from "@/components/ui/Panel";
+import { useNotify } from "@/components/ui/NotificationsProvider";
 import { postJson } from "@/lib/app/api-client";
+import { fetchProject } from "@/lib/projects/client";
+import { parseQuickFile } from "@/lib/projects/quick";
 import { describeLayoutWarning } from "@/lib/errors/messages.es";
 import { qrStyleWarnings, resolveStyleColors, styledQrNodes } from "@/lib/qr-style";
 import { renderSceneSvg } from "@/lib/svg/render-scene";
 import { DEFAULT_QR_STYLE, type QrStyle } from "@/schemas/qr-style";
 import type { HexColor } from "@/types";
 
+import { QuickSave, type QuickSaved } from "./QuickSave";
 import {
   buildPayloadString,
   DEFAULT_UNIVERSAL_DATA,
@@ -64,6 +69,7 @@ const EYE_BALLS: ShapeOption<QrStyle["eyeBall"]>[] = (["square", "rounded", "cir
 }));
 
 const PREVIEW_MM = 50;
+const BASE_COLORS = { dark: "#000000" as HexColor, light: "#FFFFFF" as HexColor };
 
 const PAYLOAD_TYPES: { id: QrPayloadType; label: string; hint: string; icon: React.ReactNode }[] = [
   { id: "url", label: "Página Web", hint: "Menú, sitio o documento", icon: <LinkIcon fontSize="small" /> },
@@ -77,15 +83,39 @@ const PAYLOAD_TYPES: { id: QrPayloadType; label: string; hint: string; icon: Rea
 const svgDataUrl = (svg: string) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 
 export function UniversalGeneratorScreen() {
+  const guideId = useId();
   const [data, setData] = useState<UniversalQrData>(DEFAULT_UNIVERSAL_DATA);
   const [style, setStyle] = useState<QrStyle>(DEFAULT_QR_STYLE);
   const [showGuide, setShowGuide] = useState(true);
+  const notify = useNotify();
+  const openId = useSearchParams().get("proyecto");
+  const [saved, setSaved] = useState<QuickSaved | null>(null);
+
+  // «Proyectos → abrir» trae `?proyecto=<id>`: se carga el QR guardado (datos y estilo) para seguir editándolo.
+  useEffect(() => {
+    if (!openId) return;
+    let cancelled = false;
+    void fetchProject(openId)
+      .then(({ text, revision }) => {
+        if (cancelled) return;
+        const file = parseQuickFile(text);
+        if (!file) throw new Error("not-quick");
+        setData(file.quick.data);
+        setStyle(file.quick.style);
+        setSaved({ id: file.project.projectId, revision, name: file.project.name });
+      })
+      .catch(() => {
+        if (!cancelled) notify({ message: "No se pudo abrir ese QR guardado. Puede que ya no exista.", severity: "error", group: "persistence" });
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [openId, notify]);
 
   const payload = useMemo(() => buildPayloadString(data), [data]);
   const matrix = useMemo(() => safeMatrixOf(payload), [payload]);
 
-  const baseColors = { dark: "#000000" as HexColor, light: "#FFFFFF" as HexColor };
-  const colors = useMemo(() => resolveStyleColors(style, baseColors), [style]);
+  const colors = useMemo(() => resolveStyleColors(style, BASE_COLORS), [style]);
   const warnings = useMemo(() => qrStyleWarnings(style, colors, matrix.length), [style, colors, matrix.length]);
 
   const updateStyle = (patch: Partial<QrStyle>) => setStyle((prev) => ({ ...prev, ...patch }));
@@ -98,7 +128,7 @@ export function UniversalGeneratorScreen() {
       matrix,
       quietZoneModules: 4,
       style,
-      base: baseColors,
+      base: BASE_COLORS,
       includeBackground: true,
     });
     return renderSceneSvg(
@@ -120,7 +150,7 @@ export function UniversalGeneratorScreen() {
     a.href = url;
     a.download = `qr-${data.type}.svg`;
     a.click();
-    URL.revokeObjectURL(url);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     // Se archiva igual que los QR de producción; si falla, la descarga ya se hizo.
     void postJson("/api/qr/universal", { svg: sceneSvg, kind: data.type }).catch(() => undefined);
   };
@@ -131,61 +161,61 @@ export function UniversalGeneratorScreen() {
     <div className="flex flex-col gap-5 pb-10">
       {/* GUÍA RÁPIDA DE USO (SIMPLE Y ACCESIBLE) */}
       {showGuide ? (
+
+
+
         <section
           aria-label="Guía rápida de uso"
-          className="rounded-t-[28px] rounded-b-xl border border-divider bg-surface p-4 sm:p-5 shadow-2xs"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-t-[28px] rounded-b-xl border border-divider bg-surface px-5 py-3"
         >
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-divider">
-            <div className="flex items-center gap-2">
-              <HelpOutlineIcon color="primary" fontSize="small" />
-              <h2 className="m-0 text-sm font-bold text-foreground">¿Cómo funciona? Crea tu QR en 3 pasos sencillos</h2>
-            </div>
-            <Button
-              size="small"
-              variant="text"
-              color="inherit"
-              onClick={() => setShowGuide(false)}
-              className="!rounded-full !text-xs !text-muted hover:!text-foreground"
-            >
-              Ocultar guía
-            </Button>
-          </div>
-          <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-3">
-            <div className="flex items-start gap-3">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-white">
-                1
-              </span>
-              <div>
-                <p className="m-0 text-sm font-bold text-foreground">Elige qué abrirá el QR</p>
-                <p className="m-0 mt-0.5 text-xs text-muted leading-relaxed">
-                  Selecciona si quieres llevar a una página web, compartir el Wi-Fi, abrir un chat de WhatsApp o guardar un contacto.
-                </p>
-              </div>
-            </div>
-            <div className="flex items-start gap-3">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-white">
-                2
-              </span>
-              <div>
-                <p className="m-0 text-sm font-bold text-foreground">Personaliza estilo, color y logo</p>
-                <p className="m-0 mt-0.5 text-xs text-muted leading-relaxed">
-                  Ajusta la geometría de las esquinas, los colores y el isotipo central igual que en el resto de tus piezas.
-                </p>
-              </div>
-            </div>
-            <div className="flex items-start gap-3">
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-xs font-bold text-white">
-                3
-              </span>
-              <div>
-                <p className="m-0 text-sm font-bold text-foreground">Descárgalo al instante</p>
-                <p className="m-0 mt-0.5 text-xs text-muted leading-relaxed">
-                  Bájalo como <strong>Vector (SVG)</strong>: líneas vectoriales listas para imprenta, grabado o Illustrator.
-                </p>
-              </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground">
+              <HelpOutlineIcon color="primary" sx={{ fontSize: 18 }} />
+              <span>¿Cómo funciona?</span>
+            </span>
+            <div className="flex flex-wrap items-center gap-0.5">
+              {[
+                { n: "1", title: "Qué abrirá", tip: "Elige web, Wi-Fi, WhatsApp, contacto, correo o texto libre.", shape: "rounded-l-full rounded-r-md" },
+                { n: "2", title: "Estilo y logo", tip: "Ajusta esquinas, colores con buen contraste e isotipo central.", shape: "rounded-md" },
+                { n: "3", title: "Vector (SVG)", tip: "Descárgalo listo para imprenta o Illustrator, o guárdalo en Proyectos para reabrirlo.", shape: "rounded-r-full rounded-l-md" },
+              ].map((step) => (
+                <span key={step.n} className="group relative inline-flex">
+                  <button
+                    type="button"
+                    aria-describedby={`${guideId}-${step.n}`}
+                    className={`inline-flex items-center gap-1.5 border border-divider bg-surface-subtle px-3.5 py-1.5 text-xs font-medium text-foreground transition-colors hover:rounded-full hover:border-primary hover:bg-primary/10 active:scale-[0.98] ${step.shape}`}
+                  >
+                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary-solid text-xs font-bold text-white">
+                      {step.n}
+                    </span>
+                    {step.title}
+                  </button>
+                  <span
+                    id={`${guideId}-${step.n}`}
+                    role="tooltip"
+                    className={`invisible pointer-events-none absolute top-full z-30 mt-2 w-52 sm:w-60 translate-y-1 rounded-t-[20px] rounded-b-lg border border-divider bg-surface-elevated p-3 text-xs leading-relaxed text-foreground opacity-0 shadow-lg transition-[opacity,transform,visibility] duration-150 group-hover:visible group-hover:pointer-events-auto group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:pointer-events-auto group-focus-within:translate-y-0 group-focus-within:opacity-100 ${
+                      step.n === "3" ? "right-0 sm:left-0 sm:right-auto" : "left-0"
+                    }`}
+                  >
+                    {step.tip}
+                  </span>
+                </span>
+              ))}
             </div>
           </div>
+          <Button
+            size="small"
+            variant="text"
+            color="inherit"
+            onClick={() => setShowGuide(false)}
+            className="!min-h-8 !rounded-full !px-3 !text-xs !text-muted hover:!text-foreground"
+          >
+            Ocultar
+          </Button>
         </section>
+
+
+
       ) : (
         <div className="flex justify-end">
           <Button
@@ -210,7 +240,7 @@ export function UniversalGeneratorScreen() {
             description="Selecciona una opción y escribe la información abajo. El código QR se actualiza solo mientras escribes."
           >
             <div
-              role="radiogroup"
+              role="group"
               aria-label="Tipo de código QR"
               className="grid grid-cols-2 gap-2.5 sm:grid-cols-3"
             >
@@ -219,8 +249,7 @@ export function UniversalGeneratorScreen() {
                 return (
                   <ButtonBase
                     key={item.id}
-                    role="radio"
-                    aria-checked={selected}
+                    aria-pressed={selected}
                     onClick={() => setData((prev) => ({ ...prev, type: item.id }))}
                     className={`!flex !min-h-[5.5rem] !flex-col !items-start !justify-between !gap-2 !rounded-xl !border !p-3.5 !text-left transition-colors ${
                       selected
@@ -231,7 +260,7 @@ export function UniversalGeneratorScreen() {
                     <span
                       aria-hidden="true"
                       className={`flex h-8 w-8 items-center justify-center rounded-lg ${
-                        selected ? "bg-primary text-white" : "bg-surface-subtle text-foreground"
+                        selected ? "bg-primary-solid text-white" : "bg-surface-subtle text-foreground"
                       }`}
                     >
                       {item.icon}
@@ -248,11 +277,14 @@ export function UniversalGeneratorScreen() {
             <div className="mt-2 flex flex-col gap-3 border-t border-divider pt-4">
               {data.type === "url" ? (
                 <TextField
+                  name="qr-url"
                   label="Dirección de la página web (Link)"
                   placeholder="https://ejemplo.com/menu"
                   value={data.url}
                   onChange={(e) => setData((prev) => ({ ...prev, url: e.target.value }))}
                   type="url"
+                  autoComplete="off"
+                  slotProps={{ htmlInput: { spellCheck: false } }}
                   fullWidth
                   size="small"
                   helperText="Pega aquí el link de tu menú, página o documento."
@@ -262,14 +294,18 @@ export function UniversalGeneratorScreen() {
               {data.type === "wifi" ? (
                 <div className="grid gap-3 sm:grid-cols-2">
                   <TextField
+                    name="wifi-ssid"
                     label="Nombre de la red Wi-Fi"
                     placeholder="Ej. Invitados_Hotel"
                     value={data.wifi.ssid}
                     onChange={(e) => setData((prev) => ({ ...prev, wifi: { ...prev.wifi, ssid: e.target.value } }))}
+                    autoComplete="off"
+                    slotProps={{ htmlInput: { spellCheck: false } }}
                     size="small"
                     fullWidth
                   />
                   <TextField
+                    name="wifi-encryption"
                     select
                     label="¿Tiene contraseña?"
                     value={data.wifi.encryption}
@@ -288,6 +324,7 @@ export function UniversalGeneratorScreen() {
                   </TextField>
                   {data.wifi.encryption !== "nopass" ? (
                     <TextField
+                      name="wifi-password"
                       label="Contraseña del Wi-Fi"
                       type="text"
                       placeholder="Escribe la contraseña exacta"
@@ -295,6 +332,8 @@ export function UniversalGeneratorScreen() {
                       onChange={(e) =>
                         setData((prev) => ({ ...prev, wifi: { ...prev.wifi, password: e.target.value } }))
                       }
+                      autoComplete="off"
+                      slotProps={{ htmlInput: { spellCheck: false } }}
                       size="small"
                       fullWidth
                       className="sm:col-span-2"
@@ -320,53 +359,73 @@ export function UniversalGeneratorScreen() {
               {data.type === "vcard" ? (
                 <div className="grid gap-3 sm:grid-cols-2">
                   <TextField
+                    name="vcard-first-name"
                     label="Nombre"
                     value={data.vcard.firstName}
                     onChange={(e) => setData((prev) => ({ ...prev, vcard: { ...prev.vcard, firstName: e.target.value } }))}
+                    autoComplete="off"
                     size="small"
                     fullWidth
                   />
                   <TextField
+                    name="vcard-last-name"
                     label="Apellido"
                     value={data.vcard.lastName}
                     onChange={(e) => setData((prev) => ({ ...prev, vcard: { ...prev.vcard, lastName: e.target.value } }))}
+                    autoComplete="off"
                     size="small"
                     fullWidth
                   />
                   <TextField
+                    name="vcard-phone"
                     label="Teléfono o celular"
+                    type="tel"
                     value={data.vcard.phone}
                     onChange={(e) => setData((prev) => ({ ...prev, vcard: { ...prev.vcard, phone: e.target.value } }))}
+                    autoComplete="off"
+                    slotProps={{ htmlInput: { spellCheck: false } }}
                     size="small"
                     fullWidth
                   />
                   <TextField
+                    name="vcard-email"
                     label="Correo electrónico"
+                    type="email"
                     value={data.vcard.email}
                     onChange={(e) => setData((prev) => ({ ...prev, vcard: { ...prev.vcard, email: e.target.value } }))}
+                    autoComplete="off"
+                    slotProps={{ htmlInput: { spellCheck: false } }}
                     size="small"
                     fullWidth
                   />
                   <TextField
+                    name="vcard-organization"
                     label="Empresa o lugar"
                     value={data.vcard.organization}
                     onChange={(e) =>
                       setData((prev) => ({ ...prev, vcard: { ...prev.vcard, organization: e.target.value } }))
                     }
+                    autoComplete="off"
                     size="small"
                     fullWidth
                   />
                   <TextField
+                    name="vcard-title"
                     label="Puesto o área"
                     value={data.vcard.title}
                     onChange={(e) => setData((prev) => ({ ...prev, vcard: { ...prev.vcard, title: e.target.value } }))}
+                    autoComplete="off"
                     size="small"
                     fullWidth
                   />
                   <TextField
+                    name="vcard-website"
                     label="Página web (opcional)"
+                    type="url"
                     value={data.vcard.website}
                     onChange={(e) => setData((prev) => ({ ...prev, vcard: { ...prev.vcard, website: e.target.value } }))}
+                    autoComplete="off"
+                    slotProps={{ htmlInput: { spellCheck: false } }}
                     size="small"
                     fullWidth
                     className="sm:col-span-2"
@@ -377,23 +436,29 @@ export function UniversalGeneratorScreen() {
               {data.type === "whatsapp" ? (
                 <div className="flex flex-col gap-3">
                   <TextField
+                    name="whatsapp-phone"
                     label="Número de WhatsApp (con código de país)"
+                    type="tel"
                     placeholder="Ej. 5215512345678"
                     value={data.whatsapp.phone}
                     onChange={(e) =>
                       setData((prev) => ({ ...prev, whatsapp: { ...prev.whatsapp, phone: e.target.value } }))
                     }
+                    autoComplete="off"
+                    slotProps={{ htmlInput: { spellCheck: false } }}
                     size="small"
                     fullWidth
                     helperText="Pon el código de país al inicio sin el signo + (ejemplo: 52 para México)."
                   />
                   <TextField
+                    name="whatsapp-message"
                     label="Mensaje listo para enviar (opcional)"
-                    placeholder="Hola, me gustaría pedir información..."
+                    placeholder="Hola, me gustaría pedir información…"
                     value={data.whatsapp.message}
                     onChange={(e) =>
                       setData((prev) => ({ ...prev, whatsapp: { ...prev.whatsapp, message: e.target.value } }))
                     }
+                    autoComplete="off"
                     size="small"
                     multiline
                     rows={2}
@@ -405,26 +470,34 @@ export function UniversalGeneratorScreen() {
               {data.type === "email" ? (
                 <div className="flex flex-col gap-3">
                   <TextField
+                    name="email-to"
                     label="Correo que recibirá el mensaje"
+                    type="email"
                     placeholder="contacto@ejemplo.com"
                     value={data.email.to}
                     onChange={(e) => setData((prev) => ({ ...prev, email: { ...prev.email, to: e.target.value } }))}
+                    autoComplete="off"
+                    slotProps={{ htmlInput: { spellCheck: false } }}
                     size="small"
                     fullWidth
                   />
                   <TextField
+                    name="email-subject"
                     label="Asunto del correo"
                     value={data.email.subject}
                     onChange={(e) =>
                       setData((prev) => ({ ...prev, email: { ...prev.email, subject: e.target.value } }))
                     }
+                    autoComplete="off"
                     size="small"
                     fullWidth
                   />
                   <TextField
+                    name="email-body"
                     label="Mensaje escrito por defecto"
                     value={data.email.body}
                     onChange={(e) => setData((prev) => ({ ...prev, email: { ...prev.email, body: e.target.value } }))}
+                    autoComplete="off"
                     size="small"
                     multiline
                     rows={2}
@@ -435,9 +508,11 @@ export function UniversalGeneratorScreen() {
 
               {data.type === "text" ? (
                 <TextField
+                  name="qr-text"
                   label="Escribe el texto o nota"
                   value={data.text}
                   onChange={(e) => setData((prev) => ({ ...prev, text: e.target.value }))}
+                  autoComplete="off"
                   size="small"
                   multiline
                   rows={3}
@@ -565,7 +640,7 @@ export function UniversalGeneratorScreen() {
         </div>
 
         {/* COLUMNA DERECHA: VISTA PREVIA Y DESCARGA SIMPLE */}
-        <div className="order-1 flex flex-col gap-4 lg:sticky lg:top-4 lg:order-2 lg:self-start">
+        <div className="order-1 flex flex-col gap-4 lg:sticky lg:top-20 lg:order-2 lg:self-start">
           <Panel
             title="Mesa de pruebas en vivo"
             description="Apunta con la cámara de tu celular a la pantalla para probarlo antes de descargar."
@@ -576,15 +651,19 @@ export function UniversalGeneratorScreen() {
                 <img
                   src={svgDataUrl(sceneSvg)}
                   alt="Vista previa de tu código QR"
+                  width={272}
+                  height={272}
                   className="max-h-full max-w-full select-none object-contain"
                   draggable={false}
                 />
               </div>
 
-              <div className="flex w-full items-center justify-center gap-2 text-xs text-muted">
-                <CheckCircleOutlineIcon fontSize="small" color="success" />
-                <span>Alta lectura garantizada (incluso con logo al centro)</span>
-              </div>
+              {warnings.length === 0 ? (
+                <div className="flex w-full items-center justify-center gap-2 text-xs text-muted">
+                  <CheckCircleOutlineIcon fontSize="small" color="success" />
+                  <span>Alta lectura garantizada (incluso con logo al centro)</span>
+                </div>
+              ) : null}
 
               <div className="flex w-full flex-col gap-2.5">
                 <Button
@@ -598,16 +677,19 @@ export function UniversalGeneratorScreen() {
                   Descargar vector (SVG)
                 </Button>
               </div>
+              <QuickSave data={data} style={style} saved={saved} onSaved={setSaved} />
             </div>
 
-            {warnings.map((warning, i) => (
-              <Alert
-                key={i}
-                severity={"level" in warning && warning.level === "block" ? "error" : "warning"}
-              >
-                {describeLayoutWarning(warning)}
-              </Alert>
-            ))}
+            <div aria-live="polite" className="flex flex-col gap-2">
+              {warnings.map((warning, i) => (
+                <Alert
+                  key={i}
+                  severity={"level" in warning && warning.level === "block" ? "error" : "warning"}
+                >
+                  {describeLayoutWarning(warning)}
+                </Alert>
+              ))}
+            </div>
           </Panel>
         </div>
       </div>

@@ -4,7 +4,7 @@ import { PageHeader } from "@/components/qr-produccion/layout/PageHeader";
 
 export function Proyectos() {
   return (
-    <AppShell wide>
+    <AppShell>
       <PageHeader
         title="Proyectos"
         description="Tus proyectos y los del equipo, en un solo lugar. Ábrelos con un clic o arrastra un archivo .qrproj a esta página."

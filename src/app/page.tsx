@@ -6,8 +6,8 @@ export default function DashboardPage() {
   return (
     <AppShell>
       <StepHeader
-        title="Piezas de producción"
-        description="Generación de placas con códigos QR listas para impresión."
+        title="Generador de códigos QR"
+        description="Placas de mesa, QR sueltos, lotes desde Excel y auditoría de QR. Elige por dónde empezar."
       />
       <DashboardPanel />
     </AppShell>

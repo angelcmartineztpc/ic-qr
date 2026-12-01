@@ -4,7 +4,7 @@ import type { PageRead } from "./models.ts";
 
 const ZOOM = 3; // 216 dpi: suficiente para QR impresos
 const RETRY_ZOOM = 5; // segundo intento para QR difíciles
-const MAX_SIDE_PX = 6000; // piezas de gran formato
+export const MAX_SIDE_PX = 6000; // piezas de gran formato
 const QUIET_ZONE_PX = 120;
 /** jsqr devuelve un QR por pasada: se tapa el encontrado y se busca otro, hasta este tope. */
 const MAX_SYMBOLS = 32;
@@ -67,7 +67,7 @@ function blank(image: Raster, points: readonly { x: number; y: number }[]): void
  * Contenidos decodificados con la imagen tal cual y, si no hay nada, con zona silenciosa. jsqr no informa de QR
  * «detectados pero ilegibles» (zxing sí): `undecoded` queda en 0 y una página con un QR dañado sale como «sin QR».
  */
-async function decode(raster: Raster): Promise<{ found: string[]; undecoded: number }> {
+export async function decode(raster: Raster): Promise<{ found: string[]; undecoded: number }> {
   const read = await loadJsQr();
   const found = new Set<string>();
   for (const source of [raster, withQuietZone(raster)]) {

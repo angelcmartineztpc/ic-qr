@@ -19,7 +19,14 @@ import type { HexColor } from "@/types";
 import { ColorField } from "./ColorField";
 
 /** Iconos de uso frecuente (public/icons); se cargan por el mismo flujo de subida y saneo que un logo propio. */
-const PRESET_ICONS = ["Baglioni", "Corona Palace", "Le Blanc", "Palace Elite"];
+const PRESET_ICONS = [
+  { file: "Baglioni", label: "Baglioni" },
+  { file: "Corona Palace", label: "Corona Palace" },
+  { file: "Le Blanc", label: "Le Blanc" },
+  { file: "Palace Elite", label: "Palace Elite" },
+  { file: "Fundacion", label: "Fundación" },
+  { file: "Palace Contigo", label: "Palace Contigo" },
+];
 
 /** Logo en SVG al centro del QR: se sube, se sanea en el servidor y se guarda solo su geometría vectorial. */
 export function LogoControls({
@@ -93,17 +100,16 @@ export function LogoControls({
       </div>
       <div role="group" aria-label="Iconos predeterminados" className="flex flex-col gap-2">
         <span className="text-xs font-semibold uppercase tracking-wider text-muted">Logos predeterminados:</span>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {PRESET_ICONS.map((name) => {
-            const isSelected = logo?.fileName === `${name}.svg`;
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
+          {PRESET_ICONS.map(({ file, label }) => {
+            const isSelected = logo?.fileName === `${file}.svg`;
             return (
-              <Tooltip key={name} title={name} arrow>
+              <Tooltip key={file} title={label} arrow>
                 <ButtonBase
-                  role="radio"
-                  aria-checked={isSelected}
-                  aria-label={name}
+                  aria-pressed={isSelected}
+                  aria-label={label}
                   disabled={disabled || busy}
-                  onClick={() => void pickPreset(name)}
+                  onClick={() => void pickPreset(file)}
                   className={`!flex !h-16 !w-full !items-center !justify-center !rounded-xl !border !p-2 transition-all ${
                     isSelected
                       ? "!border-primary !bg-primary/10 !ring-2 !ring-primary/30"
@@ -112,8 +118,10 @@ export function LogoControls({
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={`/icons/${encodeURIComponent(name)}.svg`}
-                    alt={name}
+                    src={`/icons/${encodeURIComponent(file)}.svg`}
+                    alt=""
+                    width={80}
+                    height={40}
                     className="max-h-10 max-w-full object-contain filter dark:invert"
                   />
                 </ButtonBase>

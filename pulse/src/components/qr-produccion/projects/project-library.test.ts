@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { ProjectSummary } from "@/services/qr-produccion/state/remote-persistence";
 
-import { applyView, countByScope, groupByRecency, parseScope, parseSort, parseView, piecesLabel, filterScope, toggleId, timeAgo, rangeIds } from "./project-library";
+import { applyView, countByScope, groupByRecency, parseScope, parseSort, parseView, piecesLabel, sizeLabel, filterScope, toggleId, timeAgo, rangeIds } from "./project-library";
 
 const p = (nombre: string, piezas: number, esMio: boolean, updatedAt: string): ProjectSummary => ({ id: nombre, nombre, piezas, esMio, updatedAt });
 const list = [p("MPPC - QR Albercas", 1557, true, "2026-11-24T10:00:00Z"), p("BP - Actualizado", 187, true, "2026-11-24T09:00:00Z"), p("MPS", 123, false, "2026-11-18T10:00:00Z"), p("Álamo", 5, false, "2026-11-01T10:00:00Z")];
@@ -65,6 +65,11 @@ describe("timeAgo / piecesLabel", () => {
     expect(timeAgo("2026-11-24T10:00:00Z", now)).toBe("hace 4 días");
     expect(timeAgo("2026-08-28T10:00:00Z", now)).toBe("hace 3 meses");
   });
+  it("un QR rápido guardado se cuenta como «QR rápido», no como piezas", () => {
+    expect(sizeLabel({ piezas: 1, tipo: "rapido" })).toBe("QR rápido");
+    expect(sizeLabel({ piezas: 1 })).toBe("1 pieza");
+  });
+
   it("singular y plural de piezas", () => {
     expect(piecesLabel(1)).toBe("1 pieza");
     expect(piecesLabel(1557)).toMatch(/^1.557 piezas$|^1,557 piezas$|^1557 piezas$/);

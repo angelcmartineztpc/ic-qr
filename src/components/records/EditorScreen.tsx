@@ -1,13 +1,12 @@
 "use client";
 
-import EditNoteIcon from "@mui/icons-material/EditNote";
 import FolderOpenIcon from "@mui/icons-material/FolderOpen";
 import QrCode2Icon from "@mui/icons-material/QrCode2";
 import UploadFileIcon from "@mui/icons-material/UploadFile";
 import Button from "@mui/material/Button";
 import Skeleton from "@mui/material/Skeleton";
 import Link from "next/link";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 
 import { summarizeQrCatalog } from "@/lib/qr/shared-catalog";
@@ -47,19 +46,9 @@ function BuilderEmptyState({ onAdd, readOnly, actions }: { onAdd(): void; readOn
         </EmptyState.Description>
       </EmptyState.Header>
 
-      <EmptyState.Benefits>
-        <EmptyState.BenefitItem>Arte vectorial 70 × 70 mm</EmptyState.BenefitItem>
-        <EmptyState.BenefitItem>QR corto generado al guardar</EmptyState.BenefitItem>
-        <EmptyState.BenefitItem>Vista previa vectorial en vivo</EmptyState.BenefitItem>
-      </EmptyState.Benefits>
-
       <div className="mt-2 grid w-full max-w-2xl grid-cols-1 gap-3.5 text-left sm:grid-cols-2">
         <div className="flex flex-col justify-between gap-4 rounded-xl border border-divider bg-background/60 p-4">
           <div className="flex flex-col gap-1.5">
-            <div className="flex items-center gap-2 text-primary">
-              <EditNoteIcon fontSize="small" />
-              <span className="text-xs font-semibold uppercase tracking-wider">Captura manual</span>
-            </div>
             <strong className="text-base font-bold text-foreground">Crear pieza por pieza</strong>
             <p className="m-0 text-xs leading-relaxed text-muted">
               Ideal para lotes pequeños o pruebas rápidas. Captura Área, Mesa y Link del menú con vista previa en vivo.
@@ -74,10 +63,6 @@ function BuilderEmptyState({ onAdd, readOnly, actions }: { onAdd(): void; readOn
 
         <div className="flex flex-col justify-between gap-4 rounded-xl border border-divider bg-background/60 p-4">
           <div className="flex flex-col gap-1.5">
-            <div className="flex items-center gap-2 text-primary">
-              <UploadFileIcon fontSize="small" />
-              <span className="text-xs font-semibold uppercase tracking-wider">Producción masiva</span>
-            </div>
             <strong className="text-base font-bold text-foreground">Cargar listado Excel o CSV</strong>
             <p className="m-0 text-xs leading-relaxed text-muted">
               Convierte decenas o cientos de filas en placas listas para imprenta, validando errores y duplicados.
@@ -130,10 +115,20 @@ export function EditorScreen() {
   const [editing, setEditing] = useState<QRRecord | "new" | null>(null);
   const [moving, setMoving] = useState<string | null>(null);
 
-  const activeEditing: QRRecord | "new" | null = editing ?? (hydrated && autoOpenNewPiece && !readOnly ? "new" : null);
+  // Consumir autoOpenNewPiece tras montar la ruta para que el diálogo anime su apertura
+  // sin competir con la transición de página ni cerrarse antes de tiempo al guardar.
+  useEffect(() => {
+    if (!hydrated || !autoOpenNewPiece || readOnly) return;
+    const frame = requestAnimationFrame(() => {
+      patchSession(runtime.session, { autoOpenNewPiece: false });
+      setEditing("new");
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [hydrated, autoOpenNewPiece, readOnly, runtime.session]);
+
+  const activeEditing: QRRecord | "new" | null = editing;
   const closeEditing = () => {
     setEditing(null);
-    if (autoOpenNewPiece) patchSession(runtime.session, { autoOpenNewPiece: false });
   };
 
   const all = useMemo(() => order.flatMap((id) => (recordsById[id] ? [recordsById[id] as QRRecord] : [])), [order, recordsById]);

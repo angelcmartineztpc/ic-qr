@@ -3,8 +3,9 @@ import { z } from "zod";
 import { postJson } from "@/lib/app/api-client";
 import { AUDIT_MAX_BATCH } from "@/schemas/audit";
 
-import { openPdf } from "./load-pdf";
+import { openPdf, setup } from "./load-pdf";
 import { AUDIT_STATUSES, rowsForPage, summarize, type AuditRow, type AuditSummary, type PageRead, type UrlCheck } from "./models";
+import { readImage } from "./read-image-qr";
 import { readPage, type Raster } from "./read-pdf-qr";
 
 const ChecksSchema = z.object({
@@ -76,4 +77,23 @@ export async function auditPdf(file: File, signal: AbortSignal, onProgress: (p: 
   } finally {
     void pdf.loadingTask.destroy();
   }
+}
+
+/** Igual que `auditPdf`, pero cada imagen suelta (captura, foto, PNG de un QR) cuenta como una "página". */
+export async function auditImages(files: readonly File[], signal: AbortSignal, onProgress: (p: AuditProgress) => void): Promise<AuditProgress> {
+  await setup(); // configura el WASM de zxing del propio origen (la CSP no permite CDN)
+  const total = files.length;
+  const known = new Map<string, UrlCheck>();
+  const rows: AuditRow[] = [];
+  let progress: AuditProgress = { done: 0, total, rows, summary: summarize(rows, total) };
+  for (let i = 0; i < total; i++) {
+    signal.throwIfAborted();
+    const read = await readImage(files[i]!, i, makeThumb);
+    const fresh = read.payloads.filter((u) => !known.has(u));
+    if (fresh.length > 0) for (const [url, check] of await validate(fresh, signal)) known.set(url, check);
+    rows.push(...rowsForPage(read, known));
+    progress = { done: i + 1, total, rows: [...rows], summary: summarize(rows, total) };
+    onProgress(progress);
+  }
+  return progress;
 }

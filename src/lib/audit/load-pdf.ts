@@ -4,7 +4,7 @@ import type { PDFDocumentProxy } from "pdfjs-dist";
 let ready: Promise<typeof PdfJs> | undefined;
 
 /** Solo navegador. Worker de pdfjs y WASM de zxing salen del propio origen (la CSP no permite CDN). */
-function setup(): Promise<typeof PdfJs> {
+export function setup(): Promise<typeof PdfJs> {
   ready ??= (async () => {
     const [pdfjs, { prepareZXingModule }] = await Promise.all([import("pdfjs-dist"), import("zxing-wasm/reader")]);
     pdfjs.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url).toString();

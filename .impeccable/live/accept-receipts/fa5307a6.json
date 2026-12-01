@@ -1,0 +1,11 @@
+{
+  "id": "fa5307a6",
+  "operation": "accept",
+  "variantId": "2",
+  "result": {
+    "handled": true,
+    "file": "src/components/records/DashboardPanel.tsx",
+    "carbonize": false
+  },
+  "completedAt": "2026-12-01T17:03:48.994Z"
+}

@@ -1,0 +1,11 @@
+{
+  "id": "9a9773a0",
+  "operation": "discard",
+  "variantId": null,
+  "result": {
+    "handled": true,
+    "file": "src/components/universal-qr/UniversalGeneratorScreen.tsx",
+    "carbonize": false
+  },
+  "completedAt": "2026-12-01T20:22:03.139Z"
+}

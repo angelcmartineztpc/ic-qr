@@ -74,6 +74,14 @@ describe("gestor de proyectos", () => {
     expect(screen.getByRole("button", { name: "Abrir archivo .qrproj" })).toBeTruthy();
   });
 
+  it("un QR rápido guardado se lista como «QR rápido» (no como piezas) y no suma al total de piezas", async () => {
+    setup((table) => table.rows.set("q", { id: "q", nombre: "Wi-Fi lobby", datos: { format: "qr-quick-project", schemaVersion: 1, name: "Wi-Fi lobby", quick: {} }, schema_version: 1, revision: 1, owner_id: "u1", updated_at: "2026-11-25T10:00:00Z" }));
+    const rows = await screen.findAllByTestId("project-row");
+    expect(rows).toHaveLength(3);
+    expect(within(rows.find((r) => within(r).queryByText("Wi-Fi lobby"))!).getByText(/QR rápido/)).toBeTruthy();
+    expect(screen.getByText("4 piezas a la vista")).toBeTruthy();
+  });
+
   it("busca sin acentos y avisa cuando no hay resultados", async () => {
     setup();
     await screen.findAllByTestId("project-row");
@@ -177,7 +185,7 @@ describe("gestor de proyectos", () => {
     await screen.findAllByTestId("project-row");
     expect(screen.getAllByRole("heading", { level: 2 }).length).toBeGreaterThan(0);
     await userEvent.click(screen.getByRole("button", { name: "Detalles" }));
-    const header = await screen.findByRole("columnheader", { name: "Actualizado" });
+    const header = await screen.findByRole("columnheader", { name: "Último cambio" });
     expect(header.getAttribute("aria-sort")).toBe("descending");
     await userEvent.click(within(await screen.findByRole("columnheader", { name: "Nombre" })).getByRole("button"));
     expect(screen.getByRole("columnheader", { name: "Nombre" }).getAttribute("aria-sort")).toBe("ascending");

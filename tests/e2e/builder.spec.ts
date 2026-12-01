@@ -156,7 +156,7 @@ test.describe("builder de piezas (flujo manual de punta a punta)", () => {
     await expect(page.getByTestId("counter-all")).toHaveText("Total: 1");
     await page.getByRole("button", { name: "Más opciones del proyecto" }).click();
     await page.getByRole("menuitem", { name: "Nuevo proyecto" }).click();
-    await dialog.getByRole("button", { name: "Sí, empezar de nuevo" }).click();
+    await dialog.getByRole("button", { name: "Empezar desde cero" }).click();
     await expect(page.getByRole("heading", { name: "Aún no hay piezas" })).toBeVisible();
   });
 

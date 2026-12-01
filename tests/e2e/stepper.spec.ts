@@ -81,10 +81,16 @@ test.describe("flujo en cuatro pasos: Piezas → Estilo del QR → Diseño → E
     }
   });
 
-  test("importar sigue siendo parte del paso 1 y vuelve a las piezas", async ({ page }) => {
+  test("importar sigue siendo parte del paso 1 y vuelve a las piezas; desde Inicio vuelve al inicio", async ({ page }) => {
     await page.goto("/import");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Importa desde Excel o CSV");
     await page.getByRole("link", { name: "← Volver a las piezas" }).click();
     await page.waitForURL("**/editor");
+
+    await page.goto("/");
+    await page.getByRole("link", { name: "Importar Excel" }).click();
+    await page.waitForURL("**/import?from=home");
+    await page.getByRole("link", { name: "← Volver al inicio" }).click();
+    await page.waitForURL((url) => url.pathname === "/");
   });
 });

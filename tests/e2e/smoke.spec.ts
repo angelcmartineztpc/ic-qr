@@ -2,8 +2,8 @@ import { expect, test } from "@playwright/test";
 
 test("el dashboard ofrece crear manualmente e importar Excel", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Piezas de producción" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "+ Agregar nuevo" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Generador de códigos QR" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "+ Nueva pieza" })).toBeVisible();
   await expect(page.getByRole("link", { name: "Importar Excel" }).first()).toBeVisible();
   const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
   const clientWidth = await page.evaluate(() => document.documentElement.clientWidth);

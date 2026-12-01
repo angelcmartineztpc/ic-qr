@@ -1,0 +1,12 @@
+{
+  "id": "acfad2db",
+  "operation": "accept",
+  "variantId": "1",
+  "result": {
+    "handled": true,
+    "file": "src/components/records/DashboardPanel.tsx",
+    "carbonize": true,
+    "todo": "REQUIRED before next poll: carbonize cleanup in src/components/records/DashboardPanel.tsx. See reference/live.md \"Required after accept\"."
+  },
+  "completedAt": "2026-12-01T17:00:56.969Z"
+}

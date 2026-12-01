@@ -10,6 +10,11 @@ describe("auditoría", () => {
     expect(rowsForPage({ page: 2, piece: "P2", payloads: [], undecoded: 0 }, checks)[0]?.status).toBe("no_qr");
   });
 
+  it("una imagen sin QR lo dice con «imagen» y conserva la marca", () => {
+    const [row] = rowsForPage({ page: 1, piece: "foto.png", payloads: [], undecoded: 0, image: true }, new Map());
+    expect(row).toMatchObject({ status: "no_qr", image: true, detail: "No se detectó ningún QR en la imagen" });
+  });
+
   it("resume sin contar las páginas sin QR", () => {
     const rows = [
       ...rowsForPage({ page: 1, piece: "a", payloads: ["x"], undecoded: 0 }, new Map([["x", { status: "broken" as const }]])),

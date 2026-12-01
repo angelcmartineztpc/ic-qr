@@ -1,0 +1,72 @@
+{
+  "id": "acfad2db",
+  "phase": "completed",
+  "pageUrl": "/",
+  "sourceFile": "src/components/records/DashboardPanel.tsx",
+  "previewFile": null,
+  "previewMode": null,
+  "expectedVariants": 3,
+  "arrivedVariants": 3,
+  "visibleVariant": 1,
+  "paramValues": {
+    "density": 1,
+    "side": "above"
+  },
+  "pendingEventSeq": null,
+  "pendingEvent": null,
+  "deliveryLease": null,
+  "checkpointRevision": 19,
+  "browserCheckpointRevision": 19,
+  "publicationCheckpointRevision": 0,
+  "activeOwner": "1af3ac73",
+  "sourceMarkers": {},
+  "fallbackMode": null,
+  "generationPhase": "generation_ready",
+  "generationCompletedAt": 1796144456975,
+  "generationTimings": {
+    "picked_up": {
+      "at": 1796144312592,
+      "durationMs": null
+    },
+    "scaffolding": {
+      "at": 1796144312593,
+      "durationMs": null
+    },
+    "source_ready": {
+      "at": 1796144317995,
+      "durationMs": 5401.321583000012
+    },
+    "generation_ready": {
+      "at": 1796144317995,
+      "durationMs": null
+    }
+  },
+  "variantPlan": null,
+  "generationCanceled": true,
+  "generationCanceledAt": 1796144456823,
+  "cancelReason": "accept",
+  "annotationArtifacts": [],
+  "mountedVariants": [],
+  "mountFailures": [],
+  "renderState": "pending",
+  "diagnostics": [
+    {
+      "error": "stale_checkpoint_ignored",
+      "revision": 1,
+      "revisionDomain": "browser"
+    },
+    {
+      "error": "stale_checkpoint_ignored",
+      "revision": 1,
+      "revisionDomain": "browser"
+    },
+    {
+      "error": "carbonize_cleanup_required",
+      "file": "src/components/records/DashboardPanel.tsx",
+      "message": "Accepted variant still has carbonize markers that must be folded into source CSS."
+    }
+  ],
+  "updatedAt": "2026-12-01T17:01:38.695Z",
+  "__journalBytes": 35871,
+  "__nextSeq": 33
+}

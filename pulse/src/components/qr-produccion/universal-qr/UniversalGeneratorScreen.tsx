@@ -1,5 +1,7 @@
-import { CircleCheck, CircleQuestionMark, Contact, Download, Link, Mail, MessageCircle, RotateCcw, StickyNote, Wifi } from "lucide-react";
+import { CircleCheck, CircleQuestionMark, Contact, Download, FolderOpen, Link, Mail, MessageCircle, RotateCcw, StickyNote, Wifi } from "lucide-react";
 import { useMemo, useState, type ReactNode } from "react";
+
+import type { QuickSaver } from "./useQuickProject";
 
 import { Panel } from "@/components/qr-produccion/layout/Panel";
 import { svgDataUrl } from "@/components/qr-produccion/preview/useTile";
@@ -45,13 +47,15 @@ const PAYLOAD_TYPES: { id: QrPayloadType; label: string; hint: string; icon: Rea
 const GUIDE = [
   { title: "Elige qué abrirá el QR", text: "Una página web, el Wi-Fi, un chat de WhatsApp, un contacto, un correo o un texto." },
   { title: "Personaliza estilo, color y logo", text: "La forma de las esquinas, los colores y el logo central, igual que en el resto de tus piezas." },
-  { title: "Descárgalo al instante", text: "Como vector (SVG): listo para imprenta, grabado o Illustrator." },
+  { title: "Descárgalo o guárdalo", text: "Como vector (SVG): listo para imprenta, grabado o Illustrator. También puedes guardarlo en Proyectos para retomarlo después." },
 ];
 
 /** QR suelto (URL, Wi-Fi, WhatsApp, contacto, correo o texto) con el mismo estilo del módulo; se descarga en SVG y se archiva saneado en el servidor. */
-export function UniversalGeneratorScreen() {
-  const [data, setData] = useState<UniversalQrData>(DEFAULT_UNIVERSAL_DATA);
-  const [style, setStyle] = useState<QrStyle>(DEFAULT_QR_STYLE);
+export function UniversalGeneratorScreen({ saver }: { saver?: QuickSaver } = {}) {
+  const [data, setData] = useState<UniversalQrData>(saver?.initial?.data ?? DEFAULT_UNIVERSAL_DATA);
+  const [style, setStyle] = useState<QrStyle>(saver?.initial?.style ?? DEFAULT_QR_STYLE);
+  const [name, setName] = useState(saver?.initial?.name ?? "");
+  const [saving, setSaving] = useState(false);
   const [showGuide, setShowGuide] = useState(true);
 
   const payload = useMemo(() => buildPayloadString(data), [data]);
@@ -75,6 +79,16 @@ export function UniversalGeneratorScreen() {
     URL.revokeObjectURL(url);
     // Se archiva como los QR de producción; si falla, la descarga ya se hizo.
     void saveUniversalQr(sceneSvg, data.type).catch(() => undefined);
+  };
+
+  const defaultName = `QR rápido · ${PAYLOAD_TYPES.find((t) => t.id === data.type)?.label ?? ""}`;
+  const saveToProjects = async () => {
+    setSaving(true);
+    try {
+      await saver?.save((name.trim() || defaultName).slice(0, 200), data, style);
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -221,6 +235,14 @@ export function UniversalGeneratorScreen() {
             <Button variant="contained" size="large" fullWidth startIcon={<Download size={18} />} onClick={download}>
               Descargar vector (SVG)
             </Button>
+            {saver?.available ? (
+              <div className={styles.save}>
+                <TextField label="Nombre en Proyectos" placeholder={defaultName} value={name} onChange={(e) => setName(e.target.value)} fullWidth size="small" />
+                <Button variant="outlined" size="large" fullWidth startIcon={<FolderOpen size={18} />} onClick={saveToProjects} disabled={saving}>
+                  {saver.id ? "Actualizar en Proyectos" : "Guardar en Proyectos"}
+                </Button>
+              </div>
+            ) : null}
             {warnings.map((warning, i) => (
               <Alert key={i} severity={"level" in warning && warning.level === "block" ? "error" : "warning"}>
                 {describeLayoutWarning(warning)}

@@ -10,8 +10,12 @@ export interface ProjectSummary {
   name: string;
   pieces: number;
   updatedAt: string;
+  /** Quién guardó por última vez. Opcional: esta app no tiene sesión (spec 014 D5), así que hoy nadie lo informa; queda el hueco para cuando haya identidad (SSO en PULSE). */
+  updatedBy?: string;
   /** Sube con cada guardado: quien guarda dice qué revisión tenía abierta y, si ya cambió, no se pisa. */
   revision: number;
+  /** «quick» = un QR rápido guardado; ausente = proyecto de placas. */
+  kind?: "quick";
 }
 
 export class ProjectConflictError extends Error {
@@ -77,12 +81,12 @@ export class ProjectLibrary {
    * Crea o actualiza. `expectedRevision` es la revisión que la persona tenía abierta: si el proyecto ya cambió → conflicto.
    * Sin ella, un proyecto que ya existe también es conflicto (no se pisa a ciegas); `overwrite` lo permite a propósito.
    */
-  save(id: string, text: string, meta: { name: string; pieces: number }, options: { expectedRevision?: number; overwrite?: boolean } = {}): Promise<ProjectSummary> {
+  save(id: string, text: string, meta: { name: string; pieces: number; updatedBy?: string; kind?: "quick" }, options: { expectedRevision?: number; overwrite?: boolean } = {}): Promise<ProjectSummary> {
     return this.serial(async () => {
       const index = await this.readIndex();
       const current = index.find((p) => p.id === id);
       if (current && !options.overwrite && current.revision !== options.expectedRevision) throw new ProjectConflictError(current);
-      const summary: ProjectSummary = { id, name: meta.name, pieces: meta.pieces, updatedAt: this.now(), revision: (current?.revision ?? 0) + 1 };
+      const summary: ProjectSummary = { id, name: meta.name, pieces: meta.pieces, updatedAt: this.now(), ...(meta.updatedBy ? { updatedBy: meta.updatedBy } : {}), ...(meta.kind ? { kind: meta.kind } : {}), revision: (current?.revision ?? 0) + 1 };
       await this.storage.upload(projectStorageKey(id, this.prefix), text, json);
       await this.writeIndex([...index.filter((p) => p.id !== id), summary]);
       return summary;
@@ -90,13 +94,13 @@ export class ProjectLibrary {
   }
 
   /** Cambia el nombre en el índice y dentro del archivo (de ahí lo lee la app al abrirlo). null si no existe. */
-  rename(id: string, name: string, rewrite: (text: string, name: string) => string): Promise<ProjectSummary | null> {
+  rename(id: string, name: string, rewrite: (text: string, name: string) => string, updatedBy?: string): Promise<ProjectSummary | null> {
     return this.serial(async () => {
       const index = await this.readIndex();
       const current = index.find((p) => p.id === id);
       const object = current ? await this.storage.get(projectStorageKey(id, this.prefix)) : null;
       if (!current || !object) return null;
-      const summary: ProjectSummary = { ...current, name, updatedAt: this.now(), revision: current.revision + 1 };
+      const summary: ProjectSummary = { ...current, name, updatedAt: this.now(), ...(updatedBy ? { updatedBy } : {}), revision: current.revision + 1 };
       await this.storage.upload(projectStorageKey(id, this.prefix), rewrite(decode(object.body), name), json);
       await this.writeIndex(index.map((p) => (p.id === id ? summary : p)));
       return summary;

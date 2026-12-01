@@ -5,9 +5,10 @@ import { useNotify } from "@/components/qr-produccion/layout/NotificationsProvid
 import { Panel } from "@/components/qr-produccion/layout/Panel";
 import { Alert, Button, LinearProgress } from "@/components/qr-produccion/ui";
 import { ApiError } from "@/services/qr-produccion/app/api-client.ts";
-import { auditPdf, type AuditProgress } from "@/services/qr-produccion/audit/audit-client.ts";
+import { auditImages, auditPdf, type AuditProgress } from "@/services/qr-produccion/audit/audit-client.ts";
 import { PdfOpenError } from "@/services/qr-produccion/audit/load-pdf.ts";
 import { STATUS_HELP, destinationOf, isHttpUrl, type AuditRow } from "@/services/qr-produccion/audit/models.ts";
+import { IMAGE_ACCEPT, ImageOpenError, isImageFile } from "@/services/qr-produccion/audit/read-image-qr.ts";
 import { auditCsv } from "@/services/qr-produccion/audit/report.ts";
 import { saveBlob } from "@/services/qr-produccion/export/save-blob.ts";
 
@@ -16,9 +17,9 @@ import styles from "./AuditScreen.module.css";
 type Phase = { name: "idle" } | { name: "running"; file: string; progress: AuditProgress | null } | { name: "done"; file: string; progress: AuditProgress } | { name: "error"; message: string };
 
 const friendly = (error: unknown): string => {
-  if (error instanceof PdfOpenError) return error.message;
+  if (error instanceof PdfOpenError || error instanceof ImageOpenError) return error.message;
   if (error instanceof ApiError) return error.status === 429 ? "Hay demasiadas comprobaciones a la vez. Espera un momento e inténtalo de nuevo." : error.message;
-  return "No se pudo terminar la revisión. Inténtalo de nuevo; si sigue igual, prueba con otro PDF.";
+  return "No se pudo terminar la revisión. Inténtalo de nuevo; si sigue igual, prueba con otro archivo.";
 };
 
 const PAGE_SIZE = 50;
@@ -32,7 +33,7 @@ function ResultRow({ row }: { row: AuditRow }) {
     <tr>
       <td>{row.thumb ? <img src={row.thumb} alt={`Vista de ${row.piece}`} loading="lazy" className={styles.thumb} /> : <span className={styles.thumb} aria-hidden />}</td>
       <td className={styles.piece}>{row.piece}</td>
-      <td>{row.page}</td>
+      <td>{row.image ? "—" : row.page}</td>
       <td>
         <span className={styles.status} data-tone={help.tone}>
           {good ? <CircleCheck size={16} aria-hidden /> : <CircleAlert size={16} aria-hidden />}
@@ -52,7 +53,7 @@ function ResultRow({ row }: { row: AuditRow }) {
   );
 }
 
-/** Auditoría de QR de un PDF: el PDF se lee en el navegador y solo las direcciones viajan al servidor. */
+/** Auditoría de QR de un PDF o de imágenes: el archivo se lee en el navegador y solo las direcciones viajan al servidor. */
 export function AuditScreen() {
   const notify = useNotify();
   const inputId = useId();
@@ -66,24 +67,28 @@ export function AuditScreen() {
   useEffect(() => () => abort.current?.abort(), []);
 
   const start = useCallback(
-    async (file: File) => {
-      if (!/\.pdf$/i.test(file.name) && file.type !== "application/pdf") {
-        setPhase({ name: "error", message: "Ese archivo no es un PDF. Sube el PDF de tus piezas." });
+    async (files: File[]) => {
+      const pdf = files.find((f) => /\.pdf$/i.test(f.name) || f.type === "application/pdf");
+      const images = files.filter(isImageFile);
+      if (!pdf && images.length === 0) {
+        setPhase({ name: "error", message: "Ese archivo no es un PDF ni una imagen. Sube un PDF o imágenes (PNG, JPG, WebP) con QR." });
         return;
       }
+      const name = pdf ? pdf.name : images.length === 1 ? images[0]!.name : `${images.length} imágenes`;
       abort.current?.abort();
       const controller = new AbortController();
       abort.current = controller;
       setOnlyProblems(false);
       setVisible(PAGE_SIZE);
-      setPhase({ name: "running", file: file.name, progress: null });
+      setPhase({ name: "running", file: name, progress: null });
       try {
-        const final = await auditPdf(file, controller.signal, (progress) => {
-          if (!controller.signal.aborted) setPhase({ name: "running", file: file.name, progress });
-        });
-        setPhase({ name: "done", file: file.name, progress: final });
+        const onProgress = (progress: AuditProgress) => {
+          if (!controller.signal.aborted) setPhase({ name: "running", file: name, progress });
+        };
+        const final = pdf ? await auditPdf(pdf, controller.signal, onProgress) : await auditImages(images, controller.signal, onProgress);
+        setPhase({ name: "done", file: name, progress: final });
         const { totalQr, errors } = final.summary;
-        if (totalQr === 0) notify({ message: "No encontramos ningún QR en el PDF.", severity: "warning" });
+        if (totalQr === 0) notify({ message: "No encontramos ningún QR.", severity: "warning" });
         else if (errors === 0) notify({ message: `Los ${totalQr} QR funcionan correctamente.`, severity: "success" });
         else notify({ message: `${errors} de ${totalQr} QR necesitan revisión.`, severity: "warning" });
       } catch (error) {
@@ -97,8 +102,8 @@ export function AuditScreen() {
   const drop = (event: DragEvent) => {
     event.preventDefault();
     setOver(false);
-    const file = event.dataTransfer.files[0];
-    if (file) void start(file);
+    const files = [...event.dataTransfer.files];
+    if (files.length > 0) void start(files);
   };
 
   const cancel = () => {
@@ -124,8 +129,8 @@ export function AuditScreen() {
             <FileSearch size={28} />
           </span>
           <div className={styles.intro}>
-            <h2 className={styles.heading}>Arrastra aquí el PDF de tus piezas</h2>
-            <p className={styles.hint}>Leemos cada QR, abrimos su enlace y te decimos cuáles funcionan y cuáles hay que corregir. El PDF no sale de este equipo: solo se comprueban las direcciones.</p>
+            <h2 className={styles.heading}>Arrastra aquí un PDF o imágenes con QR</h2>
+            <p className={styles.hint}>Sirve para tus piezas o para cualquier QR existente (PDF, captura o foto). Leemos cada QR, abrimos su enlace y te decimos cuáles funcionan y cuáles hay que corregir. Los archivos no salen de este equipo: solo se comprueban las direcciones.</p>
           </div>
           {phase.name === "error" ? (
             <Alert severity="error" className={styles.error}>
@@ -135,18 +140,19 @@ export function AuditScreen() {
           <input
             id={inputId}
             type="file"
-            accept=".pdf,application/pdf"
+            multiple
+            accept={`.pdf,application/pdf,${IMAGE_ACCEPT}`}
             className={styles.fileInput}
             data-testid="audit-input"
             onChange={(e) => {
-              const file = e.target.files?.[0];
+              const files = [...(e.target.files ?? [])];
               e.target.value = "";
-              if (file) void start(file);
+              if (files.length > 0) void start(files);
             }}
           />
           <label htmlFor={inputId} className={styles.pick}>
             <Upload size={18} aria-hidden />
-            Elegir PDF
+            Elegir archivos
           </label>
         </div>
       </div>
@@ -162,7 +168,7 @@ export function AuditScreen() {
 
   const download = () => {
     if (phase.name !== "done") return;
-    saveBlob(`${phase.file.replace(/\.pdf$/i, "")}-auditoria-qr.csv`, new Blob([auditCsv(phase.progress.rows)], { type: "text/csv;charset=utf-8" }));
+    saveBlob(`${phase.file.replace(/\.\w+$/, "")}-auditoria-qr.csv`, new Blob([auditCsv(phase.progress.rows)], { type: "text/csv;charset=utf-8" }));
   };
 
   return (
@@ -180,7 +186,7 @@ export function AuditScreen() {
                 Descargar informe (.csv)
               </Button>
               <Button variant="contained" size="small" onClick={() => setPhase({ name: "idle" })}>
-                Auditar otro PDF
+                Auditar otros archivos
               </Button>
             </>
           )
@@ -189,7 +195,7 @@ export function AuditScreen() {
         <div className={styles.progress}>
           <LinearProgress variant={progress ? "determinate" : "indeterminate"} value={progress ? (progress.done / Math.max(1, progress.total)) * 100 : 0} aria-label="Avance de la revisión" />
           <p className={styles.progressText} aria-live="polite">
-            {running ? (progress ? `Revisando… página ${progress.done} de ${progress.total}` : "Abriendo el PDF…") : `Revisión terminada · ${progress?.total ?? 0} páginas`}
+            {running ? (progress ? `Revisando… ${progress.done} de ${progress.total}` : "Abriendo el archivo…") : `Revisión terminada · ${progress?.total ?? 0} ${progress?.total === 1 ? "página o imagen" : "páginas o imágenes"}`}
           </p>
         </div>
 
@@ -208,7 +214,7 @@ export function AuditScreen() {
               <dd>{progress.summary.errors}</dd>
             </div>
             <div className={styles.tile}>
-              <dt>Páginas sin QR</dt>
+              <dt>Sin QR</dt>
               <dd>{rows.filter((r) => r.status === "no_qr").length}</dd>
             </div>
           </dl>
@@ -241,7 +247,7 @@ export function AuditScreen() {
             ) : (
               <div className={styles.tableWrap}>
                 <table className={styles.table}>
-                  <caption className={styles.srOnly}>Resultado de cada QR del PDF</caption>
+                  <caption className={styles.srOnly}>Resultado de cada QR</caption>
                   <thead>
                     <tr>
                       <th scope="col">Vista</th>

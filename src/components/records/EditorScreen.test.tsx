@@ -67,13 +67,13 @@ describe("builder — estado vacío (First-Use Empty State M3)", () => {
     await user.click(within(continueCard).getByRole("button", { name: "+ Nuevo proyecto" }));
     const dialog = await screen.findByRole("dialog", { name: "¿Empezar un proyecto desde cero?" });
     expect(within(dialog).getByText(/se borrará de este navegador/i)).toBeTruthy();
-    await user.click(within(dialog).getByRole("button", { name: "Cancelar" }));
+    await user.click(within(dialog).getByRole("button", { name: "Mantener proyecto" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(screen.getByTestId("continue-card")).toBeTruthy();
 
     await user.click(within(continueCard).getByRole("button", { name: "+ Nuevo proyecto" }));
     const dialog2 = await screen.findByRole("dialog", { name: "¿Empezar un proyecto desde cero?" });
-    await user.click(within(dialog2).getByRole("button", { name: "Sí, empezar de nuevo" }));
+    await user.click(within(dialog2).getByRole("button", { name: "Empezar desde cero" }));
     expect(await screen.findByTestId("first-use-empty-state")).toBeTruthy();
   });
 });

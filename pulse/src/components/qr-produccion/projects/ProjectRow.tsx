@@ -1,5 +1,5 @@
 import { OpenTarget, ProjectBadges, ProjectMenu, SelectBox, type ProjectItemProps } from "./ProjectParts";
-import { piecesLabel, projectName, timeAgo } from "./project-library";
+import { sizeLabel, projectName, timeAgo } from "./project-library";
 import styles from "./ProjectRow.module.css";
 
 /**
@@ -17,7 +17,7 @@ export function ProjectRow({ project, current, now, disabled, canDelete, selecte
             {name}
           </span>
           <span className={styles.meta}>
-            {piecesLabel(project.piezas)} · actualizado {timeAgo(project.updatedAt, now)}
+            {sizeLabel(project)} · actualizado {timeAgo(project.updatedAt, now)}
           </span>
         </span>
       </OpenTarget>

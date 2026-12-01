@@ -235,3 +235,5 @@
     align-self: start;
   }
 }
+
+.save { display: flex; flex-direction: column; gap: var(--space-3); border-top: 1px solid var(--border-subtle); padding-top: var(--space-4); }

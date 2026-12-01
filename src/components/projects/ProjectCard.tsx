@@ -1,7 +1,7 @@
 "use client";
 
 import { timeAgo } from "@/lib/projects/client";
-import { projectLabel } from "@/lib/projects/view";
+import { projectLabel, sizeLabel } from "@/lib/projects/view";
 
 import { CurrentBadge, OpenTarget, ProjectMenu, SelectBox, type ProjectItemProps } from "./ProjectParts";
 
@@ -26,7 +26,8 @@ export function ProjectCard(props: ProjectItemProps) {
         </span>
         <span className="flex flex-col gap-1.5">
           <span className="text-sm text-muted tabular-nums">
-            {project.pieces.toLocaleString("es-MX")} {project.pieces === 1 ? "pieza" : "piezas"} · {timeAgo(project.updatedAt, now)}
+            {sizeLabel(project)} · {timeAgo(project.updatedAt, now)}
+            {project.updatedBy ? ` · por ${project.updatedBy}` : ""}
           </span>
           {current ? (
             <span>

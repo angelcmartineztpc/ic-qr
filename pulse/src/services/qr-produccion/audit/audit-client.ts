@@ -5,6 +5,7 @@ import { AUDIT_MAX_BATCH } from "@/services/qr-produccion/schemas/audit.ts";
 
 import { openPdf } from "./load-pdf.ts";
 import { AUDIT_STATUSES, rowsForPage, summarize, type AuditRow, type AuditSummary, type PageRead, type UrlCheck } from "./models.ts";
+import { readImage } from "./read-image-qr.ts";
 import { readPage, type Raster } from "./read-pdf-qr.ts";
 
 const ChecksSchema = z.object({
@@ -77,4 +78,22 @@ export async function auditPdf(file: File, signal: AbortSignal, onProgress: (p: 
     // Libera el worker y la memoria de pdfjs al terminar, al cancelar y al fallar.
     void pdf.loadingTask.destroy();
   }
+}
+
+/** Igual que `auditPdf`, pero cada imagen suelta (captura, foto, PNG de un QR) cuenta como una «página». */
+export async function auditImages(files: readonly File[], signal: AbortSignal, onProgress: (p: AuditProgress) => void): Promise<AuditProgress> {
+  const total = files.length;
+  const known = new Map<string, UrlCheck>();
+  const rows: AuditRow[] = [];
+  let progress: AuditProgress = { done: 0, total, rows, summary: summarize(rows, total) };
+  for (let i = 0; i < total; i++) {
+    signal.throwIfAborted();
+    const read = await readImage(files[i]!, i, makeThumb);
+    const fresh = read.payloads.filter((u) => !known.has(u));
+    if (fresh.length > 0) for (const [url, check] of await validate(fresh, signal)) known.set(url, check);
+    rows.push(...rowsForPage(read, known));
+    progress = { done: i + 1, total, rows: [...rows], summary: summarize(rows, total) };
+    onProgress(progress);
+  }
+  return progress;
 }

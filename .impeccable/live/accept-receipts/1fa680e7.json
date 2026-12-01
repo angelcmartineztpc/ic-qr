@@ -1,0 +1,12 @@
+{
+  "id": "1fa680e7",
+  "operation": "accept",
+  "variantId": "1",
+  "result": {
+    "handled": true,
+    "file": "src/components/records/DashboardPanel.tsx",
+    "carbonize": true,
+    "todo": "REQUIRED before next poll: carbonize cleanup in src/components/records/DashboardPanel.tsx. See reference/live.md \"Required after accept\"."
+  },
+  "completedAt": "2026-12-01T16:56:31.966Z"
+}

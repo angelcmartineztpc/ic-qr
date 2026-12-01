@@ -149,6 +149,11 @@ export function ProjectManager() {
 
   const open = (project: LibraryProject) =>
     guarded(async () => {
+      // Un QR rápido no se abre en el editor de placas: lo carga el generador (que vuelve a pedirlo por su id).
+      if (project.kind === "quick") {
+        router.push(`/generator?proyecto=${encodeURIComponent(project.id)}`);
+        return;
+      }
       const { text, revision } = await fetchProject(project.id);
       if (!(await actions.openProjectFile(text))) return;
       rememberRevision(project.id, revision);

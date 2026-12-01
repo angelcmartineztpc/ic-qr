@@ -19,12 +19,12 @@
 
 ### User Story 1 - Inicio con una sola forma, con o sin proyecto (Priority: P1)
 
-Inicio siempre es la pantalla centrada «Generador de placas QR». Sin proyecto, el botón principal es **+ Nueva pieza**; con proyecto, el título pasa a ser el nombre del proyecto, aparecen los conteos y el botón principal es **Continuar →**, más atajos «Ir directo al paso» y «Otras acciones».
+Inicio siempre muestra el encabezado único «Generador de códigos QR» con las opciones en un bento uniforme de teselas con descripción (D18, D23). Sin proyecto muestra la rejilla de 6 teselas iniciando con **+ Nueva pieza**; con proyecto abierto muestra el nombre y los conteos como `<h2>`, los accesos directos «Ir directo al paso» y dos grupos de teselas: «Tu proyecto» (**Continuar**, **+ Nueva pieza**, **Descargar respaldo (.qrproj)**, **+ Nuevo proyecto**) y «Empezar otra cosa» (D24).
 
 **Acceptance Scenarios**:
 
-1. **Given** un proyecto con piezas, **When** se vuelve a Inicio, **Then** se ve la misma composición que sin proyecto (visual, chips, acción primaria, acciones secundarias), con el nombre y los conteos del proyecto.
-2. **Given** la pantalla en móvil, **When** se renderiza, **Then** los botones se acomodan en varias líneas sin tablas ni filas de dos columnas.
+1. **Given** un proyecto con piezas, **When** se vuelve a Inicio, **Then** se ve la misma composición bento que sin proyecto, con el nombre del proyecto, sus conteos (con indicador semántico si hay errores), «Ir directo al paso» y los dos grupos de teselas.
+2. **Given** la pantalla en móvil, **When** se renderiza, **Then** las teselas, los accesos a pasos y la barra superior (incluyendo el indicador del proyecto) se acomodan sin desborde horizontal.
 3. **Given** el proyecto activo, **When** se abre «+ Nuevo proyecto», **Then** pide confirmación con respaldo `.qrproj` (comportamiento existente).
 
 ---

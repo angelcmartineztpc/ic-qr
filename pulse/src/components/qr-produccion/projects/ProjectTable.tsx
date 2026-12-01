@@ -5,7 +5,7 @@ import { useNavigate } from "react-router-dom";
 import { Checkbox } from "@/components/qr-produccion/ui";
 
 import { OpenTarget, ProjectBadges, ProjectMenu, type ProjectItemProps } from "./ProjectParts";
-import { piecesLabel, projectName, withShift, timeAgo, type ProjectGroup, type SortKey } from "./project-library";
+import { contentLabel, lastChangeLabel, projectName, typeLabel, withShift, timeAgo, type ProjectGroup, type SortKey } from "./project-library";
 import styles from "./ProjectTable.module.css";
 
 interface Props {
@@ -27,11 +27,6 @@ interface Props {
   onRename(project: ProjectItemProps["project"]): void;
   onDelete(project: ProjectItemProps["project"]): void;
 }
-
-const dateOf = (iso: string) => {
-  const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? "" : date.toLocaleDateString("es-MX", { dateStyle: "medium" });
-};
 
 function SortHeader({ label, sortKey, sort, onSort, align }: { label: string; sortKey: SortKey; sort: SortKey; onSort(sort: SortKey): void; align?: "end" }) {
   const active = sort === sortKey;
@@ -58,9 +53,10 @@ export function ProjectTable({ groups, sort, onSort, currentId, currentName, sel
               <Checkbox checked={total > 0 && selected.size === total} indeterminate={selected.size > 0 && selected.size < total} onChange={onToggleAll} slotProps={{ input: { "aria-label": "Seleccionar todos los proyectos" } }} />
             </th>
             <SortHeader label="Nombre" sortKey="name" sort={sort} onSort={onSort} />
+            <th scope="col">Tipo</th>
             <th scope="col">Propietario</th>
-            <SortHeader label="Piezas" sortKey="pieces" sort={sort} onSort={onSort} align="end" />
-            <SortHeader label="Actualizado" sortKey="recent" sort={sort} onSort={onSort} />
+            <SortHeader label="Contenido" sortKey="pieces" sort={sort} onSort={onSort} align="end" />
+            <SortHeader label="Último cambio" sortKey="recent" sort={sort} onSort={onSort} />
             <th scope="col" className={styles.actionsHead}>
               <span className={styles.caption}>Acciones</span>
             </th>
@@ -70,7 +66,7 @@ export function ProjectTable({ groups, sort, onSort, currentId, currentName, sel
           <tbody key={group.key}>
             {group.key !== "all" ? (
               <tr>
-                <th scope="colgroup" colSpan={6} className={styles.group}>
+                <th scope="colgroup" colSpan={7} className={styles.group}>
                   {group.label}
                 </th>
               </tr>
@@ -105,11 +101,12 @@ export function ProjectTable({ groups, sort, onSort, currentId, currentName, sel
                       <ProjectBadges project={project} current={current} hideTeam />
                     </div>
                   </td>
+                  <td className={styles.muted}>{typeLabel(project)}</td>
                   <td className={styles.muted}>{project.esMio ? "Tú" : "Del equipo"}</td>
-                  <td className={`${styles.muted} ${styles.end} ${styles.num}`}>{piecesLabel(project.piezas)}</td>
+                  <td className={`${styles.muted} ${styles.end} ${styles.num}`}>{contentLabel(project)}</td>
                   <td className={`${styles.muted} ${styles.num}`}>
-                    <time dateTime={project.updatedAt} title={dateOf(project.updatedAt)}>
-                      {timeAgo(project.updatedAt, now)}
+                    <time dateTime={project.updatedAt} title={timeAgo(project.updatedAt, now)}>
+                      {lastChangeLabel(project.updatedAt)}
                     </time>
                   </td>
                   <td className={styles.actionsCell}>

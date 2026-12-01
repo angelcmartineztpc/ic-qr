@@ -175,7 +175,7 @@ describe("proyectos guardados (compartidos)", () => {
     await screen.findAllByTestId("project-row");
     expect(screen.getAllByRole("heading", { level: 2 }).length).toBeGreaterThan(0);
     await user.click(screen.getByRole("button", { name: "Detalles" }));
-    expect((await screen.findByRole("columnheader", { name: "Actualizado" })).getAttribute("aria-sort")).toBe("descending");
+    expect((await screen.findByRole("columnheader", { name: "Último cambio" })).getAttribute("aria-sort")).toBe("descending");
     await user.click(within(screen.getByRole("columnheader", { name: "Nombre" })).getByRole("button"));
     expect(screen.getByRole("columnheader", { name: "Nombre" }).getAttribute("aria-sort")).toBe("ascending");
     expect(screen.queryAllByRole("heading", { level: 2 })).toHaveLength(0);

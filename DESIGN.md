@@ -63,7 +63,7 @@ Industrial precision workbench aesthetic on warm stone paper (`#F5F6F4`) with sl
 
 ## Shape language (todo el sitio)
 
-Una sola forma, tomada de la pantalla de auditoría: contenedores (`Panel`, `EmptyState`, diálogos, tarjetas) con esquina superior grande (28 px) e inferior pequeña (12 px); botones, chips y selectores en píldora; campos de texto a 14 px; métricas en bento con una esquina grande distinta por tarjeta. El estado nunca va solo en color (icono + texto). Se define en `theme.ts`, `Panel` y `EmptyState`; no se vuelvan a escribir radios sueltos.
+Una sola forma, tomada de la pantalla de auditoría: contenedores (`Panel`, `EmptyState`, diálogos, tarjetas) con esquina superior grande (28 px) e inferior pequeña (12 px); botones, chips y selectores en píldora; campos de texto a 14 px; métricas en bento con una esquina grande distinta por tarjeta; las tarjetas de acción del Inicio son todas del mismo tamaño y la misma forma (esquina superior 28 px); ninguna se destaca sobre las otras. El estado nunca va solo en color (icono + texto). Se define en `theme.ts`, `Panel` y `EmptyState`; no se vuelvan a escribir radios sueltos.
 
 ## Colors
 

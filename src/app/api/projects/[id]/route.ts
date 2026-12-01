@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { PROJECT_FILE_MAX_BYTES, ProjectFileSchema } from "@/schemas/project";
+import { QUICK_FILE_FORMAT, QuickProjectFileSchema } from "@/schemas/quick-project";
 import { HttpError, getLimits, withApiGuards } from "@/server/http";
 import { getProjectLibrary } from "@/server/projects";
 import { isProjectId, ProjectConflictError } from "@/server/projects/library";
@@ -32,14 +33,19 @@ export const GET = withApiGuards<Ctx>(
 export const PUT = withApiGuards<Ctx>(
   async (ctx) => {
     const id = await idOf(ctx);
-    const parsed = ProjectFileSchema.safeParse(await ctx.readJson());
+    const body = await ctx.readJson();
+    // Un QR rápido guardado comparte la biblioteca con los proyectos de placas; el formato dice cuál es.
+    const isQuick = typeof body === "object" && body !== null && (body as { format?: unknown }).format === QUICK_FILE_FORMAT;
+    const parsed = isQuick ? QuickProjectFileSchema.safeParse(body) : ProjectFileSchema.safeParse(body);
     if (!parsed.success) throw new HttpError(400, "VALIDATION_FAILED", "El archivo de proyecto no es válido", parsed.error.issues.slice(0, 5).map((i) => ({ path: i.path.join("."), message: i.message })));
-    const { project } = parsed.data;
+    const file = parsed.data;
+    const { project } = file;
+    const pieces = "quick" in file ? 1 : file.project.order.length;
     if (project.projectId !== id) throw new HttpError(400, "VALIDATION_FAILED", "El proyecto no corresponde a esa dirección");
     const url = new URL(ctx.request.url);
     const rev = url.searchParams.get("rev");
     try {
-      const summary = await getProjectLibrary().save(id, JSON.stringify(parsed.data), { name: project.name, pieces: project.order.length }, {
+      const summary = await getProjectLibrary().save(id, JSON.stringify(file), { name: project.name, pieces, ...(isQuick ? { kind: "quick" as const } : {}) }, {
         ...(rev !== null && Number.isInteger(Number(rev)) ? { expectedRevision: Number(rev) } : {}),
         overwrite: url.searchParams.get("overwrite") === "1",
       });

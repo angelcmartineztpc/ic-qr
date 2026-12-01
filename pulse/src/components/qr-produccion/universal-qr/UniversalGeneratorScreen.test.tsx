@@ -66,4 +66,23 @@ describe("generador universal de QR", () => {
     await user.click(screen.getByRole("button", { name: "Restablecer al QR clásico" }));
     expect(screen.getAllByRole("radio", { name: "Cuadrado", checked: true })).toHaveLength(4);
   });
+
+  it("guarda en Proyectos con el nombre escrito (o uno por defecto) y, ya guardado, ofrece actualizar", async () => {
+    const user = userEvent.setup();
+    const save = vi.fn(async () => undefined);
+    const saver = { available: true, loading: false, id: null, initial: null, save };
+    const { rerender } = render(<MemoryRouter><UniversalGeneratorScreen saver={saver} /></MemoryRouter>);
+    await user.click(screen.getByRole("button", { name: "Guardar en Proyectos" }));
+    expect(save).toHaveBeenLastCalledWith("QR rápido · Página web", expect.objectContaining({ type: "url" }), expect.anything());
+    await user.type(screen.getByRole("textbox", { name: "Nombre en Proyectos" }), "Menú lobby");
+    await user.click(screen.getByRole("button", { name: "Guardar en Proyectos" }));
+    expect(save).toHaveBeenLastCalledWith("Menú lobby", expect.anything(), expect.anything());
+    rerender(<MemoryRouter><UniversalGeneratorScreen saver={{ ...saver, id: "abc" }} /></MemoryRouter>);
+    expect(screen.getByRole("button", { name: "Actualizar en Proyectos" })).toBeTruthy();
+  });
+
+  it("sin base de datos no ofrece guardar", () => {
+    render(<MemoryRouter><UniversalGeneratorScreen saver={{ available: false, loading: false, id: null, initial: null, save: async () => undefined }} /></MemoryRouter>);
+    expect(screen.queryByRole("button", { name: "Guardar en Proyectos" })).toBeNull();
+  });
 });

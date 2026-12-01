@@ -314,7 +314,7 @@ En la importación, **«Descargar plantilla»** entrega `plantilla-importacion-p
 |---|---|
 | `/projects` | **Biblioteca de proyectos compartida por todo el equipo** (sin dueños: la app no tiene usuarios). Gestor tipo administrador de archivos: guardar con control de revisión (409 si otra persona guardó antes), abrir, renombrar, descargar, eliminar con «Deshacer», tres vistas, búsqueda y selección múltiple. API: `/api/projects`, `/api/projects/{id}`. |
 | `/generator` | **Crear QR rápido:** un QR suelto de URL, WiFi, contacto (vCard), WhatsApp, correo o texto, con el mismo estilo del paso 2. Se descarga el SVG, que el servidor sanea y guarda por contenido (`POST /api/qr/universal`; repetir no duplica). |
-| `/audit` | **Auditar QRs desde PDF:** cada QR del PDF se lee **en el navegador** (el PDF no se sube) y el servidor solo comprueba que cada dirección abra (`POST /api/audit/validate`, con protección SSRF). Informe por página y CSV. |
+| `/audit` | **Auditar QRs (PDF o imágenes):** cada QR del PDF —o de imágenes sueltas (PNG, JPG, WebP…), de piezas propias o de cualquier QR existente— se lee **en el navegador** (el archivo no se sube) y el servidor solo comprueba que cada dirección abra (`POST /api/audit/validate`, con protección SSRF). Informe por página y CSV. |
 
 ### Estilo del QR (paso 2)
 

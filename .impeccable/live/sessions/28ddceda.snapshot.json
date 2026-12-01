@@ -1,0 +1,53 @@
+{
+  "id": "28ddceda",
+  "phase": "discarded",
+  "pageUrl": "/generator",
+  "sourceFile": "src/components/universal-qr/UniversalGeneratorScreen.tsx",
+  "previewFile": null,
+  "previewMode": null,
+  "expectedVariants": 3,
+  "arrivedVariants": 3,
+  "visibleVariant": 3,
+  "paramValues": {},
+  "pendingEventSeq": null,
+  "pendingEvent": null,
+  "deliveryLease": null,
+  "checkpointRevision": 5,
+  "browserCheckpointRevision": 5,
+  "publicationCheckpointRevision": 0,
+  "activeOwner": "e7c0edcc",
+  "sourceMarkers": {},
+  "fallbackMode": null,
+  "generationPhase": "generation_ready",
+  "generationCompletedAt": 1796156100364,
+  "generationTimings": {
+    "picked_up": {
+      "at": 1796156046940,
+      "durationMs": null
+    },
+    "scaffolding": {
+      "at": 1796156046940,
+      "durationMs": null
+    },
+    "source_ready": {
+      "at": 1796156053104,
+      "durationMs": 6162.557500000003
+    },
+    "generation_ready": {
+      "at": 1796156053104,
+      "durationMs": null
+    }
+  },
+  "variantPlan": null,
+  "generationCanceled": true,
+  "generationCanceledAt": 1796156151999,
+  "cancelReason": "discard",
+  "annotationArtifacts": [],
+  "mountedVariants": [],
+  "mountFailures": [],
+  "renderState": "pending",
+  "diagnostics": [],
+  "updatedAt": "2026-12-01T20:15:52.181Z",
+  "__journalBytes": 27124,
+  "__nextSeq": 16
+}

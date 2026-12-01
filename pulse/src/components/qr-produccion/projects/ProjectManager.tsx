@@ -131,6 +131,10 @@ export function ProjectManager() {
 
   const open = (project: ProjectSummary) =>
     guarded(async () => {
+      if (project.tipo === "rapido") {
+        navigate(`/qr-produccion/generador?proyecto=${encodeURIComponent(project.id)}`); // un QR rápido se abre en el generador, no en el editor de placas
+        return;
+      }
       let result = await runtime.openRemote(project.id);
       if (result === "unsaved") {
         const ok = await confirm({
@@ -276,7 +280,7 @@ export function ProjectManager() {
     setSelected((prev) => (ids.length > 0 ? new Set([...prev, ...ids]) : toggleId(prev, id)));
   };
   const selectAll = () => setSelected(new Set(shown.map((p) => p.id)));
-  const totalPieces = (selecting ? selectedShown : shown).reduce((sum, p) => sum + p.piezas, 0);
+  const totalPieces = (selecting ? selectedShown : shown).reduce((sum, p) => sum + (p.tipo === "rapido" ? 0 : p.piezas), 0);
   const itemProps = (project: ProjectSummary) => ({
     project: withCurrent(project),
     current: project.id === currentId,

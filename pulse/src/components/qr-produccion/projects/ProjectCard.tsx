@@ -1,5 +1,5 @@
 import { OpenTarget, ProjectBadges, ProjectMenu, SelectBox, type ProjectItemProps } from "./ProjectParts";
-import { piecesLabel, projectName, timeAgo } from "./project-library";
+import { sizeLabel, projectName, timeAgo } from "./project-library";
 import styles from "./ProjectCard.module.css";
 
 /** Vista de cuadrícula: tarjeta compacta de texto; la tarjeta entera abre el proyecto y casilla y menú (arriba a la derecha) quedan por encima. */
@@ -13,7 +13,7 @@ export function ProjectCard({ project, current, now, disabled, canDelete, select
             {name}
           </span>
           <span className={styles.meta}>
-            {piecesLabel(project.piezas)} · {timeAgo(project.updatedAt, now)}
+            {sizeLabel(project)} · {timeAgo(project.updatedAt, now)}
           </span>
         </span>
       </OpenTarget>

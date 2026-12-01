@@ -22,6 +22,16 @@ describe("claves de proyecto", () => {
 });
 
 describe("ProjectLibrary", () => {
+  it("un QR rápido guarda su tipo y lo conserva al renombrarlo; un proyecto de placas no lo lleva", async () => {
+    const lib = setup();
+    await lib.save("q", file("Q"), { name: "Q", pieces: 1, kind: "quick" });
+    await lib.save("p", file("P"), meta("P"));
+    expect(await lib.rename("q", "Q2", (t) => t)).toMatchObject({ kind: "quick", name: "Q2" });
+    const [quick, plates] = [(await lib.list()).find((x) => x.id === "q"), (await lib.list()).find((x) => x.id === "p")];
+    expect(quick?.kind).toBe("quick");
+    expect(plates).not.toHaveProperty("kind");
+  });
+
   it("guarda, lista (el más reciente primero) y devuelve el archivo tal cual", async () => {
     const lib = setup();
     await lib.save("a", file("A"), meta("A"));
@@ -29,6 +39,15 @@ describe("ProjectLibrary", () => {
     expect((await lib.list()).map((p) => p.id)).toEqual(["b", "a"]);
     expect(await lib.get("a")).toMatchObject({ text: file("A"), summary: { name: "A", pieces: 3, revision: 1 } });
     expect(await lib.get("nope")).toBeNull();
+  });
+
+  it("guarda quién lo modificó solo si se informa (hoy la app no tiene sesión)", async () => {
+    const lib = setup();
+    expect(await lib.save("a", file("A"), meta("A"))).not.toHaveProperty("updatedBy");
+    const by = await lib.save("a", file("A"), { ...meta("A"), updatedBy: "Ana" }, { expectedRevision: 1 });
+    expect(by.updatedBy).toBe("Ana");
+    expect((await lib.rename("a", "B", (t) => t, "Luis"))?.updatedBy).toBe("Luis");
+    expect((await lib.rename("a", "C", (t) => t))?.updatedBy).toBe("Luis"); // sin dato nuevo conserva el anterior
   });
 
   it("no pisa a ciegas: guardar sobre un proyecto existente exige la revisión que se tenía abierta", async () => {

@@ -1,0 +1,11 @@
+{
+  "id": "e1840298",
+  "operation": "accept",
+  "variantId": "1",
+  "result": {
+    "handled": true,
+    "file": "src/components/records/DashboardPanel.tsx",
+    "carbonize": false
+  },
+  "completedAt": "2026-12-01T17:05:04.022Z"
+}

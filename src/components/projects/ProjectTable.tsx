@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import type { KeyboardEvent, MouseEvent } from "react";
 
 import { timeAgo, type LibraryProject, type SortKey } from "@/lib/projects/client";
-import { projectLabel, type ProjectGroup } from "@/lib/projects/view";
+import { contentLabel, lastChangeLabel, projectLabel, typeLabel, type ProjectGroup } from "@/lib/projects/view";
 
 import { CurrentBadge, OpenTarget, ProjectMenu } from "./ProjectParts";
 
@@ -43,17 +43,12 @@ function SortHeader({ label, sortKey, sort, onSort, end }: { label: string; sort
   );
 }
 
-const dateOf = (iso: string) => {
-  const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? "" : date.toLocaleDateString("es-MX", { dateStyle: "medium" });
-};
-
 /** Vista de detalles: columnas ordenables y una fila por proyecto, agrupadas por antigüedad cuando el orden es por fecha. */
 export function ProjectTable({ groups, sort, onSort, currentId, selected, total, onToggle, onToggleAll, now, disabled, onOpen, onRename, onDownload, onDelete }: Props) {
   const router = useRouter();
   return (
     <div className="relative overflow-x-auto rounded-3xl bg-surface-subtle">
-      <table className="w-full min-w-[40rem] border-collapse text-base">
+      <table className="w-full min-w-[48rem] border-collapse text-base">
         <caption className="sr-only">Proyectos guardados</caption>
         <thead>
           <tr className="border-b border-divider">
@@ -61,8 +56,14 @@ export function ProjectTable({ groups, sort, onSort, currentId, selected, total,
               <Checkbox size="small" checked={total > 0 && selected.size === total} indeterminate={selected.size > 0 && selected.size < total} onChange={onToggleAll} slotProps={{ input: { "aria-label": "Seleccionar todos los proyectos" } }} />
             </th>
             <SortHeader label="Nombre" sortKey="name" sort={sort} onSort={onSort} />
-            <SortHeader label="Piezas" sortKey="pieces" sort={sort} onSort={onSort} end />
-            <SortHeader label="Actualizado" sortKey="recent" sort={sort} onSort={onSort} />
+            <th scope="col" className="px-4 py-3 text-left text-[0.8125rem] font-semibold text-muted">
+              Tipo
+            </th>
+            <SortHeader label="Contenido" sortKey="pieces" sort={sort} onSort={onSort} end />
+            <SortHeader label="Último cambio" sortKey="recent" sort={sort} onSort={onSort} />
+            <th scope="col" className="px-4 py-3 text-left text-[0.8125rem] font-semibold text-muted">
+              Modificado por
+            </th>
             <th scope="col" className="w-14">
               <span className="sr-only">Acciones</span>
             </th>
@@ -72,7 +73,7 @@ export function ProjectTable({ groups, sort, onSort, currentId, selected, total,
           <tbody key={group.key}>
             {group.key !== "all" ? (
               <tr>
-                <th scope="colgroup" colSpan={5} className="px-4 pb-2 pt-6 text-left text-[0.9375rem] font-semibold text-muted">
+                <th scope="colgroup" colSpan={7} className="px-4 pb-2 pt-6 text-left text-[0.9375rem] font-semibold text-muted">
                   {group.label}
                 </th>
               </tr>
@@ -104,13 +105,15 @@ export function ProjectTable({ groups, sort, onSort, currentId, selected, total,
                       {current ? <CurrentBadge /> : null}
                     </div>
                   </td>
-                  <td className="whitespace-nowrap px-4 py-3 text-right text-muted tabular-nums">
-                    {project.pieces.toLocaleString("es-MX")} {project.pieces === 1 ? "pieza" : "piezas"}
-                  </td>
+                  <td className="whitespace-nowrap px-4 py-3 text-muted">{typeLabel(project)}</td>
+                  <td className="whitespace-nowrap px-4 py-3 text-right text-muted tabular-nums">{contentLabel(project)}</td>
                   <td className="whitespace-nowrap px-4 py-3 text-muted tabular-nums">
-                    <time dateTime={project.updatedAt} title={dateOf(project.updatedAt)}>
-                      {timeAgo(project.updatedAt, now)}
+                    <time dateTime={project.updatedAt} title={timeAgo(project.updatedAt, now)}>
+                      {lastChangeLabel(project.updatedAt)}
                     </time>
+                  </td>
+                  <td className="max-w-48 truncate px-4 py-3 text-muted" title={project.updatedBy}>
+                    {project.updatedBy ?? <span aria-label="Sin dato">—</span>}
                   </td>
                   <td className="w-14 px-2 py-2 text-right">
                     <ProjectMenu project={project} disabled={disabled} onRename={() => onRename(project)} onDownload={() => onDownload(project)} onDelete={() => onDelete(project)} />

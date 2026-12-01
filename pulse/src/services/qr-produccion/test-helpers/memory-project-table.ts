@@ -12,7 +12,7 @@ export class MemoryProjectTable implements ProjectTable {
   async list(): Promise<ProjectSummary[]> {
     this.guard();
     return [...this.rows.values()]
-      .map((r) => ({ id: r.id, nombre: r.nombre, piezas: ((r.datos as { order?: unknown[] }).order ?? []).length, esMio: r.owner_id === "u1", updatedAt: r.updated_at }))
+      .map((r) => ({ id: r.id, nombre: r.nombre, ...((r.datos as { format?: string }).format === "qr-quick-project" ? { piezas: 1, tipo: "rapido" as const } : { piezas: ((r.datos as { order?: unknown[] }).order ?? []).length }), esMio: r.owner_id === "u1", updatedAt: r.updated_at }))
       .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
   }
   async rename(id: string, nombre: string) {
@@ -32,7 +32,7 @@ export class MemoryProjectTable implements ProjectTable {
   }
   async latestMine() {
     this.guard();
-    return structuredClone([...this.rows.values()][0] ?? null);
+    return structuredClone([...this.rows.values()].find((r) => !(r.datos as { format?: string }).format) ?? null);
   }
   async insert(row: ProjectPatch & { id: string }) {
     this.guard();

@@ -10,6 +10,16 @@ import type { HexColor } from "@/types";
 import { ColorField } from "./ColorField";
 import styles from "./LogoControls.module.css";
 
+/** Isotipos de uso frecuente. Los SVG viven en el módulo (`src/assets/qr-logos`) y salen del propio origen: la CSP no permite CDN. */
+const PRESET_ICONS = [
+  { file: "Baglioni", label: "Baglioni", src: new URL("../../../assets/qr-logos/Baglioni.svg", import.meta.url).toString() },
+  { file: "Corona Palace", label: "Corona Palace", src: new URL("../../../assets/qr-logos/Corona Palace.svg", import.meta.url).toString() },
+  { file: "Le Blanc", label: "Le Blanc", src: new URL("../../../assets/qr-logos/Le Blanc.svg", import.meta.url).toString() },
+  { file: "Palace Elite", label: "Palace Elite", src: new URL("../../../assets/qr-logos/Palace Elite.svg", import.meta.url).toString() },
+  { file: "Fundacion", label: "Fundación", src: new URL("../../../assets/qr-logos/Fundacion.svg", import.meta.url).toString() },
+  { file: "Palace Contigo", label: "Palace Contigo", src: new URL("../../../assets/qr-logos/Palace Contigo.svg", import.meta.url).toString() },
+] as const;
+
 /** Logo en SVG al centro del QR: se sube, se sanea en el servidor y se guarda solo su geometría vectorial. */
 export function LogoControls({ logo, disabled, onChange }: { logo: QrLogo | null; disabled: boolean; onChange(next: QrLogo | null): void }) {
   const input = useRef<HTMLInputElement>(null);
@@ -42,6 +52,16 @@ export function LogoControls({ logo, disabled, onChange }: { logo: QrLogo | null
     }
   };
 
+  const pickPreset = async (preset: (typeof PRESET_ICONS)[number]) => {
+    try {
+      const response = await fetch(preset.src);
+      if (!response.ok) throw new Error();
+      await pick(new File([await response.blob()], `${preset.file}.svg`, { type: "image/svg+xml" }));
+    } catch {
+      setError("No se pudo cargar el icono predeterminado");
+    }
+  };
+
   return (
     <div className={styles.root}>
       <input ref={input} type="file" accept=".svg,image/svg+xml" hidden data-testid="logo-input" onChange={(event) => void pick(event.target.files?.[0])} />
@@ -59,6 +79,19 @@ export function LogoControls({ logo, disabled, onChange }: { logo: QrLogo | null
         ) : (
           <span className={styles.muted}>Solo SVG con contornos; se dibuja al centro sin perder nitidez.</span>
         )}
+      </div>
+      <div role="group" aria-label="Iconos predeterminados" className={styles.presets}>
+        <span className={styles.presetsTitle}>Logos predeterminados</span>
+        <div className={styles.presetGrid}>
+          {PRESET_ICONS.map((preset) => {
+            const selected = logo?.fileName === `${preset.file}.svg`;
+            return (
+              <button key={preset.file} type="button" aria-pressed={selected} aria-label={preset.label} title={preset.label} disabled={disabled || busy} onClick={() => void pickPreset(preset)} className={`${styles.preset} ${selected ? styles.presetSelected : ""}`.trim()}>
+                <img src={preset.src} alt="" width={80} height={40} className={styles.presetImg} />
+              </button>
+            );
+          })}
+        </div>
       </div>
       {error ? <Alert severity="error" role="alert" onClose={() => setError(null)}>{error}</Alert> : null}
 

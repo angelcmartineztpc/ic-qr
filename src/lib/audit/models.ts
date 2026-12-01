@@ -59,6 +59,8 @@ export interface PageRead {
   payloads: string[];
   /** QR detectados pero no decodificables. */
   undecoded: number;
+  /** Viene de una imagen suelta, no de una página de PDF. */
+  image?: boolean;
   /** Vista de la pieza (data URL) para mostrar junto al resultado; solo en el navegador. */
   thumb?: string;
 }
@@ -67,6 +69,7 @@ export interface AuditRow extends UrlCheck {
   piece: string;
   page: number;
   url: string;
+  image?: boolean;
   thumb?: string;
 }
 
@@ -91,10 +94,10 @@ export function destinationOf(row: Pick<AuditRow, "url" | "finalUrl">): string {
 
 /** Filas de una página a partir de lo leído y de las comprobaciones de sus URL. */
 export function rowsForPage(read: PageRead, checks: ReadonlyMap<string, UrlCheck>): AuditRow[] {
-  const base = { piece: read.piece, page: read.page, ...(read.thumb ? { thumb: read.thumb } : {}) };
+  const base = { piece: read.piece, page: read.page, ...(read.image ? { image: true } : {}), ...(read.thumb ? { thumb: read.thumb } : {}) };
   const rows: AuditRow[] = read.payloads.map((url) => ({ ...base, url, ...(checks.get(url) ?? { status: "connection_error" as const, detail: "Sin respuesta de la comprobación" }) }));
   for (let i = 0; i < read.undecoded; i++) rows.push({ ...base, url: "", status: "illegible", detail: "QR detectado pero no se pudo decodificar" });
-  if (rows.length === 0) rows.push({ ...base, url: "", status: "no_qr", detail: "No se detectó ningún QR en la página" });
+  if (rows.length === 0) rows.push({ ...base, url: "", status: "no_qr", detail: read.image ? "No se detectó ningún QR en la imagen" : "No se detectó ningún QR en la página" });
   return rows;
 }
 

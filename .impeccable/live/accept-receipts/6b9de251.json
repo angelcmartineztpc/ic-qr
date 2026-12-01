@@ -1,0 +1,11 @@
+{
+  "id": "6b9de251",
+  "operation": "discard",
+  "variantId": null,
+  "result": {
+    "handled": true,
+    "file": "src/components/records/DashboardPanel.tsx",
+    "carbonize": false
+  },
+  "completedAt": "2026-12-01T16:47:28.133Z"
+}
